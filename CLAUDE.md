@@ -50,7 +50,7 @@ Kill KM (version run club) : on rejoint un club près de chez soi, chacun court 
 
 ## Git
 
-- `main` = le site en ligne (site Netlify du repo `kill-km-club`, à créer). **Chaque merge dans `main` coûte 15 crédits Netlify sur 300 par mois** (plan gratuit, site mis en pause si on tombe à 0).
+- `main` = le site en ligne (site Netlify du repo `Go_ippo`, à créer). **Chaque merge dans `main` coûte 15 crédits Netlify sur 300 par mois** (plan gratuit, site mis en pause si on tombe à 0).
 - `dev` = la branche de travail de tous les jours. On commit et on pousse sur `dev` autant qu'on veut : la pull request `dev` → `main` donne une **prévisualisation gratuite** (deploy preview Netlify).
 - On teste sur la prévisualisation (tests SQL + passage navigateur), puis on merge dans `main` **une fois par lot**, jamais pour un petit correctif isolé.
 - Plus tard : une branche par chantier (`back`, `front`, `sante`) qui part de `dev`.

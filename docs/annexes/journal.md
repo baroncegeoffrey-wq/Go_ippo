@@ -286,7 +286,7 @@ Corrigé : run démo daté dans le passé, liste "Mes runs" pas rafraîchie, nom
 - `13_sectes_chat_classement.sql` ajouté au repo (le test du chat de secte n'existait que dans la conversation).
 - Prod (`main`) : pas encore mise à jour, décision de Geoffrey.
 
-## 30/11 soir : pivot « run club » (nouveau repo `kill-km-club`)
+## 30/11 soir : pivot « run club » (nouveau repo `Go_ippo`)
 
 Décision de Geoffrey : même concept de km cumulés, mais grand public. On garde le nom Kill KM, la DA (piste, tartan rouge) et les règles ; on change le vocabulaire et on remplace la battle royale par des **sorties en vrai**.
 
@@ -295,4 +295,4 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Écrans : vocabulaire (club, capitaine, membre, défi entre clubs, quartiers, légende) ; onglet Sorties ouvert par défaut dans le club ; prochaine sortie sur l'accueil ; page d'entrée qui explique le principe en 3 étapes, avec un petit groupe de coureurs animé.
 - Docs numérotées dans l'ordre de la démarche (01 à 07), nouveau `07-mise-en-ligne.md` (migrations, préprod, prod).
 - Branches : `dev` (préprod) et `main` (prod) ; la version sectes reste sur `kill-km` / `piste`.
-- À faire par Geoffrey : créer le repo GitHub `kill-km-club`, puis le site Netlify ; variable `BASE_URL` et secrets `TEST_EMAIL` / `TEST_PASSWORD` pour les tests end-to-end.
+- Repo GitHub `Go_ippo` créé par Geoffrey, code poussé (`main` et `dev`). Reste à faire : le site Netlify ; variable `BASE_URL` et secrets `TEST_EMAIL` / `TEST_PASSWORD` pour les tests end-to-end.

@@ -35,7 +35,7 @@ Une seule base Supabase sert la préprod et la prod (projet gratuit). C'est une 
 
 | Élément | État |
 |---|---|
-| Repo `kill-km-club` | À créer sur GitHub par Geoffrey (vide, privé), puis Claude pousse le code |
-| Site Netlify de la version run club | À créer : « Import from Git » sur Netlify, repo `kill-km-club` (les réglages de build sont déjà dans [`netlify.toml`](../netlify.toml)), puis ajouter les variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY` (les mêmes que `.env.example`) |
+| Repo `Go_ippo` | Créé le 30/11, code poussé sur `main` et `dev` : https://github.com/baroncegeoffrey-wq/Go_ippo |
+| Site Netlify de la version run club | À créer : « Import from Git » sur Netlify, repo `Go_ippo` (les réglages de build sont déjà dans [`netlify.toml`](../netlify.toml)), puis ajouter les variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY` (les mêmes que `.env.example`) |
 | Migrations | 19 fichiers alignés sur la base |
 | Version `kill-km` (sectes) | Intacte sur la branche `piste`, toujours en ligne |

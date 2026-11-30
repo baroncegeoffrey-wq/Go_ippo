@@ -9,8 +9,9 @@ Projet final du AI Builder Program (Alegria) de Geoffrey, démo day du mercredi 
 | | Lien |
 |---|---|
 | **Préprod** (branche `dev`) | À venir : prévisualisation Netlify de la pull request `dev` → `main` ([`07-mise-en-ligne.md`](docs/07-mise-en-ligne.md)) |
-| **Prod** (branche `main`) | À venir : site Netlify du repo `kill-km-club` |
+| **Prod** (branche `main`) | À venir : site Netlify du repo `Go_ippo` |
 | Appli Android (APK) | Onglet Actions > « Android APK » > dernier run > Artifacts ([mode d'emploi](docs/annexes/test-android.md)) |
+| Repo | https://github.com/baroncegeoffrey-wq/Go_ippo |
 | Première version (sectes) | Repo `kill-km`, branche `piste` : https://deploy-preview-2--kill-km.netlify.app |
 
 ### Comptes de test (un par type d'utilisateur)
