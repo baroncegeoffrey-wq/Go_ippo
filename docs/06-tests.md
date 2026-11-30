@@ -35,6 +35,7 @@ Tests SQL : copier le fichier dans Supabase > SQL Editor et lancer. Le résultat
 | [`11_social.sql`](../supabase/tests/11_social.sql) | Profils secrets, abonnements, divinités, lieu des runs | 14/14 le 30/11 |
 | [`12_audit_30_11.sql`](../supabase/tests/12_audit_30_11.sql) | Scores visibles par un spectateur sans lire les runs, missions visibles, chats fermés, appels refusés sans connexion | 16/16 le 30/11 (après une correction trouvée par ce test) |
 | [`13_sectes_chat_classement.sql`](../supabase/tests/13_sectes_chat_classement.sql) | Chat de secte réservé aux membres, classement des sectes | 7/7 le 30/11 |
+| [`16_vie_privee_runs.sql`](../supabase/tests/16_vie_privee_runs.sql) | Point de départ et durée illisibles par l'API, km et scores intacts, pas d'allure sur le profil d'un autre | 8/8 le 01/12 |
 | [`15_go_ippo_social.sql`](../supabase/tests/15_go_ippo_social.sql) | Tirage équilibré (écart entre équipes), bravos (pas à soi, pas hors du club, retrait), « Mes messages » et non-lus, effort, série, total des clubs, écriture directe refusée | 13/13 le 30/11 |
 | [`14_sorties.sql`](../supabase/tests/14_sorties.sql) | Sorties du club : seul le capitaine propose, pas de date passée, réponse et changement d'avis, un autre club ne voit ni ne répond, pas d'écriture directe, sortie annulée fermée | 10/10 le 30/11 |
 

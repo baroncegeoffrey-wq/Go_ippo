@@ -89,7 +89,7 @@ Lancés sur la base de prod dans une transaction **annulée à la fin** (rien n'
 
 ## Limites connues
 
-- **Point de départ des runs** : la table `runs` garde la latitude et la longitude du départ (pour trouver le quartier). Les coureurs d'une même course peuvent les lire par l'API. À faire : ne plus les exposer (vue sans ces colonnes) ou arrondir. L'allure aussi n'est cachée qu'à l'écran.
+- **Point de départ et allure des runs** (corrigé le 01/12, migration `vie_privee_runs`, test `16_vie_privee_runs.sql` 8/8) : la table `runs` garde le point de départ (pour trouver le quartier) et la durée, mais l'API ne les donne plus à personne, même aux coureurs d'une même course (droits par colonne). Le profil d'un autre ne renvoie ni allure ni durée.
 
 | Limite | Pourquoi | Suite |
 |---|---|---|

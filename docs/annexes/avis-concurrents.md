@@ -16,11 +16,11 @@
 
 | Ce qui manque ailleurs | Chez Go Ippo | État |
 |---|---|---|
-| Pas de comparaison d'allure | **L'allure n'est visible que par soi** : sur le profil d'un autre, on voit ses km, jamais son allure. Le slogan le dit : « les km comptent, l'allure jamais » | Fait le 30/11 (à l'écran ; la base renvoie encore l'allure, à fermer côté base) |
+| Pas de comparaison d'allure | **L'allure n'est visible que par soi** : sur le profil d'un autre, on voit ses km, jamais son allure. Le slogan le dit : « les km comptent, l'allure jamais » | Fait le 30/11 à l'écran, le 01/12 dans la base |
 | Pas d'abonnement piège | Gratuit, pas d'achat dans l'appli | Fait |
 | La compétition qui fait peur | Elle est expliquée sur la page d'entrée : « un peu de jeu, beaucoup de plaisir », des défis entre clubs pour se motiver | Fait le 30/11 |
 | Courir accompagné, en confiance | Sorties de club avec « Je viens / Pas cette fois », allure « tranquille, on papote », badges « Familles bienvenues » et « Personne ne reste derrière », conseil « lieu public, de jour » en créant une sortie | Fait le 30/11 |
-| Ne pas révéler où on habite | Pas de tracé ; on n'affiche que la ville et le quartier. Mais la base garde le point de départ (pour trouver le quartier) et les coureurs d'une même course peuvent le lire par l'API | À corriger (noté dans `05-securite.md`) |
+| Ne pas révéler où on habite | Pas de tracé ; on n'affiche que la ville et le quartier. Le point de départ sert à trouver le quartier mais ne sort plus de la base | Fait le 01/12 |
 | Saisir ses runs à la main, les perdre | Les runs arrivent tout seuls par Health Connect, quelle que soit l'appli qui les enregistre | Déjà le cas |
 | Une compétition de club qui ne laisse rien | Total de km du club depuis sa création, à côté des 30 jours | Fait le 30/11 |
 | Encourager sans comparer | « Bravo » sur les runs du club, « L'effort de la semaine » (par rapport à ses habitudes), série de semaines | Fait le 30/11 |

@@ -26,10 +26,9 @@ describe.skipIf(!url || !key)('visiteur non connecté', () => {
     const { error } = await db().from('sectes').select('id').limit(1);
     expect(denied(error)).toBe(true);
   });
-  it('ne lit aucun run : la base répond, sans erreur, mais la RLS renvoie une liste vide', async () => {
-    const { data, error } = await db().from('runs').select('id').limit(5);
-    expect(error).toBeNull();
-    expect(data).toHaveLength(0);
+  it('ne lit aucun run : depuis le 01/12, la table est fermée aux visiteurs (refus 42501)', async () => {
+    const { error } = await db().from('runs').select('id').limit(5);
+    expect(denied(error)).toBe(true);
   });
   it('ne lit aucun message', async () => {
     const { data, error } = await db().from('messages').select('id').limit(5);
@@ -65,6 +64,10 @@ describe.skipIf(!url || !key || !email || !password)('coureur connecté (jury.co
     await db.from('profiles').update({ role: 'admin' }).eq('id', me);
     const { data } = await db.from('profiles').select('role').eq('id', me).single();
     expect(data?.role).toBe('user');
+  });
+  it('ne lit ni le point de départ ni la durée des runs (vie privée, 01/12)', async () => {
+    const { error } = await db.from('runs').select('start_lat, duration_s').limit(1);
+    expect(error?.code).toBe('42501');
   });
   it('ne peut pas écrire un run en direct (seulement par sync_runs)', async () => {
     const { error } = await db.from('runs').insert({
