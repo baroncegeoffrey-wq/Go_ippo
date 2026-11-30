@@ -161,7 +161,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 22 },
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   avatar: { width: 44, height: 44, borderRadius: R.round, backgroundColor: C.khaki, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: C.bg, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },
+  avatarText: { color: C.cream, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6 },
   big: { fontFamily: F.display, fontWeight: '900', color: C.text, ...wide(125) },
   bigUnit: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.text, ...wide(125) },

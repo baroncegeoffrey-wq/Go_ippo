@@ -78,7 +78,7 @@ export function SecteRanking() {
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 8, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: C.line },
-  mine: { backgroundColor: C.text, borderRadius: R.sq, borderBottomColor: C.text },
+  mine: { backgroundColor: C.dark, borderRadius: R.sq, borderBottomColor: C.dark },
   n: { width: 30, fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent, ...wide(125) },
   sw: { width: 12, height: 36, borderRadius: R.sq },
   name: { fontFamily: F.display, fontWeight: '800', fontSize: FS.md, color: C.text, ...wide(115) },

@@ -1,16 +1,16 @@
 // DA Go Ippo "Piste" (V2) : running hype, piste d'athlé.
 // Fond crème, encre presque noire, un accent rouge brique (le tartan de la piste), un kaki pour le calme.
 // Typo : Archivo très grasse et étirée pour les titres et les chiffres, Instrument Serif pour les phrases d'ambiance.
-import { Platform, type TextStyle } from 'react-native';
+import { Appearance, Platform, type TextStyle } from 'react-native';
 
 export const ACCENT = '#C7432C'; // rouge tartan
 export const KHAKI = '#5E6B43';
 
-export const C = {
+const LIGHT = {
   bg: '#EEEDE8',        // crème
   panel: '#F8F7F3',     // cartes, un ton plus clair que le fond
   panel2: '#E2E0D8',    // pistes de barres, champs
-  dark: '#1C1C1A',      // panneaux sombres, barre de navigation
+  dark: '#1C1C1A',      // panneaux sombres, barre de navigation, ce qui est « à moi » (texte crème dessus)
   darkLine: '#3A3A36',
   line: '#CFCDC4',      // séparateurs fins
   soft: '#CFCDC4',
@@ -19,11 +19,60 @@ export const C = {
   dimOnDark: '#B9B7AC',
   accent: ACCENT,
   khaki: KHAKI,
-  cream: '#F4EFE6',     // texte clair sur rouge ou kaki
+  cream: '#F4EFE6',     // texte clair sur rouge, kaki ou panneau sombre (le même dans les deux modes)
   danger: '#9E3220',
   white: '#FFFFFF',
   ok: '#9DB38A',        // pastille « synchro prête » sur fond encre
+  ink: '#1C1C1A',       // texte sur fond crème (le même dans les deux modes)
 };
+
+// Mode sombre (demande n°1 des coureurs chez Strava) : même DA, la piste la nuit.
+// Règle : `text` s'inverse ; `dark` reste un panneau foncé (un ton au-dessus du fond) où l'on écrit en crème.
+const DARK: typeof LIGHT = {
+  bg: '#141413',
+  panel: '#1F1F1D',
+  panel2: '#2B2B28',
+  dark: '#2E2E2A',
+  darkLine: '#45453F',
+  line: '#34342F',
+  soft: '#3E3E38',
+  text: '#EEEDE8',
+  dim: '#A6A499',
+  dimOnDark: '#B9B7AC',
+  accent: '#D24A32',
+  khaki: '#6F7D50',
+  cream: '#F4EFE6',
+  danger: '#D2563F',
+  white: '#FFFFFF',
+  ok: '#9DB38A',
+  ink: '#1C1C1A',
+};
+
+export type ThemeChoice = 'system' | 'light' | 'dark';
+const KEY = 'go-ippo-theme';
+
+/** Choix enregistré (web : dans le navigateur). Sur Android, l'appli suit le réglage du téléphone. */
+export function themeChoice(): ThemeChoice {
+  if (Platform.OS !== 'web' || typeof localStorage === 'undefined') return 'system';
+  try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'system'; } catch { return 'system'; }
+}
+
+function systemDark(): boolean {
+  if (Platform.OS === 'web') return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  return Appearance.getColorScheme() === 'dark';
+}
+
+/** Lu une seule fois, au démarrage : les styles sont calculés avec ces couleurs (changer = recharger la page) */
+export const IS_DARK = themeChoice() === 'dark' || (themeChoice() === 'system' && systemDark());
+
+/** Web : enregistre le choix et recharge pour l'appliquer partout */
+export function setThemeChoice(v: ThemeChoice) {
+  if (Platform.OS !== 'web') return;
+  try { if (v === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch { /* navigation privée */ }
+  window.location.reload();
+}
+
+export const C = IS_DARK ? DARK : LIGHT;
 
 /**
  * Échelle de texte : on ne met JAMAIS une taille en dur, on prend une de ces marches.

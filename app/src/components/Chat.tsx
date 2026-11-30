@@ -88,7 +88,7 @@ export function Chat({ channelId, pseudos }: { channelId: string; pseudos: Recor
               {!mine ? <Text style={s.author}>{pseudos[m.user_id ?? ''] ?? 'Joueur'}</Text> : null}
               {m.type === 'photo' && m.media_url ? (
                 urls[m.media_url] ? <Image source={{ uri: urls[m.media_url] }} style={{ width: 220, height: 220, borderRadius: R.sq }} resizeMode="cover" /> : <Text style={{ color: C.dim }}>PHOTO…</Text>
-              ) : <Text style={{ color: mine ? C.white : C.text, fontSize: FS.sm }}>{m.content}</Text>}
+              ) : <Text style={{ color: mine ? C.cream : C.text, fontSize: FS.sm }}>{m.content}</Text>}
             </View>
           );
         })}
@@ -106,7 +106,7 @@ export function Chat({ channelId, pseudos }: { channelId: string; pseudos: Recor
 const s = StyleSheet.create({
   box: { backgroundColor: C.panel, borderRadius: R.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
   msg: { maxWidth: '80%', padding: 10, borderRadius: R.card },
-  mine: { alignSelf: 'flex-end', backgroundColor: C.text },
+  mine: { alignSelf: 'flex-end', backgroundColor: C.dark },
   other: { alignSelf: 'flex-start', backgroundColor: C.panel2 },
   author: { color: C.dim, fontSize: FS.xs, fontFamily: F.mono, marginBottom: 2 },
   run: { alignSelf: 'center', backgroundColor: C.accent, paddingVertical: 6, paddingHorizontal: 12 },

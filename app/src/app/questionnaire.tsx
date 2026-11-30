@@ -125,7 +125,7 @@ const s = StyleSheet.create({
   title: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, lineHeight: 34, color: C.text, ...wide(115) },
   help: { fontFamily: F.body, fontSize: FS.sm, color: C.dim },
   opt: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingHorizontal: 16, paddingVertical: 12, borderRadius: R.card, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.panel },
-  optOn: { backgroundColor: C.text, borderColor: C.text },
+  optOn: { backgroundColor: C.dark, borderColor: C.accent },
   optText: { flex: 1, fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text },
   mark: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.dim, alignItems: 'center', justifyContent: 'center' },
   markOn: { backgroundColor: C.accent, borderColor: C.accent },

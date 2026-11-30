@@ -4,12 +4,26 @@ import { expect, test } from '@playwright/test';
 const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
 
-test('la page d\'entrée explique le run club en 3 étapes et propose le mot de passe oublié', async ({ page }) => {
+test('la page d\'entrée : un seul bouton, le principe en 3 étapes, puis le formulaire', async ({ page }) => {
   await page.goto('/login');
+  await expect(page.getByText('Je me lance').first()).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('Tu rejoins un club')).toBeVisible();
   await expect(page.getByText('Et un jour, on se retrouve')).toBeVisible();
-  await expect(page.getByText('Mot de passe oublié ?')).toBeVisible();
+  // le formulaire n'apparaît qu'après le clic
+  await expect(page.getByPlaceholder('toi@mail.com')).toHaveCount(0);
+  await page.getByText('J\'ai déjà un compte').first().click();
   await expect(page.getByPlaceholder('toi@mail.com')).toBeVisible();
+  await expect(page.getByText('Mot de passe oublié ?')).toBeVisible();
+});
+
+test('le questionnaire est ouvert sans compte et avance question par question', async ({ page }) => {
+  await page.goto('/questionnaire');
+  await expect(page).toHaveURL(/\/questionnaire/);
+  await page.getByText('C\'est parti').click();
+  await expect(page.getByText('Aujourd\'hui, tu cours ?')).toBeVisible();
+  await page.getByText('De temps en temps').click();
+  await page.getByText('Suivant').click();
+  await expect(page.getByText('Quand tu cours, c\'est plutôt…')).toBeVisible();
 });
 
 test('un visiteur non connecté est renvoyé vers la connexion', async ({ page }) => {
@@ -22,6 +36,7 @@ test.describe('coureur connecté', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/login');
+    await page.getByText('J\'ai déjà un compte').first().click();
     await page.getByPlaceholder('toi@mail.com').fill(email!);
     await page.getByPlaceholder('••••••').first().fill(password!);
     await page.getByRole('button', { name: 'Entrer' }).click();
@@ -31,7 +46,7 @@ test.describe('coureur connecté', () => {
   test('accueil, puis suivre une course en cours depuis l\'onglet Courses', async ({ page }) => {
     await page.getByRole('tab', { name: 'Courses' }).click();
     await expect(page.getByText('En ce moment')).toBeVisible();
-    await page.getByText('Clan Clan Qlan vs Moines').first().click();
+    await page.getByText(/défi entre clubs/i).first().click();
     await expect(page.getByText('Classement')).toBeVisible();
   });
 

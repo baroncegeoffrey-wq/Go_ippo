@@ -203,7 +203,7 @@ const s = StyleSheet.create({
   total: { width: '50%', paddingVertical: 14 },
   rowTop: { borderTopWidth: 1, borderTopColor: C.line },
   palm: { flexDirection: 'row', gap: 10, marginTop: 16 },
-  palmCell: { flex: 1, backgroundColor: C.text, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16 },
+  palmCell: { flex: 1, backgroundColor: C.dark, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16 },
   palmN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, lineHeight: 42, letterSpacing: -1.5, color: C.white, ...wide(125) },
   palmL: { fontFamily: F.body, fontWeight: '700', fontSize: FS.btn, color: C.white, marginTop: 2 },
   sep: { paddingLeft: 14, borderLeftWidth: 1, borderLeftColor: C.line },

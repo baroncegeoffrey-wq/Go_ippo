@@ -165,7 +165,7 @@ export default function Login() {
           {/* pourquoi des classements dans une appli douce : on le dit franchement (retour de Geoffrey 30/11) */}
           <View style={s.fun}>
             <Text style={s.funTitle}>Un peu de jeu, beaucoup de plaisir</Text>
-            <Serif size={19} color={C.text}>On aime courir, pas se comparer. Mais un petit défi, ça booste : chaque semaine, les clubs peuvent se défier sur les km cumulés, et chaque quartier a sa légende. Pour le fun et pour se motiver. Ici, ce sont les km qui comptent, jamais l'allure.</Serif>
+            <Serif size={19} color={C.ink}>On aime courir, pas se comparer. Mais un petit défi, ça booste : chaque semaine, les clubs peuvent se défier sur les km cumulés, et chaque quartier a sa légende. Pour le fun et pour se motiver. Ici, ce sont les km qui comptent, jamais l'allure.</Serif>
           </View>
           <View style={{ alignItems: 'center', marginTop: 36 }}>{cta(false)}</View>
         </View>
@@ -182,7 +182,7 @@ function Step({ n, t, d, clip, poster, wide }: { n: string; t: string; d: string
         <View style={[s.clip, s.kanji]}>
           <Text style={s.kanjiBig}>一歩</Text>
           <Text style={s.kanjiSub}>IPPO</Text>
-          <Serif size={20} color={C.text} style={{ textAlign: 'center', marginTop: 6 }}>« un pas », en japonais.{'\n'}Le tien, c'est maintenant.</Serif>
+          <Serif size={20} color={C.ink} style={{ textAlign: 'center', marginTop: 6 }}>« un pas », en japonais.{'\n'}Le tien, c'est maintenant.</Serif>
         </View>
       ) : null}
       <Row style={{ gap: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
@@ -210,7 +210,7 @@ const s = StyleSheet.create({
   clip: { width: '100%', aspectRatio: 4 / 5, borderRadius: R.card, overflow: 'hidden', backgroundColor: C.dark },
   kanji: { backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center', padding: 20 },
   kanjiBig: { fontSize: 120, lineHeight: 140, color: C.accent, fontWeight: '900' },
-  kanjiSub: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, letterSpacing: 6, ...wideFont(125) },
+  kanjiSub: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.ink, letterSpacing: 6, ...wideFont(125) },
   fun: { backgroundColor: C.cream, borderRadius: R.card, padding: 20, marginTop: 32, maxWidth: 760, width: '100%', alignSelf: 'center', gap: 8 },
   funTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent, textTransform: 'uppercase', ...wideFont(115) },
   stepN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, color: C.cream, width: 30, ...wideFont(125) },

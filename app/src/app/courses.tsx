@@ -210,7 +210,7 @@ const s = StyleSheet.create({
   tagText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.text, ...wide(115) },
   lane: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   laneN: { width: 22, fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.accent, ...wide(125) },
-  bibOn: { width: 40, height: 30, backgroundColor: C.text },
+  bibOn: { width: 40, height: 30, backgroundColor: C.dark },
   bibOff: { width: 40, height: 30, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.dim },
   liveTeam: { flex: 1, fontFamily: F.body, fontWeight: '600', fontSize: FS.sm, color: C.text },
   liveKm: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.text },

@@ -7,7 +7,7 @@ import { NavBar } from '../components/NavBar';
 import { Loading } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../lib/auth';
-import { FONT_LINK } from '../lib/theme';
+import { FONT_LINK, IS_DARK } from '../lib/theme';
 import { injectWebChrome } from '../lib/webStyles';
 
 function Gate() {
@@ -48,7 +48,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-          <StatusBar style="dark" />
+          <StatusBar style={IS_DARK ? 'light' : 'dark'} />
           <Gate />
         </View>
       </AuthProvider>

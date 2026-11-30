@@ -157,7 +157,7 @@ const TONES: Record<Tone, { solid: boolean; bg: string; fg: string }> = {
   accent: { solid: true, bg: C.accent, fg: C.cream },
   secondary: { solid: false, bg: 'transparent', fg: C.text },
   danger: { solid: false, bg: 'transparent', fg: C.danger },
-  onDark: { solid: true, bg: C.cream, fg: C.text },
+  onDark: { solid: true, bg: C.cream, fg: C.ink },
 };
 
 /** Bouton pilule qui gère seul le chargement et affiche l'erreur */

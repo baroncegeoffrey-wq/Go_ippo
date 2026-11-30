@@ -31,7 +31,7 @@ export function Scoreboard({ teams, myTeamId }: { teams: TeamScore[]; myTeamId?:
         // le leader va jusqu'à 80 % du couloir, les autres en proportion
         const pos = Math.max(3, (t.total_m / max) * 78);
         return (
-          <View key={t.team_id} style={[s.lane, mine && { backgroundColor: C.text }]}>
+          <View key={t.team_id} style={[s.lane, mine && { backgroundColor: C.dark }]}>
             {/* bande de couleur de l'équipe : on reconnaît les équipes même sans lire */}
             <View style={[s.band, { backgroundColor: laneColor(t.team_color) }]} />
             {/* numéro peint au sol, dans le sens de la course, puis la ligne de départ */}
@@ -57,7 +57,7 @@ export function Scoreboard({ teams, myTeamId }: { teams: TeamScore[]; myTeamId?:
 const s = StyleSheet.create({
   track: { backgroundColor: C.accent, paddingVertical: 2, gap: 2 },
   band: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 10 },
-  me: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.text, backgroundColor: C.cream, paddingHorizontal: 6, paddingVertical: 2, ...wide(115) },
+  me: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.ink, backgroundColor: C.cream, paddingHorizontal: 6, paddingVertical: 2, ...wide(115) },
   lane: { position: 'relative', height: 72, borderTopWidth: 2, borderBottomWidth: 2, borderColor: C.cream, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 18, paddingRight: 20, paddingBottom: 10 },
   paint: { width: 34, height: 52, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '90deg' }] },
   n: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.cream, opacity: 0.9, ...wide(125) },
