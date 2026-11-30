@@ -1,0 +1,467 @@
+// Ma secte, DA Piste. Retours de Geoffrey (30/11) :
+// - listes longues : 5 premiers puis « Afficher les X autres » (demandes, disciples) ;
+// - Mission divine et Battle royale : une cartouche qui explique, puis un bouton qui ouvre le formulaire ;
+// - Battle royale impossible (bouton grisé) sous 6 membres ;
+// - historique des défis et des courses : les 3 derniers, statut en couleur (annulé bien visible) ;
+// - couleur, nom, dissolution : rangés dans les réglages de la secte (roue en haut) ;
+// - nom d'une secte = lien vers sa page.
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Chat } from '../components/Chat';
+import { Outings } from '../components/Outings';
+import { SecteRanking } from '../components/SecteRanking';
+import { StartPicker, useStart } from '../components/StartPicker';
+import {
+  Badge, Button, Card, Chip, Columns, Empty, ErrorText, H2, Icon, IconButton, Input, Loading, P, Row, Screen, Serif,
+  ScrollList, SearchField, StatusBadge, normName, Stripe, Tabs, TextLink, Title, useShowMore,
+} from '../components/ui';
+import { useAuth } from '../lib/auth';
+import { type Challenge, useLoad } from '../lib/data';
+import { courseName, dateShort, dateTime, MODE_LABEL } from '../lib/format';
+import { errMsg, rpc, supabase } from '../lib/supabase';
+import { C, F, FS, R, wide } from '../lib/theme';
+import { SecteBanner, UniversePicker } from '../components/SecteUniverse';
+import { RunnerLink } from '../components/SocialSettings';
+
+export type Member = { user_id: string; pseudo: string; avatar_url: string | null; role: 'gourou' | 'disciple' };
+type Duel = { id: string; week_start: string; status: string; team_size: number; direction: 'envoye' | 'recu'; opponent: { id: string; name: string; color: string } };
+export type MySecte = {
+  secte: { id: string; name: string; description: string | null; color: string; logo_url: string | null };
+  my_role: 'gourou' | 'disciple';
+  members: Member[];
+  join_requests: { id: string; user_id: string; pseudo: string; message: string | null; created_at: string }[] | null;
+  duels: Duel[];
+  mission_entry: { week_start: string; status: string; players: string[] } | null;
+};
+type MissionSecte = { id: string; name: string; color: string; members_count: number; city: string | null; km_30d: number; same_city: boolean };
+type SecteRow = { id: string; name: string; description: string | null; color: string; members_count: number; gourou_pseudo: string; my_request: string | null };
+
+/** Battle royale : 2 équipes de 3 au minimum */
+const BR_MIN = 6;
+const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const openSecte = (id: string) => router.push(`/secte/${id}`);
+
+export default function SectePage() {
+  const { data, loading, error, reload } = useLoad(() => rpc<MySecte | null>('my_secte'));
+  if (loading) return <Screen><Loading /></Screen>;
+  if (error) return <Screen><ErrorText>{error}</ErrorText></Screen>;
+  return data ? <MySectePage s={data} reload={reload} /> : <NoSecte reload={reload} />;
+}
+
+/* ---------- Pas encore de secte : chercher, demander, ou créer ---------- */
+
+function NoSecte({ reload }: { reload: () => void }) {
+  const [q, setQ] = useState('');
+  const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
+  const [color, setColor] = useState('#B9A6FF');
+  const [founding, setFounding] = useState(false);
+  const list = useLoad(() => rpc<SecteRow[]>('search_sectes', { p_query: q }), [q]);
+  const { visible, more } = useShowMore(list.data ?? [], 5);
+
+  return (
+    <Screen>
+      <View style={{ height: 24 }} />
+      <Title>Club</Title>
+      <Serif color={C.accent} style={{ marginTop: 8, marginBottom: 12 }}>Trouve ton club, ou crée le tien.</Serif>
+      <P dim>Un run club, c'est une bande qui cumule des km ensemble, discute dans son chat et se retrouve parfois pour courir pour de vrai. Tu demandes à entrer, le capitaine t'accepte.</P>
+
+      <H2>Rejoindre un club</H2>
+      <Input value={q} onChangeText={setQ} placeholder="Rechercher un club…" />
+      {list.loading ? <Loading /> : null}
+      {list.data?.length === 0 ? <Empty>Aucun club trouvé. Crée le premier !</Empty> : null}
+      {visible.map((s) => (
+        // carte compacte : on la touche pour voir la secte, « Demander à entrer » est sur sa page (audit 30/11)
+        <Card key={s.id} onPress={() => openSecte(s.id)}>
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={st.secteName} numberOfLines={2}>{s.name}</Text>
+              <P dim style={{ marginTop: 2 }}>{s.members_count} membre{s.members_count > 1 ? 's' : ''}, capitaine {s.gourou_pseudo}</P>
+              {s.description ? <Serif size={17} style={{ marginTop: 4 }}>{s.description}</Serif> : null}
+            </View>
+            {s.my_request === 'en_attente' ? <Badge label="Demande envoyée" color={C.accent} /> : <Icon name="chevron-right" color={C.dim} />}
+          </Row>
+          {s.my_request === 'refusee' ? <P dim style={{ marginTop: 6 }}>Ta dernière demande a été refusée.</P> : null}
+        </Card>
+      ))}
+      {more}
+
+      <H2>Classement des clubs</H2>
+      <SecteRanking />
+
+      <H2>Créer mon club</H2>
+      <P dim style={{ marginBottom: 10 }}>Tu deviens le capitaine : tu acceptes les nouveaux, tu proposes des sorties pour courir ensemble en vrai et tu défies les autres clubs.</P>
+      {!founding ? <Button label="+ Créer mon club" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={() => setFounding(true)} /> : (
+        <Card>
+          <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex : Les Illuminés du bitume" />
+          <Input label="Devise" value={desc} onChangeText={setDesc} placeholder="Votre credo" />
+          <Text style={st.label}>Couleur du club</Text>
+          <UniversePicker value={color} onChange={setColor} />
+          <Text style={[st.label, { marginTop: 14 }]}>Aperçu</Text>
+          <SecteBanner name={name || 'Ton club'} color={color} description={desc || null} right="1 membre" />
+          <Row style={{ marginTop: 12 }}>
+            <Button label="Fonder le club" disabled={name.trim().length < 2} onPress={async () => {
+              await rpc('create_secte', { p_name: name.trim(), p_description: desc.trim() || null, p_color: color }); reload();
+            }} />
+            <Button label="Annuler" variant="ghost" color={C.dim} onPress={() => setFounding(false)} />
+          </Row>
+        </Card>
+      )}
+    </Screen>
+  );
+}
+
+/* ---------- Chat de la secte ---------- */
+
+/** Chat entre membres de la secte, sans course (canal créé au premier passage) */
+function SecteChat({ members }: { members: Member[] }) {
+  const ch = useLoad(() => rpc<string | null>('secte_channel'));
+  const pseudos = Object.fromEntries(members.map((m) => [m.user_id, m.pseudo]));
+  return (
+    <View style={{ marginTop: 16 }}>
+      <Serif color={C.dim} size={17} style={{ marginBottom: 10 }}>Entre membres du club, course ou pas. Personne d'autre ne le lit.</Serif>
+      {ch.loading ? <Loading /> : null}
+      {ch.error ? <ErrorText>{ch.error}</ErrorText> : null}
+      {ch.data ? <Chat channelId={ch.data} pseudos={pseudos} /> : null}
+    </View>
+  );
+}
+
+/* ---------- Ma secte ---------- */
+
+function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
+  const { session } = useAuth();
+  const me = session?.user.id;
+  const gourou = s.my_role === 'gourou';
+  const [missionOpen, setMissionOpen] = useState(false);
+  const [brOpen, setBrOpen] = useState(false);
+  const [tab, setTab] = useState<'membres' | 'sorties' | 'chat' | 'courses' | 'classement'>('sorties');
+
+  const courses = useLoad(async () => {
+    const { data } = await supabase.from('challenges').select('*').eq('secte_id', s.secte.id)
+      .order('starts_at', { ascending: false }).limit(3);
+    return (data ?? []) as Challenge[];
+  }, [s.secte.id]);
+
+  const pending = gourou ? (s.join_requests ?? []) : [];
+  // gourous à part (3 max) ; les disciples de A à Z, toi d'abord
+  const gourous = s.members.filter((m) => m.role === 'gourou').sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'));
+  const disciples = s.members.filter((m) => m.role !== 'gourou')
+    .sort((a, b) => (a.user_id === me ? -1 : b.user_id === me ? 1 : a.pseudo.localeCompare(b.pseudo, 'fr')));
+  const [err, setErr] = useState<string | null>(null);
+  const [dq, setDq] = useState('');
+  const shownDisciples = disciples.filter((m) => !dq.trim() || normName(m.pseudo).includes(normName(dq)));
+  const act = async (fn: string, args: Record<string, unknown>) => {
+    setErr(null);
+    try { await rpc(fn, args); } catch (e) { setErr(errMsg(e)); }
+    reload();
+  };
+
+  // défis reçus en attente de ta réponse : toujours affichés ; le reste (historique) : les 3 derniers
+  const toAnswer = s.duels.filter((d) => d.direction === 'recu' && d.status === 'propose');
+  const history = s.duels.filter((d) => !toAnswer.includes(d)).sort((a, b) => b.week_start.localeCompare(a.week_start)).slice(0, 3);
+  const missionBusy = s.duels.some((d) => d.status === 'accepte') || s.mission_entry?.status === 'en_attente';
+
+  return (
+    <Screen>
+      <View style={{ height: 20 }} />
+      <SecteBanner name={s.secte.name} color={s.secte.color} description={s.secte.description}
+        right={`${s.members.length} membre${s.members.length > 1 ? 's' : ''}. ${gourou ? 'Tu es capitaine.' : 'Tu es membre.'}`}
+        action={<IconButton light icon="settings" label={gourou ? 'Réglages du club' : 'Quitter ou réglages'} onPress={() => router.push('/secte-reglages')} />} />
+
+      {/* Onglets (retour de Geoffrey 30/11) : plus de long défilement, chaque partie de la secte a son onglet */}
+      <View style={{ marginTop: 18, marginBottom: 6 }}>
+        <Tabs items={[
+          { id: 'membres' as const, label: pending.length ? `Membres ${pending.length}` : 'Membres' },
+          { id: 'sorties' as const, label: 'Sorties' },
+          { id: 'chat' as const, label: 'Chat' },
+          { id: 'courses' as const, label: toAnswer.length ? `Défis ${toAnswer.length}` : 'Défis' },
+          { id: 'classement' as const, label: 'Classement' },
+        ]} value={tab} onChange={setTab} />
+      </View>
+      {tab === 'membres' ? (<>
+        {gourou ? (
+          <>
+            <H2>Veulent entrer <Text style={{ color: C.accent }}>{pending.length || ''}</Text></H2>
+            {pending.length === 0 ? <Serif color={C.dim}>Personne à la porte. Fais tourner le nom de ton club.</Serif> : null}
+            <ScrollList items={pending} keyOf={(r) => r.id} rows={3} rowH={140} render={(r) => (
+              <View style={st.req}>
+                <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'nowrap' }}>
+                  <RunnerLink id={r.user_id} pseudo={r.pseudo.toUpperCase()} style={st.reqName} />
+                  <TextLink label="Voir ses perfs" onPress={() => router.push(`/profil/${r.user_id}`)} />
+                </Row>
+                {r.message ? <Serif>« {r.message} »</Serif> : null}
+                <View style={st.two}>
+                  <Button label="Refuser" confirm="Refuser ?" variant="ghost" style={{ flex: 1 }} onPress={async () => { await rpc('answer_join_request', { p_request_id: r.id, p_accept: false }); reload(); }} />
+                  <Button label="Faire entrer" color={C.accent} style={{ flex: 1 }} onPress={async () => { await rpc('answer_join_request', { p_request_id: r.id, p_accept: true }); reload(); }} />
+                </View>
+              </View>
+            )} />
+          </>
+        ) : null}
+
+        <H2>{gourous.length > 1 ? 'Capitaines' : 'Capitaine'} <Text style={{ color: C.dim }}>{gourous.length}/3</Text></H2>
+        {gourous.map((m) => (
+          <View key={m.user_id} style={st.member}>
+            <Row style={{ flexGrow: 1, flexShrink: 1, minWidth: 150, gap: 6, alignItems: 'baseline' }}>
+              <RunnerLink id={m.user_id} pseudo={m.pseudo} style={st.memberName} />
+              {m.user_id === me ? <Text style={st.tag}>toi</Text> : null}
+            </Row>
+            {gourou && gourous.length > 1 ? (
+              <TextLink label={m.user_id === me ? 'Redevenir membre' : 'Rendre membre'} color={C.dim}
+                onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: false })} />
+            ) : null}
+          </View>
+        ))}
+        {gourou && gourous.length < 3 && disciples.length > 0 ? (
+          <P dim style={{ marginTop: 8 }}>Tu peux nommer jusqu'à 3 capitaines : ils gèrent le club avec toi.</P>
+        ) : null}
+        {err ? <ErrorText>{err}</ErrorText> : null}
+
+        <H2>Membres <Text style={{ color: C.dim }}>{disciples.length}</Text></H2>
+        {disciples.length === 0 ? <Serif color={C.dim}>Pas encore de membre.</Serif> : null}
+        {disciples.length > 5 ? <SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /> : null}
+        {dq && shownDisciples.length === 0 ? <P dim>Aucun membre avec ce nom.</P> : null}
+        <ScrollList key={dq} items={shownDisciples} keyOf={(m) => m.user_id} rows={10} rowH={56} render={(m) => (
+          <View style={st.member}>
+            <Row style={{ flexGrow: 1, flexShrink: 1, minWidth: 150, gap: 6, alignItems: 'baseline' }}>
+              <RunnerLink id={m.user_id} pseudo={m.pseudo} style={st.memberName} />
+              {m.user_id === me ? <Text style={st.tag}>toi</Text> : null}
+            </Row>
+            {gourou ? (
+              <Row style={{ gap: 14 }}>
+                {gourous.length < 3 ? <TextLink label="Nommer capitaine" onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: true })} /> : null}
+                <Button label="Retirer" confirm="Retirer ?" small variant="ghost" color={C.danger} onPress={() => act('remove_secte_member', { p_user_id: m.user_id })} />
+              </Row>
+            ) : null}
+          </View>
+        )} />
+      </>) : null}
+      {tab === 'courses' ? (<>
+
+        {/* ---- Mission divine ---- */}
+        <Cartouche bg={C.accent} title={'Défi\nentre clubs'}
+          text="Ton club contre un autre pendant 7 jours : celui qui cumule le plus de km gagne. Prépare-le pendant la semaine, il démarre lundi à minuit. Sans adversaire, il est annulé."
+          add={gourou && !missionBusy ? { label: missionOpen ? 'Fermer le formulaire' : 'Préparer un défi entre clubs', open: missionOpen, onPress: () => setMissionOpen(!missionOpen) } : undefined} />
+        {toAnswer.map((d) => <DuelCard key={d.id} d={d} gourou={gourou} members={s.members} reload={reload} />)}
+        {s.mission_entry ? (
+          <Card>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Text style={st.cardTitle}>Adversaire au hasard</Text>
+              <StatusBadge status={s.mission_entry.status === 'en_attente' ? 'propose' : s.mission_entry.status === 'appariee' ? 'accepte' : 'annule'} />
+            </Row>
+            <P dim>Lundi {dateShort(s.mission_entry.week_start)} : {s.mission_entry.status === 'en_attente' ? 'on te cherche un adversaire.' : s.mission_entry.status === 'appariee' ? 'adversaire trouvé.' : "pas d'adversaire, mission annulée."}</P>
+            {gourou && s.mission_entry.status === 'en_attente' ? <Button label="Se retirer" small variant="ghost" color={C.dim} style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={async () => { await rpc('unregister_mission'); reload(); }} /> : null}
+          </Card>
+        ) : null}
+        {gourou && missionBusy ? <P dim style={{ marginBottom: 10 }}>Ton défi entre clubs de lundi est déjà calé.</P> : null}
+        {gourou && !missionBusy && missionOpen ? <MissionForm s={s} onClose={() => setMissionOpen(false)} reload={reload} /> : null}
+        {history.length > 0 ? (
+          <>
+            <Text style={st.subHead}>Derniers défis</Text>
+            {history.map((d) => <DuelCard key={d.id} d={d} gourou={gourou} members={s.members} reload={reload} />)}
+          </>
+        ) : null}
+
+      </>) : null}
+      {tab === 'sorties' ? <Outings captain={gourou} /> : null}
+      {tab === 'chat' ? <SecteChat members={s.members} /> : null}
+      {tab === 'classement' ? <View style={{ marginTop: 16 }}><SecteRanking /></View> : null}
+    </Screen>
+  );
+}
+
+/** Champ de recherche avec liste déroulante : la liste apparaît dès qu'on touche le champ, et se filtre en tapant */
+type Option = { id: string; label: string; sub?: string; tag?: string };
+function PickList({ options, placeholder, onPick, emptyText }: { options: Option[]; placeholder: string; onPick: (id: string) => void; emptyText: string }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const shown = options.filter((o) => !q.trim() || norm(o.label).includes(norm(q)));
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <SearchField value={q} onChangeText={(t) => { setQ(t); setOpen(true); }} onFocus={() => setOpen(true)} placeholder={placeholder}
+        onClear={open ? () => { setOpen(false); setQ(''); } : undefined} />
+      {open ? (
+        <ScrollView style={st.drop} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+          {shown.length === 0 ? <Text style={st.dropEmpty}>{emptyText}</Text> : null}
+          {shown.map((o) => (
+            <Pressable key={o.id} accessibilityRole="button" accessibilityLabel={o.label} onPress={() => { onPick(o.id); setQ(''); }} style={st.dropRow}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={st.dropLabel} numberOfLines={1}>{o.label}</Text>
+                {o.sub ? <Text style={st.dropSub} numberOfLines={1}>{o.sub}</Text> : null}
+              </View>
+              {o.tag ? <Badge label={o.tag} color={C.accent} /> : null}
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+}
+
+/** Choix des coureurs : rien d'affiché au départ, la liste (A à Z) s'ouvre en touchant la recherche ; les choisis en puces */
+function RunnerPicker({ members, selected, onToggle, max = 5 }: { members: Member[]; selected: string[]; onToggle: (id: string) => void; max?: number }) {
+  const chosen = members.filter((m) => selected.includes(m.user_id));
+  const options = members.filter((m) => !selected.includes(m.user_id))
+    .sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'))
+    .map((m) => ({ id: m.user_id, label: m.pseudo, sub: m.role === 'gourou' ? 'gourou' : undefined }));
+  return (
+    <>
+      {chosen.length > 0 ? (
+        <Row style={{ marginBottom: 10 }}>
+          {chosen.map((m) => <Chip key={m.user_id} label={`${m.pseudo} ×`} active onPress={() => onToggle(m.user_id)} />)}
+        </Row>
+      ) : null}
+      {selected.length < max ? (
+        <PickList options={options} placeholder="Chercher un coureur du club…" emptyText="Aucun coureur avec ce nom." onPick={onToggle} />
+      ) : <P dim style={{ marginBottom: 12 }}>{max} coureurs choisis, c'est le maximum.</P>}
+    </>
+  );
+}
+
+/** Cartouche d'explication (mission, battle royale) : titre sur 2 lignes, « + » en haut à droite qui ouvre le formulaire */
+function Cartouche({ bg, title, text, add }: {
+  bg: string; title: string; text: string;
+  add?: { label: string; open: boolean; disabled?: boolean; onPress: () => void };
+}) {
+  return (
+    <View style={[st.explain, { backgroundColor: bg }]}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
+        <Text style={st.explainTitle}>{title}</Text>
+        {add ? <IconButton light icon={add.open ? 'close' : 'plus'} label={add.label} disabled={add.disabled} onPress={add.onPress} /> : null}
+      </Row>
+      <Serif color={C.cream} size={22}>{text}</Serif>
+    </View>
+  );
+}
+
+function useSelection() {
+  const [sel, setSel] = useState<string[]>([]);
+  return { sel, toggle: (id: string) => setSel((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])), clear: () => setSel([]) };
+}
+
+function DuelCard({ d, gourou, members, reload }: { d: Duel; gourou: boolean; members: Member[]; reload: () => void }) {
+  const { sel, toggle } = useSelection();
+  const isReceived = d.direction === 'recu';
+  return (
+    <Card>
+      <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+        <Text style={[st.cardTitle, st.secteLink, { flex: 1 }]} accessibilityRole="link" onPress={() => openSecte(d.opponent.id)}>{d.opponent.name}</Text>
+        <Row style={{ gap: 6 }}>
+          <Badge label={isReceived ? 'Reçu' : 'Envoyé'} color={isReceived ? C.cream : C.panel2} textColor={C.text} />
+          <StatusBadge status={d.status} />
+        </Row>
+      </Row>
+      <P dim>Lundi {dateShort(d.week_start)}, {d.team_size} contre {d.team_size}</P>
+      {isReceived && gourou && d.status === 'propose' ? (
+        <View style={{ marginTop: 10 }}>
+          <P dim style={{ marginBottom: 6 }}>Choisis tes {d.team_size} coureurs ({sel.length}/{d.team_size})</P>
+          <RunnerPicker members={members} selected={sel} onToggle={toggle} max={d.team_size} />
+          <Row>
+            <Button label="Accepter le défi" small color={C.khaki} disabled={sel.length !== d.team_size}
+              onPress={async () => { await rpc('answer_duel', { p_duel_id: d.id, p_accept: true, p_player_ids: sel }); reload(); }} />
+            <Button label="Décliner" small variant="ghost" color={C.danger} confirm="Décliner ?" onPress={async () => { await rpc('answer_duel', { p_duel_id: d.id, p_accept: false }); reload(); }} />
+          </Row>
+        </View>
+      ) : null}
+      {!isReceived && gourou && d.status === 'propose' ? (
+        <Button label="Annuler le défi" small variant="ghost" color={C.dim} confirm="Annuler le défi ?" style={{ marginTop: 8, alignSelf: 'flex-start' }}
+          onPress={async () => { await rpc('cancel_duel', { p_duel_id: d.id }); reload(); }} />
+      ) : null}
+    </Card>
+  );
+}
+
+function MissionForm({ s, onClose, reload }: { s: MySecte; onClose: () => void; reload: () => void }) {
+  const { sel, toggle, clear } = useSelection();
+  const [target, setTarget] = useState<string | null>(null);
+  // les sectes de ta ville d'abord, puis les plus actives (fonction sectes_for_mission)
+  const others = useLoad(() => rpc<MissionSecte[]>('sectes_for_mission'), []);
+  const targetRow = others.data?.find((o) => o.id === target);
+  const secteOptions = (others.data ?? []).map((o) => ({
+    id: o.id, label: o.name,
+    sub: `${o.city ?? 'ville inconnue'}, ${o.members_count} membres, ${o.km_30d} km en 30 jours`,
+    tag: o.same_city ? 'Ta ville' : undefined,
+  }));
+
+  return (
+    <Card>
+      <Row style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+        <Text style={st.cardTitle}>Préparer le défi entre clubs</Text>
+        <IconButton icon="close" label="Fermer" onPress={onClose} />
+      </Row>
+      <Text style={st.label}>1. Tes coureurs : 3 à 5 ({sel.length}/5)</Text>
+      <RunnerPicker members={s.members} selected={sel} onToggle={toggle} />
+      <Text style={st.label}>2. Le club à défier</Text>
+      {targetRow ? (
+        <Row style={{ marginBottom: 12 }}><Chip label={`${targetRow.name} ×`} active onPress={() => setTarget(null)} /></Row>
+      ) : (
+        <PickList options={secteOptions} placeholder="Chercher un club…" emptyText="Aucun club avec ce nom." onPick={setTarget} />
+      )}
+      <Row>
+        <Button label="Envoyer le défi" color={C.accent} disabled={!target || sel.length < 3}
+          onPress={async () => { await rpc('challenge_secte', { p_defender_secte_id: target, p_player_ids: sel }); clear(); setTarget(null); onClose(); reload(); }} />
+        <Button label="Adversaire au hasard" variant="ghost" disabled={sel.length < 3}
+          onPress={async () => { await rpc('register_mission', { p_player_ids: sel }); clear(); onClose(); reload(); }} />
+      </Row>
+      {sel.length < 3 ? <P dim style={{ marginTop: 8 }}>Choisis au moins 3 coureurs pour envoyer le défi.</P> : null}
+    </Card>
+  );
+}
+
+function BattleRoyaleForm({ onClose, reload }: { onClose: () => void; reload: () => void }) {
+  const [name, setName] = useState('');
+  const [size, setSize] = useState(3);
+  const [nb, setNb] = useState(2);
+  const [days, setDays] = useState(7);
+  const { start, setStart, iso } = useStart();
+  return (
+    <Card>
+      <Row style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+        <Text style={st.cardTitle}>Course interne</Text>
+        <IconButton icon="close" label="Fermer" onPress={onClose} />
+      </Row>
+      <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex : Le grand jugement" />
+      <Text style={st.label}>Équipes de</Text>
+      <Row style={{ marginBottom: 12 }}>{[3, 4, 5].map((n) => <Chip key={n} label={`${n} coureurs`} active={size === n} onPress={() => setSize(n)} />)}</Row>
+      <Text style={st.label}>Nombre d'équipes</Text>
+      <Row style={{ marginBottom: 12 }}>{[2, 3, 4].map((n) => <Chip key={n} label={`${n} équipes`} active={nb === n} onPress={() => setNb(n)} />)}</Row>
+      <Text style={st.label}>Durée</Text>
+      <Row style={{ marginBottom: 12 }}>{[3, 4, 5, 6, 7].map((n) => <Chip key={n} label={`${n} jours`} active={days === n} onPress={() => setDays(n)} />)}</Row>
+      <StartPicker value={start} onChange={setStart} />
+      <P dim style={{ marginBottom: 10 }}>{size * nb} places. Les membres s'inscrivent depuis la page de la course.</P>
+      <Button label="Lancer les inscriptions" color={C.khaki} onPress={async () => {
+        const id = await rpc<string>('create_challenge', {
+          p_mode: 'battle_royale', p_name: name.trim() || 'Course interne', p_team_size: size,
+          p_duration_days: days, p_starts_at: iso(), p_nb_teams: nb,
+        });
+        onClose(); reload(); router.push(`/course/${id}`);
+      }} />
+    </Card>
+  );
+}
+
+const st = StyleSheet.create({
+  req: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, gap: 12, marginBottom: 12 },
+  reqName: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
+  two: { flexDirection: 'row', gap: 8 },
+  member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, borderBottomWidth: 1, borderBottomColor: C.line, flexWrap: 'wrap', paddingVertical: 6 },
+  memberName: { fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text },
+  tag: { fontFamily: F.serif, fontWeight: '400', fontSize: FS.md, color: C.accent },
+  explain: { borderRadius: R.card, padding: 20, gap: 10, marginTop: 28, marginBottom: 12 },
+  explainTitle: { flex: 1, fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, lineHeight: 26, letterSpacing: -0.8, color: C.white, textTransform: 'uppercase', ...wide(125) },
+  subHead: { fontFamily: F.display, fontWeight: '800', fontSize: FS.md, color: C.text, marginTop: 12, marginBottom: 8, ...wide(115) },
+  cardTitle: { fontFamily: F.display, fontWeight: '800', fontSize: FS.md, color: C.text, ...wide(115) },
+  secteName: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(120) },
+  secteLink: { textDecorationLine: 'underline' },
+  label: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.text, marginBottom: 8 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderWidth: 1.5, borderColor: C.text, borderRadius: R.pill, paddingLeft: 16, paddingRight: 2, backgroundColor: C.bg },
+  searchInput: { flex: 1, minHeight: 44, fontFamily: F.body, fontSize: FS.md, color: C.text, outlineStyle: 'none' } as object,
+  drop: { maxHeight: 260, marginTop: 6, borderWidth: 1, borderColor: C.line, borderRadius: R.card, backgroundColor: C.bg },
+  dropRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingHorizontal: 14, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.line },
+  dropLabel: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.text },
+  dropSub: { fontFamily: F.body, fontSize: FS.xs, color: C.dim, marginTop: 2 },
+  dropEmpty: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, padding: 14 },
+  cancelled: { borderWidth: 2, borderColor: C.danger },
+});

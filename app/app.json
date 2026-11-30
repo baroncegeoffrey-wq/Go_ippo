@@ -1,0 +1,119 @@
+{
+  "expo": {
+    "name": "Kill KM",
+    "slug": "kill-km",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.killkm.app",
+      "permissions": [
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_EXERCISE_ROUTES",
+        "android.permission.INTERNET"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Kill KM",
+      "themeColor": "#0B0B0F"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Archivo",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/archivo_400.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/archivo_500.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./assets/fonts/archivo_600.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/archivo_700.ttf",
+                    "weight": 700
+                  },
+                  {
+                    "path": "./assets/fonts/archivo_800.ttf",
+                    "weight": 800
+                  },
+                  {
+                    "path": "./assets/fonts/archivo_900.ttf",
+                    "weight": 900
+                  }
+                ]
+              },
+              {
+                "fontFamily": "ArchivoExpanded",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/archivoexpanded_600.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/archivoexpanded_700.ttf",
+                    "weight": 700
+                  },
+                  {
+                    "path": "./assets/fonts/archivoexpanded_800.ttf",
+                    "weight": 800
+                  },
+                  {
+                    "path": "./assets/fonts/archivoexpanded_900.ttf",
+                    "weight": 900
+                  }
+                ]
+              },
+              {
+                "fontFamily": "InstrumentSerif",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/instrumentserif_regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36,
+            "minSdkVersion": 26
+          }
+        }
+      ]
+    ],
+    "scheme": "killkm"
+  }
+}

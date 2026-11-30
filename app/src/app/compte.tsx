@@ -1,0 +1,96 @@
+// Réglages (ouverts depuis le Profil) : pseudo, visibilité et abonnements, avis, admin, déconnexion.
+// Les stats sont sur le Profil, on ne les répète pas ici.
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackButton, Badge, Button, Card, H2, Input, Mono, P, Row, Screen, Serif, Title } from '../components/ui';
+import { SocialSettings } from '../components/SocialSettings';
+import { useAuth } from '../lib/auth';
+import { useLoad } from '../lib/data';
+import { courseName, MODE_LABEL, STATUS_LABEL } from '../lib/format';
+import { rpc, supabase } from '../lib/supabase';
+import { C, F, FS } from '../lib/theme';
+
+export default function Compte() {
+  const { profile, isAdmin, signOut, refreshProfile } = useAuth();
+  const [pseudo, setPseudo] = useState(profile?.pseudo ?? '');
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <Screen>
+      <BackButton label="Profil" />
+      <Title>Réglages</Title>
+      <Serif color={C.accent} style={{ marginTop: 8 }}>Ton nom de coureur, qui te voit, qui tu suis.</Serif>
+
+      <H2>Pseudo</H2>
+      <Input label="Pseudo" value={pseudo} onChangeText={(t) => { setPseudo(t); setSaved(false); }} />
+      <Button label={saved ? 'Enregistré' : 'Enregistrer'} small variant="ghost" style={{ alignSelf: 'flex-start' }}
+        disabled={pseudo.trim().length < 2 || pseudo.trim() === profile?.pseudo}
+        onPress={async () => {
+          const { error } = await supabase.from('profiles').update({ pseudo: pseudo.trim() }).eq('id', profile!.id);
+          if (error) throw new Error(error.message.includes('duplicate') ? 'Ce pseudo est déjà pris' : error.message);
+          await refreshProfile(); setSaved(true);
+        }} />
+
+      {profile ? <SocialSettings myId={profile.id} /> : null}
+
+      <H2>Ton avis</H2>
+      <P dim>Un bug, un truc pas clair, une idée : ça arrive directement chez nous.</P>
+      <Button label="Donner mon avis" color={C.accent} style={{ alignSelf: 'flex-start', marginTop: 10 }} onPress={() => router.push('/avis')} />
+
+      {isAdmin ? <Admin onRunAdded={() => {}} /> : null}
+
+      <View style={{ height: 28 }} />
+      <Button label="Se déconnecter" confirm="Te déconnecter ?" variant="ghost" color={C.danger} style={{ alignSelf: 'flex-start' }} onPress={signOut} />
+    </Screen>
+  );
+}
+
+const st = StyleSheet.create({
+  back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 12 },
+  backText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.sm, color: C.text },
+});
+
+function Admin({ onRunAdded }: { onRunAdded: () => void }) {
+  const all = useLoad(async () => {
+    const { data } = await supabase.from('challenges').select('*').in('status', ['inscriptions', 'en_cours']).order('starts_at');
+    return (data ?? []) as { id: string; name: string; status: string; mode: string }[];
+  });
+  const [msg, setMsg] = useState<string | null>(null);
+  const [kmTxt, setKm] = useState('5');
+  return (
+    <>
+      <H2>Admin (démo)</H2>
+      <Card>
+        <P style={{ marginBottom: 8 }}>Les avis envoyés par les testeurs (bugs, trucs pas clairs, idées).</P>
+        <Button label="Lire les avis" small onPress={() => router.push('/admin-avis')} />
+      </Card>
+      <Card>
+        <P style={{ marginBottom: 8 }}>Défis entre clubs : former les duels maintenant (au lieu d'attendre lundi 00:00).</P>
+        <Button label="Former les défis entre clubs" small color={C.accent} onPress={async () => {
+          const n = await rpc<number>('form_missions_now'); setMsg(`${n} défi(s) lancé(s)`); all.reload();
+        }} />
+        {msg ? <Mono style={{ marginTop: 6 }}>{msg.toUpperCase()}</Mono> : null}
+      </Card>
+      <Card>
+        <P style={{ marginBottom: 8 }}>Run de démo à ton nom (départ maintenant).</P>
+        <Input label="Distance (km)" value={kmTxt} onChangeText={setKm} keyboardType="decimal-pad" />
+        <Button label="Ajouter le run démo" small color={C.accent} onPress={async () => {
+          const dist = Math.round(parseFloat(kmTxt.replace(',', '.')) * 1000);
+          const start = new Date(); const end = new Date(start.getTime() + Math.round(dist * 0.36) * 1000);
+          const r = await rpc<{ inserted: number }>('sync_runs', { p_runs: [{ source: 'manual_demo', external_id: `demo-${start.toISOString()}`, recording_method: 'manual',
+            started_at: start.toISOString(), ended_at: end.toISOString(), duration_s: Math.round(dist * 0.36), distance_m: dist }] });
+          setMsg(r.inserted ? 'Run démo ajouté' : 'Run démo ignoré');
+          onRunAdded();
+        }} />
+      </Card>
+      <Mono style={{ marginBottom: 8 }}>COURSES ACTIVES (LANCER / TERMINER DEPUIS LA PAGE DE LA COURSE)</Mono>
+      {all.data?.map((c) => (
+        <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
+          <Text style={{ fontFamily: F.body, fontWeight: '800', color: C.text }}>{courseName(c)}</Text>
+          <Row><Badge label={MODE_LABEL[c.mode] ?? c.mode} /><Badge label={STATUS_LABEL[c.status] ?? c.status} /></Row>
+        </Card>
+      ))}
+    </>
+  );
+}

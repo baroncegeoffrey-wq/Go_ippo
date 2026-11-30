@@ -1,0 +1,174 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Text, View } from 'react-native';
+import { Chat } from '../../components/Chat';
+import { RunnerLink } from '../../components/SocialSettings';
+import { Scoreboard, type TeamScore } from '../../components/Scoreboard';
+import { ShareCardButton } from '../../components/ShareCard';
+import { BackButton, Badge, BigNumber, Button, Card, Chip, Columns, DataPanel, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Stripe, Title, TopBar } from '../../components/ui';
+import { useAuth } from '../../lib/auth';
+import { type Challenge, type Team, useLoad, useRunsRealtime } from '../../lib/data';
+import { courseName, dateTime, km, MODE_LABEL, STATUS_LABEL, timeLeft } from '../../lib/format';
+import { rpc, supabase } from '../../lib/supabase';
+import { C } from '../../lib/theme';
+import { universe } from '../../lib/universes';
+
+type Member = { challenge_id: string; team_id: string | null; user_id: string; pseudo: string; avatar_url: string | null; total_m: number; runs_count: number };
+type Channel = { id: string; team_id: string | null; type: 'general' | 'team' };
+
+export default function CourseDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { session, isAdmin, profile } = useAuth();
+  const me = session?.user.id;
+  const [tab, setTab] = useState<'team' | 'general'>('team');
+
+  const { data, loading, error, reload } = useLoad(async () => {
+    const [c, teams, scores, members, channels] = await Promise.all([
+      supabase.from('challenges').select('*').eq('id', id).single(),
+      supabase.from('teams').select('*').eq('challenge_id', id),
+      supabase.from('team_scores').select('*').eq('challenge_id', id),
+      supabase.from('member_scores').select('*').eq('challenge_id', id),
+      supabase.from('channels').select('*').eq('challenge_id', id),
+    ]);
+    if (c.error) throw new Error('Course introuvable ou non visible');
+    return {
+      c: c.data as Challenge,
+      teams: (teams.data ?? []) as Team[],
+      scores: (scores.data ?? []) as TeamScore[],
+      members: (members.data ?? []) as Member[],
+      channels: (channels.data ?? []) as Channel[],
+    };
+  }, [id]);
+  const onRun = useCallback(() => { reload(); }, [reload]);
+  useRunsRealtime(onRun);
+
+  if (loading) return <Screen><Loading /></Screen>;
+  if (error || !data) return (
+    <Screen>
+      <BackButton />
+      <Empty>Cette course n'existe plus, ou elle est réservée à ses coureurs.</Empty>
+      <Button label="Voir les courses" style={{ alignSelf: 'flex-start' }} onPress={() => router.navigate('/courses')} />
+    </Screen>
+  );
+
+  const { c, teams, scores, members, channels } = data;
+  const meMember = members.find((m) => m.user_id === me);
+  const myTeam = teams.find((t) => t.id === meMember?.team_id);
+  const myScore = scores.find((s) => s.team_id === myTeam?.id);
+  const pseudos = Object.fromEntries(members.map((m) => [m.user_id, m.pseudo]));
+  const teamChannel = channels.find((ch) => ch.type === 'team' && ch.team_id === myTeam?.id);
+  const generalChannel = channels.find((ch) => ch.type === 'general');
+  const ended = c.status === 'termine';
+  const winner = ended ? [...scores].sort((a, b) => a.rank - b.rank)[0] : null;
+
+  return (
+    <Screen>
+      <BackButton />
+      <View style={{ height: 12 }} />
+      <Row>
+        <Badge label={MODE_LABEL[c.mode]} color={C.panel2} />
+        <Badge label={STATUS_LABEL[c.status]} color={c.status === 'en_cours' ? C.khaki : c.status === 'inscriptions' ? C.khaki : C.panel2} />
+      </Row>
+      <Title>{courseName(c)}</Title>
+      <P dim>
+        {c.team_size} contre {c.team_size}{c.nb_teams > 2 ? `, ${c.nb_teams} équipes` : ''}, {c.duration_days} jours. Du {dateTime(c.starts_at)} au {dateTime(c.ends_at)}.
+      </P>
+
+      {c.status === 'en_cours' ? <Stripe color={myTeam?.color} label={`Fin dans ${timeLeft(c.ends_at)}`} /> : null}
+
+      {ended && winner ? (
+        <Card color={winner.team_color} style={{ alignItems: 'center' }}>
+          <Mono>Victoire</Mono>
+          <Title>{winner.team_name}</Title>
+          <P>remporte la course avec {km(winner.total_m)} km</P>
+          {myTeam ? <P dim>{myTeam.id === winner.team_id ? 'Victoire ! Bravo à toute l\'équipe.' : 'Défaite. La revanche se prépare dès maintenant.'}</P> : null}
+        </Card>
+      ) : null}
+
+      {c.status === 'inscriptions' ? (
+        <Card color={C.khaki}>
+          <BigNumber value={`${members.length}/${c.team_size * c.nb_teams}`} unit="joueurs" size={50} />
+          <P dim>Départ {dateTime(c.starts_at)}. Tirage au sort des équipes au départ. 6 joueurs minimum (2 équipes de 3), sinon la course est annulée.</P>
+          <View style={{ marginTop: 10, gap: 4 }}>
+            {members.map((m) => <Row key={m.user_id}><RunnerLink id={m.user_id} pseudo={m.pseudo} />{m.user_id === me ? <P dim> (toi)</P> : null}</Row>)}
+          </View>
+          {meMember && c.mode !== 'mission_divine' ? (
+            <Button label="Quitter la course" confirm="Quitter ? Appuie encore" variant="ghost" color={C.dim} small style={{ marginTop: 12, alignSelf: 'flex-start' }}
+              onPress={async () => { await rpc('leave_challenge', { p_challenge_id: c.id }); router.navigate('/'); }} />
+          ) : null}
+          {!meMember && c.mode !== 'mission_divine' ? (
+            <Button label="Rejoindre" style={{ marginTop: 12 }} onPress={async () => { await rpc('join_challenge', { p_challenge_id: c.id }); reload(); }} />
+          ) : null}
+        </Card>
+      ) : null}
+
+      <Columns left={<>
+      {c.status !== 'inscriptions' && scores.length > 0 ? (
+        <>
+          {myScore ? (
+            <View style={{ marginVertical: 8 }}>
+              <P dim>{myTeam?.name}</P>
+              <BigNumber value={km(myScore.total_m)} unit="km" color={myTeam?.color} size={64} />
+            </View>
+          ) : null}
+          <H2>Classement</H2>
+          <Scoreboard teams={scores} myTeamId={myTeam?.id} />
+          <ShareCardButton label={ended ? 'Partager le résultat' : 'Partager le score'} data={{
+            courseName: courseName(c), modeLabel: MODE_LABEL[c.mode], ended, timeLeft: timeLeft(c.ends_at),
+            teams: scores, myTeamId: myTeam?.id, myKm: meMember?.total_m, pseudo: profile?.pseudo,
+          }} />
+        </>
+      ) : null}
+
+      {c.status !== 'inscriptions' && teams.length > 0 ? (
+        <>
+          <H2>Les coureurs</H2>
+          {teams.map((t) => (
+            <Card key={t.id} color={t.color}>
+              <Row style={{ alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <View style={{ width: 14, height: 14, backgroundColor: universe(t.color).deep }} />
+                <Text style={{ color: C.text, fontWeight: '900' }}>{t.name}</Text>
+              </Row>
+              {members.filter((m) => m.team_id === t.id).sort((a, b) => b.total_m - a.total_m).map((m) => (
+                <Row key={m.user_id} style={{ justifyContent: 'space-between' }}>
+                  <Row><RunnerLink id={m.user_id} pseudo={m.pseudo} />{m.user_id === me ? <P dim> (toi)</P> : null}</Row>
+                  <P dim>{km(m.total_m)} km, {m.runs_count} run{m.runs_count > 1 ? 's' : ''}</P>
+                </Row>
+              ))}
+            </Card>
+          ))}
+        </>
+      ) : null}
+
+      </>} right={<>
+      {(teamChannel || generalChannel) ? (
+        <>
+          <H2>Chats</H2>
+          <Row style={{ marginBottom: 10 }}>
+            {teamChannel ? <Chip label={`Équipe ${myTeam?.name ?? ''}`} active={tab === 'team'} onPress={() => setTab('team')} color={myTeam?.color} /> : null}
+            {generalChannel ? <Chip label="Général (tout le monde)" active={tab === 'general' || !teamChannel} onPress={() => setTab('general')} /> : null}
+          </Row>
+          {tab === 'team' && teamChannel ? <Chat key={teamChannel.id} channelId={teamChannel.id} pseudos={pseudos} /> : null}
+          {(tab === 'general' || !teamChannel) && generalChannel ? <Chat key={generalChannel.id} channelId={generalChannel.id} pseudos={pseudos} /> : null}
+        </>
+      ) : !meMember ? (c.status !== 'inscriptions' ? <Empty>Les chats sont réservés aux coureurs de la course.</Empty> : null)
+        : c.status === 'inscriptions' ? <Empty>Les chats s'ouvrent au départ de la course.</Empty> : null}
+      </>} />
+
+      {isAdmin ? (
+        <>
+          <H2>Admin</H2>
+          <P dim style={{ marginBottom: 8 }}>Réservé aux tests de la démo. Une course publiée apparaît déjà dans Courses : pas besoin de la lancer.</P>
+          <Row>
+            {c.status === 'inscriptions' ? (
+              <Button label="Forcer le départ maintenant" small color={C.accent}
+                confirm={members.length < 6 ? `${members.length} joueur${members.length > 1 ? 's' : ''} sur 6 min : elle sera ANNULÉE` : 'Départ immédiat. Sûr ?'}
+                onPress={async () => { await rpc('start_challenge_now', { p_challenge_id: c.id }); reload(); }} />
+            ) : null}
+            {c.status === 'en_cours' ? <Button label="Terminer maintenant" confirm="Terminer pour tout le monde ?" small color={C.accent} onPress={async () => { await rpc('end_challenge_now', { p_challenge_id: c.id }); reload(); }} /> : null}
+          </Row>
+        </>
+      ) : null}
+    </Screen>
+  );
+}

@@ -1,0 +1,15 @@
+.env
+node_modules/
+.expo/
+android/
+ios/
+*.apk
+dist/
+.netlify
+
+# APK téléchargé depuis GitHub Actions
+apk/
+
+# Tests end-to-end (Playwright)
+app/playwright-report/
+app/test-results/

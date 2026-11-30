@@ -1,0 +1,44 @@
+# Tests · Kill KM
+
+> Étape 8 de la démarche. Les 3 types demandés : unitaires, intégration, end-to-end. Plus les tests de sécurité écrits directement en SQL dans la base.
+> Les 3 types tournent tout seuls sur GitHub à chaque push : onglet **Actions**, workflow **Tests** ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)).
+
+## Vue d'ensemble
+
+| Type | Ce qu'on teste | Outil | Fichiers | Où ça tourne | Résultat |
+|---|---|---|---|---|---|
+| **Unitaires** | Les fonctions de l'appli, seules, sans réseau : km, durées, allures, compte à rebours, titres courts des missions, règle des secteurs, lieu d'un run (réponse OpenStreetMap simulée) | Vitest | [`app/tests/unit/`](../app/tests/unit) | Ordinateur et GitHub | 24/24 |
+| **Intégration** | L'appli parle à la **vraie base** comme le téléphone, et les règles d'accès tiennent : un visiteur ne voit pas les sectes, ne lit ni runs ni messages, un coureur ne se donne pas le rôle admin, n'écrit pas de run en direct, voit le score d'une course sans en lire les runs, ne lit pas les chats d'une mission dont il n'est pas | Vitest + supabase-js | [`app/tests/integration/`](../app/tests/integration) | GitHub (la base n'est pas joignable depuis l'environnement de Claude) | 11 tests, voir Actions. Un refus doit être un vrai refus de la base (code de droits), pas une panne réseau : sinon le test échoue |
+| **End-to-end** | Un vrai navigateur, format téléphone, sur le site en ligne : page de connexion, redirection d'un visiteur, connexion, suivre une course en cours, Secteurs et recherche d'un coureur, page Secte sans secte | Playwright (Chromium, Pixel 7) | [`app/tests/e2e/`](../app/tests/e2e) | GitHub, sur la préprod (`piste`) ou la prod (`main`) | 5 tests, voir Actions |
+| **Sécurité en base** | Les fonctions et la RLS, rôle par rôle, dans une transaction annulée à la fin | SQL | [`supabase/tests/`](../supabase/tests) | Supabase > SQL Editor | 69 + 14 + 16 + 7 tests OK |
+
+## Lancer les tests
+
+Depuis le dossier `app` :
+
+```bash
+npm run test:unit          # unitaires
+npm run test:integration   # intégration : il faut EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_KEY (voir .env.example)
+npm run test:e2e           # end-to-end : npx playwright install chromium la première fois
+```
+
+Pour les parties « connecté » (intégration et end-to-end), il faut aussi `TEST_EMAIL` et `TEST_PASSWORD` : le compte `jury.coureur@killkm.dev`. Sur GitHub, ce sont deux secrets du repo (Settings > Secrets and variables > Actions). Sans eux, ces tests sont sautés, pas en échec.
+
+Tests SQL : copier le fichier dans Supabase > SQL Editor et lancer. Le résultat s'affiche dans le message d'erreur final : c'est voulu, l'erreur annule tout ce que le test a modifié.
+
+## Les tests SQL de sécurité
+
+| Fichier | Contenu | Résultat |
+|---|---|---|
+| [`01_scenario.sql`](../supabase/tests/01_scenario.sql), [`02_demandes_et_defis.sql`](../supabase/tests/02_demandes_et_defis.sql) | Premiers scénarios du 27/11 (course de bout en bout, demandes d'entrée, défis entre sectes), sur une base locale avec [`00_stubs_local.sql`](../supabase/tests/00_stubs_local.sql) | Utilisés pendant le développement, résultat non consigné : remplacés par la batterie |
+| [`10_battery.sql`](../supabase/tests/10_battery.sql) | 69 tests fonction par fonction, générés par [`gen_battery.py`](../supabase/tests/gen_battery.py) | 69/69 le 29/11. À régénérer avant de le relancer : il s'appuie sur les données de démo du 27/11 |
+| [`11_social.sql`](../supabase/tests/11_social.sql) | Profils secrets, abonnements, divinités, lieu des runs | 14/14 le 30/11 |
+| [`12_audit_30_11.sql`](../supabase/tests/12_audit_30_11.sql) | Scores visibles par un spectateur sans lire les runs, missions visibles, chats fermés, appels refusés sans connexion | 16/16 le 30/11 (après une correction trouvée par ce test) |
+| [`13_sectes_chat_classement.sql`](../supabase/tests/13_sectes_chat_classement.sql) | Chat de secte réservé aux membres, classement des sectes | 7/7 le 30/11 |
+
+## Ce que les tests ont attrapé
+
+| Date | Test | Problème trouvé | Correction |
+|---|---|---|---|
+| 30/11 | `12_audit_30_11.sql` | Pour une course invisible, une fonction de score renvoyait une ligne à 0 au lieu de rien (aucune donnée ne fuyait) | Migration `member_total_strict` |
+| 30/11 | Audit manuel avec un compte spectateur | Toutes les courses affichées à 0 km pour un spectateur | Migration 14, puis `12_audit_30_11.sql` pour que ça ne revienne pas |

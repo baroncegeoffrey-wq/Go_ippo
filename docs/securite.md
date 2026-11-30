@@ -1,0 +1,97 @@
+# Sécurité · Kill KM
+
+> Étape 6 de la démarche. Toutes les règles d'accès sont vérifiées **dans la base** (RLS et fonctions Postgres), pas seulement dans l'écran. État au 30/11/2026, relevé directement dans la base de prod.
+
+## Les rôles
+
+| Rôle | Type | Où il est stocké | Ce qu'il permet |
+|---|---|---|---|
+| **Admin** | Global (toute l'appli) | `profiles.role = 'admin'` | Voir toutes les courses et tous les chats, lire les avis, démarrer ou terminer une course pour la démo, modifier toute secte |
+| **Gourou** | Sur une entité : **une secte** | `secte_members.role = 'gourou'` (jusqu'à 3 par secte) | Accepter ou refuser les entrées, retirer un membre, nommer un co-gourou, modifier ou dissoudre la secte, lancer une battle royale, défier une autre secte |
+| **Disciple** | Sur une entité : **une secte** | `secte_members.role = 'disciple'` | Lire le chat de sa secte, s'inscrire à ses battles royales, quitter |
+| **Coureur d'une course** | Sur une entité : **une course** et **une équipe** | `participations` (`challenge_id`, `team_id`) | Lire le chat général de sa course et le chat de **son** équipe (jamais celui de l'équipe adverse), voir les runs de ses adversaires |
+| Joueur | Par défaut | `profiles.role = 'user'` | Son profil, ses runs, rejoindre ou créer une course ouverte, fonder une secte |
+
+Le rôle admin ne se donne que dans la base. Un joueur ne peut pas modifier son propre rôle.
+
+## Comptes de test
+
+| Type | Email | Ce qu'il montre |
+|---|---|---|
+| Admin | `jury.admin@killkm.dev` | Bloc admin dans Réglages, page `/admin-avis`, boutons Démarrer / Terminer sur une course |
+| Gourou | `jury.gourou@killkm.dev` | Co-gourou des Moines du Fractionné (en mission divine cette semaine) : demandes d'entrée, gestion des disciples |
+| Disciple | `jury.disciple@killkm.dev` | Disciple des Moines du Fractionné : chat de secte, pas de bouton de gestion |
+| Coureur sans secte | `jury.coureur@killkm.dev` | Rejoindre une secte, suivre les courses en spectateur |
+
+Les mots de passe sont donnés avec le rendu, pas dans le repo. Comptes créés par [`supabase/seed/comptes_jury.sql`](../supabase/seed/comptes_jury.sql).
+
+## RLS : table par table
+
+RLS est **activée sur les 16 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
+
+| Table | Lecture | Écriture directe |
+|---|---|---|
+| `profiles` | Tout le monde connecté (pseudo, photo) ; les perfs d'un profil secret passent par `get_profile()`, qui les masque | Sa propre ligne seulement, et pas la colonne `role` |
+| `sectes`, `secte_members` | Tout le monde connecté (vitrine des sectes) | `sectes` : un gourou de la secte ou l'admin. Le reste par fonctions |
+| `secte_join_requests` | Le demandeur, les gourous de la secte, l'admin | Par fonctions (`request_join_secte`, `answer_join_request`) |
+| `challenges`, `teams`, `participations` | `can_see_challenge()` : courses ouvertes et missions divines pour tous ; battle royale pour les membres de la secte ; sinon les participants et l'admin | Par fonctions (`create_challenge`, `join_challenge`…) |
+| `runs` | `shares_challenge()` : ses propres runs, ceux des coureurs avec qui on partage une course, et l'admin | **Aucune**. Uniquement par `sync_runs()`, qui contrôle tout (voir plus bas) |
+| `channels`, `messages` | `can_read_channel()` : général de ses courses, **son** équipe, **sa** secte ; l'admin | `messages` : en son nom, dans un salon qu'on peut lire, jamais un faux message « run » |
+| `mission_duels`, `mission_duel_players`, `mission_entries`, `mission_entry_players` | Les deux sectes concernées et l'admin | Par fonctions (`challenge_secte`, `register_mission`…) |
+| `follows` | Les deux personnes concernées | Par fonctions (`follow_user`, `answer_follow`…) |
+| `feedback` | Son propre avis ; tous pour l'admin | Son propre avis |
+
+**Les scores** (`team_scores`, `member_scores`) sont des vues en mode « droits de celui qui regarde ». Les totaux passent par `member_challenge_total()`, qui ne renvoie que des sommes, et seulement pour une course qu'on a le droit de voir. Un spectateur voit donc le score d'une course ouverte sans pouvoir lire les runs eux-mêmes.
+
+**Fichiers (Storage)** : `chat-media` (photos du chat) est privé, lecture et envoi réservés aux membres du salon. `run-proofs` (captures de secours) : chacun dépose seulement dans son propre dossier, mais le seau est public en lecture.
+
+## Les fonctions qui écrivent
+
+Les 59 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
+
+| Fonction | Ce qu'elle vérifie |
+|---|---|
+| `sync_runs` | Seul chemin pour créer un run : connecté et en son nom, pas de doublon (même séance), deux séances qui se chevauchent = on garde la plus longue, 100 km max, pas dans le futur, saisie manuelle dans Health Connect refusée. Une contrainte en base refuse aussi plus de 24 km/h de moyenne et les distances ou durées nulles |
+| `answer_join_request` | L'appelant est gourou de cette secte (ou admin) ; le demandeur n'a pas déjà rejoint une autre secte |
+| `remove_secte_member`, `set_gourou` | L'appelant est gourou de la même secte ; un gourou ne se retire pas ; il reste toujours au moins un gourou ; 3 gourous maximum (contrainte en base) |
+| `join_challenge` | Connecté, course en inscriptions, places restantes ; battle royale réservée aux membres de la secte ; mission divine seulement via le gourou |
+| `start_challenge_now`, `end_challenge_now` | Admin uniquement |
+| `secte_channel` | Renvoie le salon de **sa** secte, rien sans secte |
+
+## Tests de sécurité
+
+Lancés sur la base de prod dans une transaction **annulée à la fin** (rien n'est modifié). Détail et commandes : [`tests.md`](tests.md).
+
+| Fichier | Ce qu'il prouve | Résultat |
+|---|---|---|
+| [`10_battery.sql`](../supabase/tests/10_battery.sql) | 69 tests sur tout le jeu, dont les droits (un disciple ne gère pas, un joueur ne s'auto-promeut pas, l'adversaire ne lit pas mon chat d'équipe…) | 69/69 le 29/11 |
+| [`11_social.sql`](../supabase/tests/11_social.sql) | Profil secret masqué, un tiers ne valide pas une demande d'abonnement, pas d'écriture directe dans `follows` | 14/14 le 30/11 |
+| [`12_audit_30_11.sql`](../supabase/tests/12_audit_30_11.sql) | Un spectateur voit les scores mais pas les runs, chats de mission fermés, battle royale d'une autre secte invisible, appels refusés sans connexion | 16/16 le 30/11 |
+| [`13_sectes_chat_classement.sql`](../supabase/tests/13_sectes_chat_classement.sql) | Chat de secte : un membre lit et écrit, une autre secte ni l'un ni l'autre, sans secte rien | 7/7 le 30/11 |
+
+## Audit du 29/11
+
+| Constat | Correction (migration 10, appliquée le 29/11) |
+|---|---|
+| Un run à vélo ou trafiqué pouvait passer | Refus au-delà de 24 km/h de moyenne et des distances ou durées nulles ; vérifié : aucun run existant ne bloque |
+| Fichiers envoyés sans limite | Images uniquement (JPEG, PNG, WebP, HEIC), 8 Mo max, sur les deux seaux |
+| Les 44 alertes « SECURITY DEFINER exécutable » de Supabase | Voulues : chaque fonction vérifie elle-même qui appelle |
+| Un joueur peut-il changer son rôle ? | Non : il ne peut modifier que `pseudo`, `avatar_url`, `health_source`, `visibility` (droits par colonne, vérifié le 30/11) |
+
+## Limites connues
+
+| Limite | Pourquoi | Suite |
+|---|---|---|
+| Le seau `run-proofs` est public en lecture | Les captures servaient de preuve affichée dans le chat ; l'import par capture n'est plus proposé dans l'interface | Le passer en privé avec des liens signés |
+| Une seule base pour la préprod et la prod | Le plan gratuit de Supabase est limité à 2 projets, déjà utilisés. La préprod (prévisualisation Netlify) parle à la même base que la prod | Projet séparé ou branches Supabase si le projet continue |
+| « Leaked password protection » désactivée | Réglage Supabase à activer à la main (Authentication > Settings) | À faire par Geoffrey |
+| Emails (mot de passe oublié) limités | Sans SMTP à soi, Supabase n'envoie qu'aux membres de l'équipe, 2 par heure | Brancher un SMTP avant d'ouvrir au public |
+| Un run en double venant de 2 applis (Strava et Garmin pour la même sortie) | On dédoublonne par séance et on refuse les chevauchements, mais 2 applis peuvent décaler l'heure de quelques secondes | Surveiller |
+
+## Attaques des tests croisés (J11)
+
+À remplir par le camarade qui attaque l'appli avec la clé publique et un compte simple.
+
+| # | Attaque tentée | Résultat | Correction |
+|---|---|---|---|
+| 1 | | | |

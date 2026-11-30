@@ -1,0 +1,160 @@
+// Accueil, DA Piste : tes km de la semaine en énorme, tes courses en couloirs de piste.
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Bars } from '../components/Charts';
+import { HealthCard } from '../components/HealthSync';
+import { StartSteps } from '../components/StartSteps';
+import { NextOuting } from '../components/Outings';
+import { Scoreboard, type TeamScore } from '../components/Scoreboard';
+import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, Row, Screen, Serif } from '../components/ui';
+import { useAuth } from '../lib/auth';
+import { getMyChallenges, getTeamScores, useLoad, useRunsRealtime, type Team } from '../lib/data';
+import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
+import { rpc } from '../lib/supabase';
+import { C, F, FS, R, wide } from '../lib/theme';
+import type { Profile } from './profil/[id]';
+
+/** Numéro de la semaine (ISO), ex : 48 */
+function weekNumber() {
+  const d = new Date();
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  return Math.ceil(((t.getTime() - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+}
+
+/** Phrase sous les couloirs : qui mène, de combien */
+function raceLine(teams: TeamScore[], myTeam: Team | null): string {
+  const sorted = [...teams].sort((a, b) => a.rank - b.rank);
+  if (sorted.length < 2 || sorted[0].total_m === 0) return 'Personne n\'a encore couru. Le premier km donne le ton.';
+  const gap = km(sorted[0].total_m - sorted[1].total_m);
+  const mine = sorted.findIndex((t) => t.team_id === myTeam?.id);
+  if (mine === 0) return `Ton équipe mène de ${gap} km. Ne lâche rien.`;
+  if (mine > 0) return `Il manque ${km(sorted[mine - 1].total_m - sorted[mine].total_m)} km à ton équipe pour remonter d'un couloir.`;
+  return `Couloir 1 devant de ${gap} km.`;
+}
+
+export default function Home() {
+  const { profile, session } = useAuth();
+  const me = session?.user.id;
+  const { width } = useWindowDimensions();
+  const { data, loading, error, reload } = useLoad(async () => {
+    const [mine, my] = await Promise.all([
+      getMyChallenges(),
+      me ? rpc<Profile>('get_profile', { p_user: me }) : Promise.resolve(null),
+    ]);
+    const scores = await getTeamScores(mine.filter((m) => m.challenge.status === 'en_cours').map((m) => m.challenge.id));
+    return { mine, scores, my };
+  }, [me]);
+  useRunsRealtime(reload);
+
+  const live = data?.mine.filter((m) => m.challenge.status === 'en_cours') ?? [];
+  const waiting = data?.mine.filter((m) => m.challenge.status === 'inscriptions') ?? [];
+  const week = data?.my?.dashboard?.week_days ?? [0, 0, 0, 0, 0, 0, 0];
+  const weekM = week.reduce((a, b) => a + b, 0);
+  const today = (new Date().getDay() + 6) % 7;
+  const pseudo = profile?.pseudo ?? '';
+  // sur téléphone, les couloirs vont d'un bord à l'autre de l'écran
+  const bleed = width < 980 ? { marginHorizontal: -20 } : null;
+  // Le chiffre géant doit tenir sur une ligne à côté de "KM" : taille calculée sur la place dispo
+  const col = width < 980 ? Math.min(width, 1080) - 40 : (Math.min(width, 1080) - 40 - 28) * 0.58;
+  const bigSize = Math.min(118, (col - 100) / (km(weekM).length * 0.78));
+
+  return (
+    <Screen>
+      <View style={s.header}>
+        <Text style={s.logo}>KILL KM</Text>
+        <Pressable accessibilityLabel="Mon profil" onPress={() => me && router.push(`/profil/${me}`)} style={s.avatar}>
+          <Text style={s.avatarText}>{pseudo.charAt(0).toUpperCase() || '?'}</Text>
+        </Pressable>
+      </View>
+
+      {!loading && data ? (
+        <StartSteps hasRuns={(data.my?.dashboard?.runs_count ?? 0) > 0} hasCourse={data.mine.length > 0} hasSecte={!!data.my?.secte} />
+      ) : null}
+
+      <Columns left={<>
+        {/* Ta semaine */}
+        <Mono style={{ fontSize: FS.sm }}>Semaine {weekNumber()}, {pseudo || 'toi'}</Mono>
+        <View style={s.bigRow}>
+          <Text style={[s.big, { fontSize: bigSize, lineHeight: bigSize * 0.88, letterSpacing: -bigSize * 0.06 }]}>{km(weekM)}</Text>
+          <Text style={s.bigUnit}>KM</Text>
+        </View>
+        <Serif size={34} color={C.accent} style={{ marginTop: 8 }}>Chaque km compte, même les petits.</Serif>
+        <View style={{ marginTop: 16 }}>
+          <Bars values={week.map((m) => m / 1000)} labels={['L', 'M', 'M', 'J', 'V', 'S', 'D']} highlight={today} height={64} track />
+        </View>
+
+        {/* Prochaine sortie du club : la rencontre en vrai, mise en avant dès l'accueil */}
+        {data?.my?.secte ? <NextOuting /> : null}
+
+        {loading ? <Loading /> : null}
+        {error ? <ErrorText>{error}</ErrorText> : null}
+
+        {/* Courses en cours : une piste par course */}
+        {live.map(({ challenge: c, team }) => {
+          const teams = data!.scores.filter((x) => x.challenge_id === c.id);
+          return (
+            // @ts-expect-error dataSet existe sur le web
+            <Pressable key={c.id} dataSet={{ kk: 'card' }} onPress={() => router.push(`/course/${c.id}`)} style={{ marginTop: 28 }}>
+              <View style={s.raceHead}>
+                <Text style={[s.h2, { flex: 1 }]}>{MODE_LABEL[c.mode]}</Text>
+                <Mono style={{ fontSize: FS.btn, fontWeight: '500' }}>fin dans {timeLeft(c.ends_at)}</Mono>
+              </View>
+              <Mono style={{ marginBottom: 12, color: C.text }}>{courseName(c)}{team ? `, ${team.name}` : ''}</Mono>
+              <View style={bleed}><Scoreboard teams={teams} myTeamId={team?.id} /></View>
+              <Serif style={{ marginTop: 14 }}>{raceLine(teams, team)}</Serif>
+            </Pressable>
+          );
+        })}
+        {!loading && live.length === 0 ? (
+          <View style={{ marginTop: 28 }}>
+            <Text style={s.h2}>En cours</Text>
+            <Empty>Rien en cours pour l'instant. Trouve un couloir.</Empty>
+            <Button label="Trouver une course" onPress={() => router.navigate('/courses')} />
+          </View>
+        ) : null}
+      </>} right={<>
+        <View style={{ height: width < 980 ? 28 : 0 }} />
+        <HealthCard onSynced={reload} />
+
+        {waiting.length > 0 ? <H2>En attente de départ</H2> : null}
+        {waiting.map(({ challenge: c, players, places }) => (
+          <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
+            <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.cardTitle}>{courseName(c)}</Text>
+                <Mono style={{ marginTop: 4, fontWeight: '500', fontSize: FS.sm }}>{MODE_LABEL[c.mode]}, {c.team_size} contre {c.team_size}, départ {dateTime(c.starts_at)}</Mono>
+              </View>
+              <Badge label={`${players}/${places}`} />
+            </Row>
+          </Card>
+        ))}
+
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/avis?from=accueil')} style={[s.missing, { marginTop: 28 }]}>
+          <View style={[s.dot, { backgroundColor: C.accent }]} />
+          <Text style={s.missingText}>Tu testes Kill KM ?</Text>
+          <Text style={s.missingLink}>Donner ton avis</Text>
+        </Pressable>
+      </>} />
+    </Screen>
+  );
+}
+
+const s = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 22 },
+  logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
+  avatar: { width: 44, height: 44, borderRadius: R.round, backgroundColor: C.khaki, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: C.bg, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },
+  bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6 },
+  big: { fontFamily: F.display, fontWeight: '900', color: C.text, ...wide(125) },
+  bigUnit: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.text, ...wide(125) },
+  raceHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
+  h2: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, flexShrink: 1, ...wide(125) },
+  missing: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.line },
+  dot: { width: 8, height: 8, borderRadius: R.sq, backgroundColor: C.khaki },
+  missingText: { flex: 1, fontFamily: F.body, fontSize: FS.sm, color: C.text },
+  missingLink: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.accent },
+  cardTitle: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(120) },
+});

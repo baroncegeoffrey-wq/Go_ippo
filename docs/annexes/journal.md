@@ -1,0 +1,284 @@
+# SUIVI · Kill KM
+
+> Mis à jour par chaque chantier à la fin de chaque tâche. Lu par le chef de projet chaque matin.
+
+## État des chantiers
+
+| Chantier | Responsable | Jour | Dernière tâche faite | En cours | Bloqué par |
+|---|---|---|---|---|---|
+| Back | Geoffrey | J2 | Schéma v2 (sectes, rôles, 3 modes) testé en local et **déployé sur Supabase Kill Km** | Correctifs au fil du front | |
+| Front | Geoffrey | J0 | | | Attend l'URL Supabase (Back J1) |
+| Santé | Geoffrey | J2 | APK Android compilé (GitHub Actions) | Test terrain Health Connect sur téléphone (`docs/test-android.md`) | Geoffrey (téléphone) |
+
+## Test E2E du 27/11 (site en ligne, compte admin + 6 joueurs de test)
+
+| Parcours | Résultat |
+|---|---|
+| Créer une course ouverte, 5 joueurs rejoignent, lancement admin, tirage 3v3 | ✓ |
+| Chat d'équipe (envoi + temps réel) | ✓ |
+| Run d'un coéquipier : score en direct + message auto dans le chat de son équipe uniquement | ✓ |
+| Run commencé avant le départ : ne compte pas | ✓ (règle respectée) |
+| Secte : 3 demandes d'entrée, 2 acceptées, 1 refusée | ✓ |
+| Défi secte contre secte, acceptation adverse, formation des missions, affichage accueil | ✓ |
+| Fin de course, écran de victoire | ✓ |
+| Création battle royale | ✓ |
+| Lecture GPX (course acceptée 4,62 km, vélo refusé, fichier vide refusé) | ✓ (test local) |
+| Import GPX / capture / photo du chat dans le navigateur | Non testé à distance (sélecteur de fichier) : à tester à la main |
+
+Corrigé : run démo daté dans le passé, liste "Mes runs" pas rafraîchie, noms d'équipe mal accordés ("Météores Bleues"), avertissement battle royale si moins de 6 membres.
+
+## Demandes entre chantiers
+
+| Date | De | À | Demande | Statut |
+|---|---|---|---|---|
+| | | | | |
+
+## Décisions du chef de projet
+
+| Date | Décision |
+|---|---|
+| 26/11 | Android uniquement pour le rendu. Chat d'équipe texte + photo, chat général texte |
+| 26/11 | Health Connect comme source des km. Strava / Garmin API écartés |
+| 27/11 | Rôles admin / gourou / disciple, sectes, 3 modes : course ouverte, battle royale divine, mission divine du lundi. Durée 3 à 7 j, date de départ choisie. Tout est codé pour le rendu |
+| 27/11 | Choix par défaut à valider : 1 secte max par joueur, secte sans adversaire reportée au lundi suivant |
+| 26/11 | Geoffrey seul pour l'instant. Ordre : Back, puis Santé, puis Front. Nico et le dev front en renfort plus tard |
+
+## Plus tard (hors rendu)
+
+- **Classement des sectes** (précision de Geoffrey le 30/11) : le classement reste sur **30 jours glissants**, mais on garde et on affiche aussi le **total de km depuis la création de la secte**. À faire lors d'une prochaine passe, pas tout de suite.
+
+- iOS (Apple Santé + compte Apple Developer)
+- Vidéo et vocaux dans les chats
+- Synchro en arrière-plan, notifications
+- Révélation animée des équipes, historique des défis
+- Clubs vs clubs
+
+## 27/11 soir : données, tests, design
+
+- Données de démo en base : 20 coureurs (@killkm.dev, sans mot de passe), 4 sectes (Fils du Bitume, Ordre du Dernier Kilomètre, Moines du Fractionné, Meute de Montsouris), 312 runs sur 8 semaines, 2 missions en cours, 3 courses ouvertes, 1 battle royale, 1 course terminée, un défi des Moines reçu par Clan Clan Qlan, 2 demandes d'entrée. Script : `supabase/seed/demo.sql`.
+- Batterie de 69 tests fonction par fonction (`supabase/tests/gen_battery.py` → `10_battery.sql`), passée en local et sur la vraie base en transaction annulée : 69/69.
+- Design : fond quadrillé, rails défilants sur les côtés (grand écran), 2 colonnes au-dessus de 980 px, bandeaux défilants, effets au survol (ombre d'encre), apparition des pages, barres de score animées.
+- Univers de secte : 8 univers liés aux couleurs (nom, devise, emblème, motif) dans `app/src/lib/universes.ts`. Bannière de secte, choix en cartes avec aperçu, emblèmes dans les classements.
+- Connexion Google : bouton prêt, trigger qui prend le prénom et la photo Google. **À activer côté Google Cloud + Supabase (Geoffrey).**
+
+## 27/11 soir (2) : profils, abonnements, Divinités du secteur
+
+- Profil coureur `/profil/[id]` : bannière thermique, titres, stats, graphiques, derniers runs. Profil public ou secret (réglage dans Compte).
+- Abonnements : direct si public, demande à accepter si secret. Demandes, abonnés et recherche de coureurs dans Compte.
+- Pseudos cliquables : demandes d'entrée en secte, membres, coureurs d'une course.
+- Onglet **Secteurs** : Divinité de chaque quartier et de chaque ville (plus de km sur 30 jours, au point de départ).
+- Lieu du run : trouvé automatiquement depuis le GPX, tapé à la main pour une capture.
+- Tests : `supabase/tests/11_social.sql`, 14/14 sur la vraie base (transaction annulée). Données démo : `supabase/seed/demo_social.sql` (runs localisés, Inès, Bastien et Aïcha en secret, abonnements).
+
+## 27/11 soir (3) : app Android + Health Connect
+
+- Module `app/src/health/` : Health Connect (Android) lit les séances de course (Strava, Garmin Connect, Samsung Health…) et les envoie à `sync_runs`. Version web vide (le site garde GPX + capture).
+- Synchro automatique à l'ouverture de l'app et à chaque retour dedans (5 min mini entre deux), plus un bouton « Synchroniser ».
+- APK fabriqué par GitHub Actions (`.github/workflows/android-apk.yml`), sans compte Expo. Il faut 2 secrets dans le dépôt : `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY`.
+- Page de connexion : dégradé thermique plein écran, sans les bandes latérales.
+- Couleurs de secte : une composition thermique différente par couleur.
+
+## 27/11 soir (4) : reprise, local, APK
+
+- Local : `app/.env` créé (copie de `.env.example`), `npm install`, `npx tsc --noEmit` OK, `npx expo start --web` sur http://localhost:8081.
+- Vérifié dans le navigateur : page de connexion (téléphone, 950 px, 1440 px), garde de sécurité (`/secteurs` non connecté renvoie vers `/login`), aucune erreur console. **Pas vérifié** (connexion requise) : accueil, Courses, Secteurs, Secte, Compte, profil coureur.
+- Corrigé : titre de la page de connexion coupé au milieu des mots entre 900 et 1100 px de large.
+- Pas de Java ni de SDK Android sur le PC : APK fabriqué par GitHub Actions.
+  - Les secrets du dépôt n'existent pas : le workflow reprend maintenant `app/.env.example` (valeurs publiques) quand ils manquent.
+  - Le bouton « Run workflow » n'existe que quand le fichier est sur `main` : on déclenche en poussant une étiquette `apk-…` depuis `dev` (`git tag apk-AAAA-MM-JJ && git push origin apk-AAAA-MM-JJ`).
+  - 1er build échoué : les modules Expo 58 exigent `compileSdkVersion` 37. Corrigé dans `app/app.json` (cible toujours 36).
+  - 2e build OK. APK téléchargé dans `apk/app-release.apk` (33 Mo, ignoré par git), aussi dans GitHub > Actions > run « APK Android » > Artifacts (30 jours).
+- Guide pas à pas du test réel : `docs/test-android.md`.
+
+## 28/11 : refonte design "Piste" (branche `piste`, pas encore dans `dev` ni `main`)
+
+- Maquettes de référence : page Design claude.ai « Kill KM : refonte design », rangée « V2 Piste : running hype, tartan et kaki ».
+- Codé sur la branche **`piste`** (partie de `dev`). `dev` reste sur l'ancien design pour la démo tant que Geoffrey n'a pas tranché.
+- Thème : crème `#EEEDE8`, encre `#1C1C1A`, rouge tartan `#C7432C`, kaki `#5E6B43`. Polices Archivo (étirée, très grasse) et Instrument Serif (phrases d'ambiance). Motif tartan en bandes biaisées.
+- Kit commun (`ui.tsx`, `NavBar`, `Scoreboard`, `Charts`, `SecteUniverse`, `HealthSync`) refait : tous les écrans basculent, y compris course et réglages.
+- Écrans refaits d'après les maquettes : connexion (tartan rouge), accueil (km de la semaine en géant, courses en couloirs de piste), Courses (onglets, dossards), Secteurs (carte de chaleur des quartiers + divinité), Secte (bannière tartan, demandes, disciples, bloc Mission divine), Profil, Ajouter un run.
+- Onglet du bas « Compte » devenu « Profil » (ton profil public) ; les réglages sont derrière la roue crantée du profil.
+- Couleurs de secte : la valeur en base ne change pas, l'écran la traduit en ton Piste (ex : Citron → kaki, Soleil → tartan).
+- Vérifié dans le navigateur (téléphone 375 px et ordinateur 1280 px) avec de fausses données locales, pas avec la vraie base.
+- La photo « Run de la semaine » de la maquette n'existe pas (pas de données).
+
+## 29/11 soir : Piste sur Android, prévisualisation, APK Piste
+
+- Polices sur Android : Archivo (6 graisses), Archivo Expanded (titres pré-étirés, 4 graisses) et Instrument Serif embarquées dans l'APK via le plugin `expo-font` (`app/app.json`, fichiers dans `app/assets/fonts/`, tirés de la police variable officielle Google Fonts, licence OFL). `theme.ts` : noms de police web ou Android selon la plateforme.
+- Vérifié : `tsc` OK, `expo prebuild` Android génère bien les 3 familles et les enregistre au démarrage. **Pas vérifié sur un vrai téléphone.**
+- Pull request `piste` → `main` ouverte pour la **prévisualisation Netlify gratuite**. Ne pas la merger tant que Geoffrey n'a pas validé : `main` = site officiel.
+- APK Piste : le workflow se lance aussi à chaque push sur `piste` qui touche `app/` (les étiquettes ne passent pas depuis Claude en ligne). Résultat dans GitHub > Actions > « APK Android » > Artifacts. L'APK du 27/11 (ancien design) reste dispo pour la démo.
+
+## 29/11, 22h40 : premier test sur un vrai téléphone (APK Piste)
+
+- **Validé par Geoffrey sur son Android** : connexion, polices Piste (Archivo étirée + Instrument Serif), Health Connect connecté, runs Strava remontés tout seuls (4 runs, 13,0 km cette semaine, 27 km au total), bouton Synchroniser OK.
+- Bugs vus dans la vidéo et corrigés :
+  - Profil, « Derniers runs » affichait « undefined NaN » : `new Date(x.toLocaleString(...))` ne marche pas sous Hermes (Android). Nouveau `parisWall()` dans `lib/format.ts` (Intl.formatToParts), utilisé aussi par `parisMidnightIn` / `nextMondayParis` (dates de départ des courses, même bug latent).
+  - Barre du bas : « SECTEURS » se coupait sur 2 lignes. Libellés sur 1 ligne, taille réduite si besoin.
+  - Secte : les prénoms se coupaient (« Meh / di ») à côté des boutons. Le prénom garde sa largeur, les boutons passent dessous si besoin.
+  - « km. » tout seul sur sa ligne dans le slogan : espace insécable.
+- Nouvel APK fabriqué automatiquement par ce push.
+
+## 29/11, 23h : audit complet (sécurité, boutons, parcours) + avis testeurs
+
+**Sécurité (base)**
+- OK : RLS active sur les 15 tables. Un joueur ne peut modifier que pseudo, avatar, source santé et visibilité de son profil (pas son rôle). Les fonctions admin vérifient `is_admin()`. Les runs ne s'insèrent que par `sync_runs` (doublons, chevauchements, 100 km max, pas dans le futur, saisie manuelle Health Connect refusée).
+- Les 44 alertes « SECURITY DEFINER exécutable » de Supabase sont voulues : chaque fonction vérifie elle-même qui appelle.
+- Migration `20261129000010_audit_securite_avis.sql` **appliquée en prod le 29/11 à 23h57** (accord de Geoffrey) :
+  - les runs à plus de 24 km/h de moyenne, à distance ou durée nulle, sont refusés (anti-vélo / anti-triche) ; vérifié : aucun run existant ne bloque ;
+  - les fichiers envoyés (captures, photos du chat) : images uniquement, 8 Mo max (avant : n'importe quel fichier, sans limite, et le seau des captures est public) ;
+  - table `feedback` pour les avis des testeurs (chacun écrit les siens, l'admin lit tout).
+- À faire par Geoffrey dans Supabase : Authentication > Settings, activer « Leaked password protection ».
+
+**Front**
+- Confirmation en 2 appuis sur ce qui ne se défait pas : dissoudre / quitter la secte, retirer un membre, passer gourou, refuser une demande, quitter une course, terminer une course (admin), se déconnecter.
+- Nouvel écran `/avis` (humeur + message, plateforme notée) ; accès depuis l'accueil (« Tu testes Kill KM ? ») et les Réglages.
+- Réglages (`/compte`) allégé : pseudo, visibilité et abonnements, avis, admin, déconnexion. Les stats en double (ancien style) sont retirées, elles sont sur le Profil.
+- Connexion : bouton Google caché tant que `EXPO_PUBLIC_GOOGLE` ne vaut pas 1 (il menait à une erreur).
+- Accueil : « Pour commencer / Ma secte » remplacé par « Pas encore de secte » seulement si tu n'en as pas.
+- Page course : « 6 joueurs minimum » remplacé par le vrai minimum (2 équipes complètes), textes sans « · » ni « → ».
+- Chat : boutons photo et envoi lisibles par les lecteurs d'écran.
+- Vérifié : `tsc` OK, export web OK. Pas pu tester connecté (pas de compte de test avec mot de passe) : à passer à la main.
+
+**Plus tard (repéré, hors rendu)** : mot de passe oublié, onglet admin pour lire les avis (en attendant : Supabase > Table Editor > feedback). Note : les comptes sont confirmés automatiquement à l'inscription, pas d'email à valider.
+
+## 30/11, 0h30 : test complet sur la prévisualisation (2 comptes de test)
+
+- Prévisualisation rendue **publique** (Netlify > Visitor access > Deploy Preview : Public) pour les testeurs externes. Le site officiel n'a pas bougé.
+- **Barre « Netlify Drawer » désactivée** sur les prévisualisations : sa fenêtre transparente bloquait les clics sur la barre d'onglets du bas (testé : plus aucun iframe).
+- Comptes de test (mots de passe non stockés dans le repo) : `testeur1.killkm@example.com` (« Testeur Un »), `testeur2.killkm@example.com` (« Testeur Deux »).
+- **Testé et OK** : inscription (compte actif tout de suite), connexion, déconnexion (double confirmation), accueil, prendre un dossard, quitter une course (double confirmation), fonder une secte, recherche de secte, demande d'entrée puis acceptation par le gourou, dissoudre la secte (double confirmation, secte de test supprimée), profil, réglages, recherche de coureur, suivre / ne plus suivre, Secteurs, écran Avis (avis bien enregistré dans `feedback`), barre d'onglets, version ordinateur.
+- **Testé en base** : un run à 40 km/h est refusé, une course normale passe (transaction annulée, rien n'est resté).
+- Corrigé après test :
+  - les messages vides passaient tout en minuscules (« …l'instant. trouve un couloir ») ;
+  - Courses : le filtre Durée est remonté au-dessus de la liste (il était sous les courses sur téléphone) ;
+  - page course : retour au vrai minimum, **6 joueurs (2 équipes de 3)** quel que soit le format (vérifié dans `launch_challenge`) ;
+  - Réglages : bouton « Voir mon profil » en double retiré, textes abonnés / suivis en français normal ;
+  - boutons, filtres et onglets lisibles par les lecteurs d'écran.
+- Pas testé : import GPX et capture d'écran (envoi de fichier), chat d'une course en cours, battle royale et mission divine (il faut 6 membres).
+- Premier avis réel reçu (Geoffrey, accueil) : « Ce n'est pas clair du tout » → à préciser.
+- Plus tard : message facultatif quand on demande à entrer dans une secte (la base le prévoit, l'écran ne le propose pas).
+
+## 30/11, 0h20 : « je crée une course, elle n'apparaît pas »
+
+- Cause 1 : `search_open_challenges` exclut les courses où l'on est déjà inscrit (`not is_participant`). Le créateur étant inscrit d'office, sa course n'apparaissait jamais dans sa liste Courses. → Nouvelle section **« Tes courses en attente »** en haut de Courses (joueurs inscrits, dossards, combien il en manque pour atteindre 6, bouton Voir la course).
+- Cause 2 : les 4 courses créées par Geoffrey le 29/11 vers minuit ont été **annulées quelques secondes après leur création** : le bouton admin « Lancer maintenant » avance le départ à maintenant, et avec 1 joueur sur 6 minimum, `launch_challenge` annule la course. → Bouton renommé « Forcer le départ maintenant », avec un texte qui dit qu'une course publiée apparaît déjà, et une confirmation qui prévient « N joueurs sur 6 min : elle sera ANNULÉE ».
+- Nom par défaut d'une course : « Course 3 contre 3, 7 jours » (sans « · »).
+
+## 30/11, 0h45 : Secteurs réorganisé (retour de Geoffrey)
+
+- Ordre : **classement noir d'abord** (divinité + top 5), puis la carte de chaleur, puis les 5 villes les plus en feu.
+- **Choix de la ville en bas d'écran**, au-dessus des onglets (à portée de pouce), au lieu d'un mélange de toutes les villes. Ville par défaut : celle où tu cours, sinon la plus chaude.
+- **Carte de chaleur seulement si la ville a plusieurs quartiers** (Gentilly n'en a qu'un : pas de carte), avec une phrase qui explique la carte.
+- En bas : **« Divinités des villes »** + phrase rouge « Les 5 villes les plus en feu ces 30 jours », chaque ville avec sa case de chaleur, ses km cumulés et sa divinité. Toucher une ville la sélectionne.
+- 0h55, suite du retour : **par défaut on voit tout** (toutes les villes, tous les quartiers, le plus chaud en premier). Le choix de ville en bas est remplacé par une **barre de recherche** (sans accents ni majuscules) : on tape, les villes correspondantes s'affichent au-dessus, on touche, ça filtre ; la **croix** remet tout. Pensé pour des centaines de villes.
+
+## 30/11, 1h : Profil, boutons unifiés
+
+- **Secteurs : mis de côté, à refaire ensemble à la prochaine session** (Geoffrey). La version actuelle (tout par défaut + recherche de ville en bas) reste en attendant.
+- Profil :
+  - doublon corrigé : l'écran ajoutait « Divinité » devant un libellé qui le contenait déjà (« Divinité Divinité · 15e arr. »), et une ville d'un seul quartier (Gentilly, Vincennes) donnait deux fois le même titre. Maintenant : « Divinité du 15e arr. », « Divinité de Paris » ;
+  - en haut : **km aujourd'hui / cette semaine / ce mois-ci** (nouvelle fonction `user_period_km`, migration `20261130000011`, appliquée en prod, mêmes droits que les perfs), puis une ligne « km au total, courses, victoires » ;
+  - **7 derniers runs**, puis « Voir tous les runs » (tes 50 derniers sur ton profil, les 12 partagés sur celui d'un autre).
+- Boutons unifiés (`components/ui.tsx`) : un seul jeu d'**icônes SVG** (retour, réglages, plus, croix) à la place des caractères ← ⚙ + × ; **`BackButton`** identique sur toutes les pages (course, profil d'un autre, réglages, avis, ajouter un run) ; **`IconButton`** rond de 44 px ; petits boutons ramenés à 36 px de haut pour ne plus écraser le texte d'à côté.
+
+## 30/11, 1h40 : page Secte refaite (retours de Geoffrey)
+
+- **Données de démo** : 64 coureurs de plus (`supabase/seed/demo_sectes_15.sql`, comptes `*.d2@killkm.dev` sans mot de passe, 2 à 4 runs chacun) : **15 membres dans chaque secte**, **10 demandes d'entrée** chez Clan Clan Qlan.
+- Listes longues : **5 premiers puis « Afficher les X autres »** (demandes d'entrée, disciples, liste des sectes, membres d'une secte).
+- **Mission divine** et **Battle royale** : une cartouche qui explique (rouge / kaki), puis un bouton « + Préparer une mission divine » / « + Lancer une battle royale divine » qui ouvre le formulaire (fermable). **Battle royale grisée sous 6 membres**, avec la raison.
+- Mission : **recherche** dans les coureurs de la secte (choisis d'abord, 8 résultats max) et dans les sectes à défier (6 max). Pensé pour des sectes de 100 membres.
+- Historique : défis reçus à traiter toujours affichés ; puis **les 3 derniers défis** et **les 3 dernières courses** de la secte, **statut en couleur** (`StatusBadge` : En attente, Accepté, En cours, Refusé / Annulée en rouge sombre). Une course annulée a un cadre rouge et la raison écrite.
+- **Plus de pastilles de couleur** sur les cartes (supprimées dans `Card`, donc partout).
+- **Réglages de la secte** (roue sous la bannière, nouvel écran `/secte-reglages`) : nom, devise, couleur avec aperçu, puis zone dangereuse (dissoudre pour le gourou, quitter pour un disciple).
+- **Nom d'une secte = lien** vers sa page publique (nouvel écran `/secte/[id]` : bannière, gourou, membres, 3 dernières courses, « Demander à entrer »). Liens depuis la liste des sectes, les défis, et le « Gourou / Disciple de … » du profil.
+- Boutons : « Voir ses perfs » et « Ajouter » (profil) deviennent de vrais boutons (même typo : majuscules, gras).
+- Règle de la mission divine **confirmée par Geoffrey** (30/11) : on prépare le défi pendant la semaine, la mission part le lundi à minuit si les conditions sont réunies. Pas de changement côté base.
+
+## 30/11, 2h : Secte, deuxième passe (retours de Geoffrey en direct)
+
+- Roue des réglages **dans la bannière, en bas à droite** (bouton clair sur fond foncé).
+- Cartouches **« MISSION / DIVINE »** et **« BATTLE ROYALE / DIVINE »** : titre sur 2 lignes, même DA, bouton **« + » en haut à droite** qui ouvre le formulaire (devient une croix pour fermer). Battle royale : « + » grisé sous 6 membres.
+- Choix des coureurs et de la secte à défier : **plus de noms affichés d'office**. En touchant la recherche, une **liste déroulante** s'ouvre (coureurs de A à Z ; sectes **de ta ville d'abord**, puis les plus actives, avec ville, membres et km), et se filtre en tapant. Les choix apparaissent en puces (× pour retirer).
+- Nouvelle fonction `sectes_for_mission()` (migration `20261130000012`, appliquée en prod, lecture seule) : ville d'une secte = ville où ses membres courent le plus (90 jours), ta ville = celle où tu cours le plus.
+- Cartes de défi : titre = **nom de la secte (lien)**, + badge **« Reçu » / « Envoyé »** à côté du statut.
+- « Dernières courses de la secte » devient **« Dernières battles royales »**.
+- « Veulent entrer » : **3 visibles**, le reste dans « Afficher les X autres ».
+- « Voir ses perfs » : **lien texte** (nouveau `TextLink`), plus un gros bouton.
+
+## 30/11, 2h30 : Profil et Secte, troisième passe
+
+- « Voir ses perfs » : texte orange (`C.orange`), petit, sans bouton.
+- Profil : 4 compteurs (aujourd'hui, semaine, mois, **total**), palmarès en grand (courses jouées, victoires), graphique à onglets **Semaine / Mois / Année** (janvier à décembre).
+- Secte : section **Gourous** à part (jusqu'à 3), « Nommer gourou » / « Rendre disciple ». Les gourous ne sont plus dans la liste des disciples.
+- Listes longues (disciples, demandes) dans une **boîte qui défile**, la suite se charge en descendant (`ScrollList`).
+- Migration `20261130000013` (co-gourous + stats profil) **appliquée en prod** (go de Geoffrey, 30/11 1h52).
+
+## 30/11, 2h10 : boutons harmonisés + recherche disciples
+
+- **Règle unique des boutons** (kit `ui.tsx`, `BTN_TEXT`) : Archivo gras 800, majuscules, 13 px, 44 px de haut. Vaut pour boutons, puces, onglets, bouton retour. `small` ne rapetisse plus, il rend juste le bouton un peu moins large.
+- Réglages : les abonnements deviennent des puces, « Voir le profil » devient un lien orange.
+- Secte (page de gestion et page publique) : barre « Chercher un disciple… » dès 6 disciples (`SearchField`, partagé avec les listes de la mission).
+
+## 30/11, 10h-12h : audit + toutes les corrections (branche `piste`)
+
+**Démo du 1er décembre**
+- Plus aucune course en cours ce lundi matin (missions de démo finies dimanche, mission Clan Clan Qlan vs Moines terminée par erreur à 00:05). Script **`supabase/seed/demo_semaine.sql`** (à relancer chaque lundi avant une démo, ne touche qu'aux comptes `@killkm.dev`) : mission Clan Clan Qlan vs Moines remise en cours jusqu'à dimanche, nouvelle mission Fils du Bitume vs Ordre du Dernier Kilomètre, course ouverte « Les Lève-tôt » (3v3, 5 jours), un run ce matin par coureur engagé, messages dans les chats. **Appliqué en prod.**
+
+**Base** : migration `20261130000014_scores_spectateurs.sql` **appliquée en prod**
+- Bug : un spectateur voyait toutes les courses à 0 km (« Les Comètes remportent avec 0,0 km ») car les vues de score lisaient `runs` avec ses droits. Les totaux passent par `member_challenge_total()` (sommes seulement, seulement pour une course visible). Vérifié avec le compte testeur 1 : 97,7 km contre 88,7 km.
+- Les missions divines sont visibles par tous (score et équipes). Les chats restent réservés aux coureurs.
+
+**Kit visuel** (`lib/theme.ts`, `components/ui.tsx`)
+- Échelle de texte `FS` : 12, 13 (boutons), 15, 17, 22, 28, 34, 50. Plus aucune taille en dur (il y en avait 20 différentes).
+- Arrondis `R` : 4 (cases), 10 (cartes), 22 (boutons ronds), 999 (pilules). Il y en avait 11.
+- Boutons : 4 rôles (`tone`) : principal encre, mise en avant rouge, secondaire contour, danger, + crème sur fond foncé. Les anciens `color`/`variant` sont convertis automatiquement.
+- Un seul rouge (l'orange des liens est supprimé), plus de couleurs en dur hors palette, plus de « · » ni de « → ». Les anciens alias de couleur (`red`, `yellow`, `blue`, `green`, `violet`, `orange`) sont supprimés.
+
+**Écrans**
+- Accueil : bloc **« Pour commencer » en 3 étapes** (runs qui remontent, dossard, secte), cochées toutes seules, disparaît quand tout est fait.
+- Profil sans run : une phrase et « Ajouter un run » au lieu de 8 compteurs à zéro.
+- Course : couleurs d'équipe visibles (bande à gauche de chaque couloir, carré devant chaque équipe), page « introuvable » avec bouton retour, message des chats correct pour un spectateur.
+- **Carte de partage** (idée Strava) : bouton « Partager le score / le résultat » sur une course, image story 1080 x 1920 (web : partage ou téléchargement PNG ; Android : menu de partage via `expo-sharing` + `expo-file-system`, nouvelles dépendances, l'APK se refait tout seul).
+- Courses : filtre de durée replié en une seule puce.
+- Secte (sans secte) : titre « Secte », cartes compactes cliquables ; « Demander à entrer » et « Demande envoyée / Annuler » sur la page de la secte.
+- Secteurs : sans filtre, seulement le classement des villes (plus de doublon carte + liste) ; avec une ville : **« Il te manque X km pour détrôner … »** et « à X km de la couronne » dans Mes positions (idée Local Legends de Strava).
+
+**Pas vérifié** : la carte de partage sur un vrai téléphone Android (conversion PNG par react-native-svg).
+
+## 30/11, 11h30 : retours de Geoffrey sur l'audit
+
+- Missions divines : titre court partout (`courseName()` dans `lib/format.ts`) : « Clan Clan Qlan vs Moines », « Fils vs Ordre ». Le nom complet reste en base.
+- Accueil : bloc **« Pour bien démarrer »** : plus de texte barré (une étape faite affiche ✓ FAIT), la secte est marquée **facultatif**, le bloc disparaît dès que les runs remontent et qu'on a un dossard, et il se ferme avec la croix (mémorisé sur l'appareil).
+- **GPX et capture retirés de l'interface** (lien de l'accueil, bouton « + Ajouter » du profil, étape 1). Seul Health Connect reste. L'écran `/run` existe encore (accessible par l'adresse) en secours pour une démo.
+- Profil : retour aux compteurs et graphiques même à zéro ; « Lance-toi : ton premier run apparaîtra ici. » à la place de la liste vide.
+- Secteurs : la page s'ouvre **sur ta ville** (sinon la plus chaude), plus de page « toutes les villes ». Le cadre noir montre **tous les coureurs** du secteur (on fait défiler dans le cadre) avec une **recherche de coureur**. Puce « Tout Paris » / arrondissement. La barre du bas sert à changer de ville. Nouvelle fonction `zone_full_ranking(ville, arrondissement)` (migration `20261130000015`, **appliquée en prod**, lecture seule, mêmes règles : 30 jours, profils publics).
+
+## 30/11, 13h : tests, suivi des courses, mot de passe oublié, avis admin
+
+- **Tests SQL** : `supabase/tests/12_audit_30_11.sql` (scores spectateurs, missions visibles, chats fermés, battle royale invisible, classement complet, refus pour un non-connecté) : 16/16 après correction ; `11_social.sql` : 14/14. La grosse batterie `10_battery` (69 tests) dépend des données de démo du 27/11 qui ont changé : à régénérer avec `gen_battery.py` avant de la relancer.
+- Correction base (**appliquée en prod**) : `member_challenge_total` ne renvoie plus de ligne à 0 pour une course invisible ou un non-participant (aucune donnée ne fuyait, mais c'est plus propre).
+- Courses : section **« En ce moment »** (courses ouvertes et missions en cours, score des équipes, temps restant) : on suit une course sans y être.
+- Titres : un nom long rapetisse pour tenir sur 3 lignes (28 px minimum).
+- Secte publique : champ **« Un mot pour le gourou (facultatif) »** avec la demande d'entrée ; le gourou le voit déjà dans ses demandes.
+- Connexion : **« Mot de passe oublié ? »** envoie un lien vers `/nouveau-mot-de-passe` (écran pour choisir le nouveau mot de passe). **À régler dans Supabase** : (1) Authentication > URL Configuration, ajouter `https://kill-km.netlify.app/**` et `https://deploy-preview-2--kill-km.netlify.app/**` aux Redirect URLs ; (2) sans SMTP perso, Supabase n'envoie les emails qu'aux membres de l'équipe Supabase, 2 par heure : brancher un SMTP (Brevo, Resend…) avant d'ouvrir aux vrais utilisateurs.
+- Réglages (admin) : bouton **« Lire les avis »** vers `/admin-avis` (filtres Bugs / Bof / Top, auteur, écran, plateforme).
+
+## 30/11, 14h : sectes (retours de Geoffrey)
+
+- Migration `20261130000016_chat_et_classement_sectes.sql` **appliquée en prod** :
+  - **chat de secte** : un canal par secte (`channels.type = 'secte'`, `secte_id`), créé au premier passage par `secte_channel()`. Seuls les membres de la secte lisent et écrivent (`can_read_channel` étendu) ;
+  - **classement des sectes** `secte_ranking()` : km des membres actuels sur 30 jours, victoires en mission divine (plus de km que l'adversaire, course terminée, pas d'égalité), missions jouées, ville de la secte (là où ses membres courent le plus sur 90 jours) et ta ville.
+  - Testé (transaction annulée) : un seul canal par secte, le gourou écrit, un disciple lit, une autre secte ne lit pas et ne peut pas écrire, sans secte pas de canal.
+- Page **Ma secte en onglets** : Disciples (demandes d'entrée, gourous, disciples), Courses (mission divine, battle royale, historique), **Chat**, **Classement**. Le chiffre à côté de Disciples / Courses = demandes ou défis à traiter. Les onglets (`Tabs`) tiennent sur une ligne et glissent si l'écran est trop étroit.
+- Classement des sectes aussi visible sans secte (page Secte, sous la liste), avec Km (30 jours) / Victoires et ta ville / France.
+- Pas vérifié en vrai : la page Ma secte en onglets et le chat (le compte de test n'a pas de secte).
+
+## 30/11, 17h : rangement pour le démo day (mercredi 2/12)
+
+- Règle : plus de nouveautés tant que le rendu n'est pas carré.
+- **Docs rangés selon le brief** : `docs/brief.md`, `modele.md`, `ecrans.md`, `design-system.md`, `securite.md`, `tests.md`, à jour de la vraie base (16 tables, relevé direct). Les anciens docs sont dans `docs/annexes/` (ce journal = l'ancien `SUIVI.md`). `README.md` = le rendu en une page : liens, comptes de test, chaque exigence du brief et où la voir.
+- **Comptes de test** créés (`supabase/seed/comptes_jury.sql`) : `jury.admin`, `jury.gourou` et `jury.disciple` (Moines du Fractionné), `jury.coureur` (sans secte), tous `@killkm.dev`, sans mot de passe : Geoffrey le choisit dans Supabase.
+- **3 types de tests** dans GitHub Actions (workflow « Tests ») : unitaires Vitest (24, OK), intégration sur la vraie base (5 OK en visiteur, 6 en attente du compte de test), end-to-end Playwright sur la préprod (2 OK, 3 en attente du compte de test). Les tests d'intégration vérifient le code d'erreur des refus : sans ça, une panne réseau passait pour un refus de droits (faux positif repéré et corrigé).
+- `13_sectes_chat_classement.sql` ajouté au repo (le test du chat de secte n'existait que dans la conversation).
+- Prod (`main`) : pas encore mise à jour, décision de Geoffrey.

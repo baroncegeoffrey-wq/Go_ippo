@@ -1,0 +1,176 @@
+// Sorties en vrai d'un run club : le capitaine propose une date et un lieu, chaque membre répond « Je viens » ou
+// « Pas cette fois ». Rien d'obligatoire : on peut jouer toute l'année sans jamais venir (c'est le principe du club).
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useLoad } from '../lib/data';
+import { km, parisMidnightIn } from '../lib/format';
+import { errMsg, rpc } from '../lib/supabase';
+import { C, F, FS, R, wide } from '../lib/theme';
+import { Badge, Button, Chip, Empty, ErrorText, H2, Input, Loading, P, Row, Serif } from './ui';
+
+export type Outing = {
+  id: string; title: string; starts_at: string; meeting_place: string; city: string | null; distance_m: number | null;
+  pace: 'tranquille' | 'modere' | 'soutenu'; family: boolean; notes: string | null; status: 'prevue' | 'annulee';
+  captain: string | null; upcoming: boolean; yes: { user_id: string; pseudo: string }[]; no_count: number; my_answer: 'oui' | 'non' | null;
+};
+
+const PACE: Record<Outing['pace'], string> = { tranquille: 'Tranquille, on papote', modere: 'Modéré', soutenu: 'Soutenu' };
+const HOURS = ['08:00', '09:30', '10:30', '12:30', '18:30', '19:30'];
+const DISTANCES = [5000, 8000, 10000];
+const tz = 'Europe/Paris';
+const dayLabel = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' });
+const hourLabel = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+
+export function Outings({ captain }: { captain: boolean }) {
+  const { data, loading, error, reload } = useLoad(() => rpc<Outing[]>('my_club_outings'));
+  const [open, setOpen] = useState(false);
+  const upcoming = (data ?? []).filter((o) => o.upcoming && o.status === 'prevue');
+  const past = (data ?? []).filter((o) => !o.upcoming || o.status === 'annulee');
+
+  return (
+    <View style={{ marginTop: 16 }}>
+      <Serif color={C.dim} size={17} style={{ marginBottom: 12 }}>
+        Courir ensemble pour de vrai, quand tu en as envie. Pas obligé : les km comptent aussi quand chacun court de son côté.
+      </Serif>
+      {captain && !open ? <Button label="+ Proposer une sortie" color={C.accent} style={{ alignSelf: 'flex-start', marginBottom: 16 }} onPress={() => setOpen(true)} /> : null}
+      {captain && open ? <OutingForm onClose={() => setOpen(false)} onDone={() => { setOpen(false); reload(); }} /> : null}
+      {loading ? <Loading /> : null}
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      {!loading && upcoming.length === 0 ? (
+        <Empty>{captain ? 'Pas encore de sortie. Propose la première : un footing tranquille le week-end, c\'est parfait pour se rencontrer.' : 'Pas encore de sortie prévue. Ton capitaine en proposera bientôt : en attendant, cumulez des km !'}</Empty>
+      ) : null}
+      {upcoming.map((o) => <OutingCard key={o.id} o={o} captain={captain} reload={reload} />)}
+      {past.length > 0 ? (
+        <>
+          <H2>Passées ou annulées</H2>
+          {past.map((o) => (
+            <View key={o.id} style={s.past}>
+              <Text style={s.pastTitle}>{o.title}</Text>
+              <P dim>{dayLabel(o.starts_at)}, {o.status === 'annulee' ? 'annulée' : `${o.yes.length} présent${o.yes.length > 1 ? 's' : ''}`}</P>
+            </View>
+          ))}
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reload: () => void }) {
+  const [err, setErr] = useState<string | null>(null);
+  const answer = async (a: 'oui' | 'non') => { setErr(null); try { await rpc('answer_outing', { p_outing_id: o.id, p_answer: a }); reload(); } catch (e) { setErr(errMsg(e)); } };
+  return (
+    <View style={s.card}>
+      <View style={s.date}>
+        <Text style={s.day}>{dayLabel(o.starts_at).toUpperCase()}</Text>
+        <Text style={s.hour}>{hourLabel(o.starts_at)}</Text>
+      </View>
+      <View style={{ padding: 16, gap: 8 }}>
+        <Text style={s.title}>{o.title}</Text>
+        <P>Rendez-vous : {o.meeting_place}{o.city ? `, ${o.city}` : ''}</P>
+        <Row style={{ gap: 6 }}>
+          {o.distance_m ? <Badge label={`${km(o.distance_m, 0)} km`} /> : null}
+          <Badge label={PACE[o.pace]} />
+          {o.family ? <Badge label="Familles et poussettes bienvenues" color={C.khaki} /> : null}
+        </Row>
+        {o.notes ? <Serif size={17}>« {o.notes} »</Serif> : null}
+        <P dim>
+          {o.yes.length === 0 ? 'Personne pour l\'instant.' : `${o.yes.length} vien${o.yes.length > 1 ? 'nent' : 't'} : ${o.yes.map((y) => y.pseudo).join(', ')}`}
+          {o.no_count ? `. ${o.no_count} pas cette fois.` : ''}
+        </P>
+        {/* répondre : en bas de la carte, à portée de pouce ; la réponse choisie est pleine */}
+        <View style={s.two}>
+          <Button label="Pas cette fois" variant={o.my_answer === 'non' ? 'solid' : 'ghost'} style={{ flex: 1 }} onPress={() => answer('non')} />
+          <Button label={o.my_answer === 'oui' ? 'Je viens ✓' : 'Je viens'} color={C.accent} variant={o.my_answer === 'oui' || !o.my_answer ? 'solid' : 'ghost'} style={{ flex: 1 }} onPress={() => answer('oui')} />
+        </View>
+        {err ? <ErrorText>{err}</ErrorText> : null}
+        {captain ? <Button label="Annuler la sortie" confirm="Annuler ?" small variant="ghost" color={C.danger} style={{ alignSelf: 'flex-start' }}
+          onPress={async () => { await rpc('cancel_outing', { p_outing_id: o.id }); reload(); }} /> : null}
+      </View>
+    </View>
+  );
+}
+
+function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const [title, setTitle] = useState('');
+  const [day, setDay] = useState(1);
+  const [hour, setHour] = useState('10:30');
+  const [place, setPlace] = useState('');
+  const [city, setCity] = useState('');
+  const [dist, setDist] = useState<number | null>(5000);
+  const [pace, setPace] = useState<Outing['pace']>('tranquille');
+  const [family, setFamily] = useState(false);
+  const [notes, setNotes] = useState('');
+  const days = Array.from({ length: 10 }, (_, i) => i + 1);
+  const startsAt = () => {
+    const [h, m] = hour.split(':').map(Number);
+    return new Date(new Date(parisMidnightIn(day)).getTime() + (h * 60 + m) * 60000).toISOString();
+  };
+
+  return (
+    <View style={s.form}>
+      <Text style={s.formTitle}>Proposer une sortie</Text>
+      <Input label="Le nom de la sortie" value={title} onChangeText={setTitle} placeholder="Footing du samedi matin" maxLength={80} />
+      <P dim style={{ marginBottom: 6 }}>Quel jour ?</P>
+      <Row style={{ marginBottom: 12 }}>
+        {days.map((d) => <Chip key={d} label={new Date(parisMidnightIn(d)).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'short', day: 'numeric' })} active={day === d} onPress={() => setDay(d)} />)}
+      </Row>
+      <P dim style={{ marginBottom: 6 }}>À quelle heure ?</P>
+      <Row style={{ marginBottom: 12 }}>
+        {HOURS.map((h) => <Chip key={h} label={h} active={hour === h} onPress={() => setHour(h)} />)}
+      </Row>
+      <Input label="Point de rendez-vous" value={place} onChangeText={setPlace} placeholder="Entrée du parc, devant la fontaine" maxLength={120} />
+      <Input label="Ville" value={city} onChangeText={setCity} placeholder="Paris" maxLength={60} />
+      <P dim style={{ marginBottom: 6 }}>Distance</P>
+      <Row style={{ marginBottom: 12 }}>
+        {DISTANCES.map((d) => <Chip key={d} label={`${d / 1000} km`} active={dist === d} onPress={() => setDist(d)} />)}
+        <Chip label="On verra" active={dist === null} onPress={() => setDist(null)} />
+      </Row>
+      <P dim style={{ marginBottom: 6 }}>Allure</P>
+      <Row style={{ marginBottom: 12 }}>
+        {(Object.keys(PACE) as Outing['pace'][]).map((p) => <Chip key={p} label={PACE[p]} active={pace === p} onPress={() => setPace(p)} />)}
+      </Row>
+      <Row style={{ marginBottom: 12 }}>
+        <Chip label={family ? 'Familles bienvenues ✓' : 'Ouverte aux familles et poussettes ?'} active={family} onPress={() => setFamily(!family)} />
+      </Row>
+      <Input label="Un mot (facultatif)" value={notes} onChangeText={setNotes} placeholder="On finit par un café, débutants bienvenus" maxLength={500} multiline />
+      <View style={s.two}>
+        <Button label="Fermer" variant="ghost" style={{ flex: 1 }} onPress={onClose} />
+        <Button label="Proposer" color={C.accent} style={{ flex: 1 }} disabled={title.trim().length < 3 || place.trim().length < 2}
+          onPress={async () => {
+            await rpc('create_outing', {
+              p_title: title.trim(), p_starts_at: startsAt(), p_meeting_place: place.trim(), p_city: city.trim() || null,
+              p_distance_m: dist, p_pace: pace, p_family: family, p_notes: notes.trim() || null,
+            });
+            onDone();
+          }} />
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  card: { backgroundColor: C.panel, borderRadius: R.card, overflow: 'hidden', marginBottom: 14 },
+  date: { backgroundColor: C.accent, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  day: { fontFamily: F.display, fontWeight: '900', fontSize: FS.btn, color: C.cream, letterSpacing: 0.4, ...wide(115) },
+  hour: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.cream, ...wide(120) },
+  title: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(115) },
+  two: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  past: { borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10 },
+  pastTitle: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.text },
+  kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
+  form: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginBottom: 18 },
+  formTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, marginBottom: 12, ...wide(115) },
+});
+
+/** Accueil : la prochaine sortie du club, en un coup d'œil, avec le bouton pour répondre */
+export function NextOuting() {
+  const { data, reload } = useLoad(() => rpc<Outing[]>('my_club_outings'));
+  const next = (data ?? []).filter((o) => o.upcoming && o.status === 'prevue').sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+  if (!next) return null;
+  return (
+    <View style={{ marginTop: 28 }}>
+      <Text style={s.kicker}>Prochaine sortie du club</Text>
+      <OutingCard o={next} captain={false} reload={reload} />
+    </View>
+  );
+}

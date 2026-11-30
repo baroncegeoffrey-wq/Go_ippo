@@ -1,0 +1,15 @@
+# Déploiement de la version web de Kill KM (Expo web)
+[build]
+  base = "app"
+  command = "npx expo export -p web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  EXPO_NO_TELEMETRY = "1"
+
+# Application monopage : toutes les routes servent index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

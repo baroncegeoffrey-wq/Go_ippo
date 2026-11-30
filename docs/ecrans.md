@@ -1,0 +1,96 @@
+# Écrans, prototype et tests utilisateurs · Kill KM
+
+> Étapes 3 (écrans et parcours), 4 (prototype) et 7 (tests utilisateurs) de la démarche. État au 30/11/2026. La liste de départ est dans [`annexes/03-ecrans.md`](annexes/03-ecrans.md).
+
+## Navigation
+
+Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · Courses · Secteurs · Secte · Profil**. Les réglages s'ouvrent depuis le Profil. Un visiteur non connecté est toujours renvoyé vers la connexion.
+
+## Les écrans
+
+| Écran | Adresse | Qui le voit | Ce qu'on y fait |
+|---|---|---|---|
+| Connexion | `/login` | Tout le monde | Se connecter, créer un compte, mot de passe oublié |
+| Nouveau mot de passe | `/nouveau-mot-de-passe` | Celui qui a cliqué le lien de l'email | Choisir un nouveau mot de passe |
+| Accueil | `/` | Connecté | Km de la semaine, « Pour bien démarrer » (3 étapes), courses en cours et à venir, synchro des runs (Android) |
+| Courses | `/courses` | Connecté | Trouver une course ouverte (filtres taille et durée), en créer une, suivre les courses « En ce moment » |
+| Course | `/course/:id` | Les coureurs ; tout le monde pour une course ouverte ou une mission | Score des équipes sur la piste, coureurs, chat d'équipe et général, carte de partage ; boutons admin (démarrer, terminer) |
+| Secteurs | `/secteurs` | Connecté | Divinités : qui a couru le plus dans ta ville et tes arrondissements (30 jours), classement complet avec recherche |
+| Secte (sans secte) | `/secte` | Connecté sans secte | Chercher une secte, classement des sectes, fonder la sienne |
+| Ma secte | `/secte` | Membre d'une secte | Onglets Disciples (demandes, gourous, disciples), Courses (mission divine, battle royale), Chat, Classement |
+| Page d'une secte | `/secte/:id` | Connecté | Membres, dernières courses, « Demander à entrer » avec un petit mot |
+| Réglages de la secte | `/secte-reglages` | Gourou (modifier, dissoudre) ; disciple (quitter) | Nom, devise, couleur, quitter, dissoudre |
+| Profil coureur | `/profil/:id` | Connecté (perfs cachées si profil secret et non abonné) | Km, palmarès, graphiques semaine / mois / année, derniers runs, suivre |
+| Réglages | `/compte` | Connecté | Pseudo, profil public ou secret, abonnements, envoyer un avis, déconnexion ; bloc admin |
+| Avis | `/avis` | Connecté | Envoyer un avis (Top, Bof, Bug) |
+| Avis des testeurs | `/admin-avis` | **Admin** | Lire les avis, filtrer par type |
+| Ajouter un run | `/run` | Connecté (adresse directe seulement) | Secours pour la démo : import GPX ou capture. Plus de lien dans l'interface depuis le 30/11 |
+
+## Le parcours principal
+
+1. **Connexion** (tartan rouge, règles du jeu en 3 lignes).
+2. **Accueil** : le bloc « Pour bien démarrer » guide en 3 étapes : connecter Health Connect, prendre un dossard, entrer dans une secte (facultatif).
+3. **Courses** : rejoindre une course ouverte ou en créer une. Au départ, la base tire les équipes au sort et ouvre les chats.
+4. On court avec son appli habituelle : le run remonte tout seul (Health Connect), un message automatique part dans le chat d'équipe.
+5. **Course** : le score bouge en direct sur la piste. À la fin, la carte de partage en story.
+6. En parallèle : **Secte** (le club, ses missions divines du lundi) et **Secteurs** (devenir la divinité de son quartier).
+
+## Prototype
+
+| Version | Lien | Ce qu'elle a apporté |
+|---|---|---|
+| 3 directions artistiques (27/11) | [Kill KM · 3 directions DA](https://claude.ai/artifact/Sq1hKZ5MrBGPpgtsqMQufv) | Choix de l'ambiance : running hype plutôt que tech pure ou manga |
+| Refonte « Piste » (28/11) | [Kill KM : refonte design](https://claude.ai/artifact/UAC2TTmKie9B4jki1Kisht) | Maquettes des écrans clés : connexion tartan, accueil, couloirs de piste, secteurs, secte. **C'est la version développée** |
+
+Les règles visuelles qui en sont sorties sont dans [`design-system.md`](design-system.md).
+
+## Tests utilisateurs
+
+### 1. Testeurs dans l'appli (29 et 30/11)
+
+Le lien « Donner ton avis » (accueil, réglages) envoie un message dans la table `feedback`, lu par l'admin sur `/admin-avis`.
+
+| Date | Écran | Avis | Ce qu'on a changé |
+|---|---|---|---|
+| 29/11 | Accueil | « Ce n'est pas clair du tout » (Bof) | Bloc « Pour bien démarrer » en 3 étapes, profil sans compteurs vides, puis retouches le 30/11 |
+| 30/11 | Accueil | « Où finissent les messages ? » (Bug) | À creuser : retrouver ses chats depuis l'accueil |
+
+### 2. Audit de Claude contre les applis concurrentes (30/11, matin)
+
+| Constat | Ce qu'on a changé |
+|---|---|
+| Un spectateur voyait toutes les courses à 0 km | Corrigé dans la base (migration 14), avec des tests |
+| 20 tailles de texte, 11 arrondis, 8 couleurs de boutons | Échelle unique (voir [`design-system.md`](design-system.md)) |
+| Rien pour revenir dans l'appli | Idées Strava reprises : « Il te manque X km pour détrôner… », carte de partage en story |
+
+### 3. Geoffrey sur son téléphone Android (30/11)
+
+| Ce qui coinçait | Ce qu'on a changé |
+|---|---|
+| Le haut de l'écran passait sous la barre du téléphone (heure, batterie) : bouton Retour impossible à toucher | Marges de sécurité sur tous les écrans |
+| « SECTEURS » rétréci et collé à « COURSES » dans la barre du bas | 5 onglets de même largeur, même taille de texte |
+| Page Secteurs vide sans ville choisie | Ouverture directe sur sa ville, classement complet qu'on fait défiler, recherche d'un coureur |
+| Encadré « Pour bien démarrer » : étapes barrées incomprises, impossible à fermer | « ✓ FAIT » au lieu du barré, secte facultative, bloc qui se ferme |
+| La page de secte obligeait à tout faire défiler | Onglets Disciples / Courses / Chat / Classement |
+| La carte de partage ne marchait pas sur l'APK | Capture refaite avec l'outil recommandé par Expo |
+
+### 4. Test en direct avec le formateur et la promo (30/11, après-midi)
+
+Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, puis rejoint une secte. Sans aide.
+
+| Ce que le test a montré | Gravité | Suite |
+|---|---|---|
+| Avant de s'inscrire, on ne sait pas ce qu'on va gagner : il manque une présentation (site vitrine, visuels, vidéo d'une minute) | Fort | À faire : page de présentation avant la connexion |
+| Sur l'accueil, on ne sait pas avec qui on court ; « Course test Claude 2/6 » et la semaine vide ne parlent pas | Fort | À faire : coéquipiers nommés, consigne claire sur la carte de course |
+| Le mot « secte » n'est pas compris sans explication (le délire marche une fois expliqué) | Fort | À faire : une phrase d'accroche (« Ici, pas de run club : on entre dans des sectes »), bouton « Voir les sectes autour de moi » |
+| La barre de progression de la piste est trop discrète ; un petit coureur parlerait plus qu'un rond | Moyen | À faire : coureur sur la piste, barre plus épaisse |
+| Rejoindre une secte (demande, petit mot, membres, courses) : simple, ça marche | Positif | Rien |
+| Peur d'être « le boulet » de son équipe ; une équipe de cracks contre des débutants, c'est plié d'avance | Moyen | Plus tard : tirage équilibré selon les km récents, « MVP de l'effort » |
+| Le créneau est libre : beaucoup d'applis individuelles, pas de compétition d'équipes sur les km | Positif | Confirme le brief |
+| Méthode : interviewer de vrais coureurs (fréquence, seul ou en groupe, ce qui manque, la question de la baguette magique), lire les avis des concurrents sur les stores | Conseil | Prochaine étape après le démo day |
+
+### 5. Tests croisés du J11
+
+| Testeur | Scénario | Ce qui a coincé |
+|---|---|---|
+| *(à remplir le jour J)* | | |
