@@ -1,25 +1,25 @@
-# Écrans, prototype et tests utilisateurs · Kill KM
+# 3. Écrans, prototype et tests utilisateurs · Kill KM
 
 > Étapes 3 (écrans et parcours), 4 (prototype) et 7 (tests utilisateurs) de la démarche. État au 30/11/2026. La liste de départ est dans [`annexes/03-ecrans.md`](annexes/03-ecrans.md).
 
 ## Navigation
 
-Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · Courses · Secteurs · Secte · Profil**. Les réglages s'ouvrent depuis le Profil. Un visiteur non connecté est toujours renvoyé vers la connexion.
+Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · Courses · Quartiers · Club · Profil**. Les réglages s'ouvrent depuis le Profil. Un visiteur non connecté est toujours renvoyé vers la connexion.
 
 ## Les écrans
 
 | Écran | Adresse | Qui le voit | Ce qu'on y fait |
 |---|---|---|---|
-| Connexion | `/login` | Tout le monde | Se connecter, créer un compte, mot de passe oublié |
+| Entrée (présentation + connexion) | `/login` | Tout le monde | Comprendre le principe en 3 étapes (rejoindre un club, chacun court de son côté, se retrouver en vrai), petit groupe de coureurs animé ; se connecter, créer un compte, mot de passe oublié |
 | Nouveau mot de passe | `/nouveau-mot-de-passe` | Celui qui a cliqué le lien de l'email | Choisir un nouveau mot de passe |
-| Accueil | `/` | Connecté | Km de la semaine, « Pour bien démarrer » (3 étapes), courses en cours et à venir, synchro des runs (Android) |
+| Accueil | `/` | Connecté | Km de la semaine, « Pour bien démarrer » (3 étapes), **prochaine sortie du club** (répondre en un geste), courses en cours et à venir, synchro des runs (Android) |
 | Courses | `/courses` | Connecté | Trouver une course ouverte (filtres taille et durée), en créer une, suivre les courses « En ce moment » |
 | Course | `/course/:id` | Les coureurs ; tout le monde pour une course ouverte ou une mission | Score des équipes sur la piste, coureurs, chat d'équipe et général, carte de partage ; boutons admin (démarrer, terminer) |
-| Secteurs | `/secteurs` | Connecté | Divinités : qui a couru le plus dans ta ville et tes arrondissements (30 jours), classement complet avec recherche |
-| Secte (sans secte) | `/secte` | Connecté sans secte | Chercher une secte, classement des sectes, fonder la sienne |
-| Ma secte | `/secte` | Membre d'une secte | Onglets Disciples (demandes, gourous, disciples), Courses (mission divine, battle royale), Chat, Classement |
-| Page d'une secte | `/secte/:id` | Connecté | Membres, dernières courses, « Demander à entrer » avec un petit mot |
-| Réglages de la secte | `/secte-reglages` | Gourou (modifier, dissoudre) ; disciple (quitter) | Nom, devise, couleur, quitter, dissoudre |
+| Quartiers | `/secteurs` | Connecté | Légendes : qui a couru le plus dans ta ville et tes arrondissements (30 jours), classement complet avec recherche |
+| Club (sans club) | `/secte` | Connecté sans club | Chercher un club, classement des clubs, fonder le sien |
+| Mon club | `/secte` | Membre d'un club | Onglets **Sorties** (ouvert par défaut : proposer une sortie si capitaine, « Je viens » / « Pas cette fois »), Membres (demandes, capitaines, membres), Chat, Défis (défi entre clubs), Classement |
+| Page d'un club | `/secte/:id` | Connecté | Membres, dernières courses, « Demander à entrer » avec un petit mot |
+| Réglages du club | `/secte-reglages` | Capitaine (modifier, dissoudre) ; membre (quitter) | Nom, devise, couleur, quitter, dissoudre |
 | Profil coureur | `/profil/:id` | Connecté (perfs cachées si profil secret et non abonné) | Km, palmarès, graphiques semaine / mois / année, derniers runs, suivre |
 | Réglages | `/compte` | Connecté | Pseudo, profil public ou secret, abonnements, envoyer un avis, déconnexion ; bloc admin |
 | Avis | `/avis` | Connecté | Envoyer un avis (Top, Bof, Bug) |
@@ -28,12 +28,13 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 
 ## Le parcours principal
 
-1. **Connexion** (tartan rouge, règles du jeu en 3 lignes).
-2. **Accueil** : le bloc « Pour bien démarrer » guide en 3 étapes : connecter Health Connect, prendre un dossard, entrer dans une secte (facultatif).
+1. **Entrée** (tartan rouge) : « Cours. Ensemble. Répète. », le principe en 3 étapes, puis la connexion.
+2. **Accueil** : le bloc « Pour bien démarrer » guide en 3 étapes : connecter Health Connect, prendre un dossard, entrer dans un club.
 3. **Courses** : rejoindre une course ouverte ou en créer une. Au départ, la base tire les équipes au sort et ouvre les chats.
 4. On court avec son appli habituelle : le run remonte tout seul (Health Connect), un message automatique part dans le chat d'équipe.
 5. **Course** : le score bouge en direct sur la piste. À la fin, la carte de partage en story.
-6. En parallèle : **Secte** (le club, ses missions divines du lundi) et **Secteurs** (devenir la divinité de son quartier).
+6. **Club** : faire connaissance dans le chat, répondre aux sorties, et un jour courir ensemble en vrai. Le capitaine peut aussi défier un autre club pour la semaine.
+7. **Quartiers** : devenir la Légende de son quartier.
 
 ## Prototype
 
@@ -42,7 +43,7 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 | 3 directions artistiques (27/11) | [Kill KM · 3 directions DA](https://claude.ai/artifact/Sq1hKZ5MrBGPpgtsqMQufv) | Choix de l'ambiance : running hype plutôt que tech pure ou manga |
 | Refonte « Piste » (28/11) | [Kill KM : refonte design](https://claude.ai/artifact/UAC2TTmKie9B4jki1Kisht) | Maquettes des écrans clés : connexion tartan, accueil, couloirs de piste, secteurs, secte. **C'est la version développée** |
 
-Les règles visuelles qui en sont sorties sont dans [`design-system.md`](design-system.md).
+Les règles visuelles qui en sont sorties sont dans [`04-design-system.md`](04-design-system.md).
 
 ## Tests utilisateurs
 
@@ -60,7 +61,7 @@ Le lien « Donner ton avis » (accueil, réglages) envoie un message dans la tab
 | Constat | Ce qu'on a changé |
 |---|---|
 | Un spectateur voyait toutes les courses à 0 km | Corrigé dans la base (migration 14), avec des tests |
-| 20 tailles de texte, 11 arrondis, 8 couleurs de boutons | Échelle unique (voir [`design-system.md`](design-system.md)) |
+| 20 tailles de texte, 11 arrondis, 8 couleurs de boutons | Échelle unique (voir [`04-design-system.md`](04-design-system.md)) |
 | Rien pour revenir dans l'appli | Idées Strava reprises : « Il te manque X km pour détrôner… », carte de partage en story |
 
 ### 3. Geoffrey sur son téléphone Android (30/11)

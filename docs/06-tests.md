@@ -1,4 +1,4 @@
-# Tests · Kill KM
+# 6. Tests · Kill KM
 
 > Étape 8 de la démarche. Les 3 types demandés : unitaires, intégration, end-to-end. Plus les tests de sécurité écrits directement en SQL dans la base.
 > Les 3 types tournent tout seuls sur GitHub à chaque push : onglet **Actions**, workflow **Tests** ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)).
@@ -35,6 +35,7 @@ Tests SQL : copier le fichier dans Supabase > SQL Editor et lancer. Le résultat
 | [`11_social.sql`](../supabase/tests/11_social.sql) | Profils secrets, abonnements, divinités, lieu des runs | 14/14 le 30/11 |
 | [`12_audit_30_11.sql`](../supabase/tests/12_audit_30_11.sql) | Scores visibles par un spectateur sans lire les runs, missions visibles, chats fermés, appels refusés sans connexion | 16/16 le 30/11 (après une correction trouvée par ce test) |
 | [`13_sectes_chat_classement.sql`](../supabase/tests/13_sectes_chat_classement.sql) | Chat de secte réservé aux membres, classement des sectes | 7/7 le 30/11 |
+| [`14_sorties.sql`](../supabase/tests/14_sorties.sql) | Sorties du club : seul le capitaine propose, pas de date passée, réponse et changement d'avis, un autre club ne voit ni ne répond, pas d'écriture directe, sortie annulée fermée | 10/10 le 30/11 |
 
 ## Ce que les tests ont attrapé
 

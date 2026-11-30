@@ -4,21 +4,22 @@ Ce fichier est lu par toutes les sessions Claude du projet. Il donne le contexte
 
 ## Le projet en 3 lignes
 
-Kill KM : app mobile où des équipes de 3 à 5 coureurs s'affrontent sur une semaine (lundi 00:00 au dimanche 23:59, heure de Paris). L'équipe qui cumule le plus de km en course à pied gagne. Les runs sont lus depuis Health Connect (Android), avec un chat d'équipe et un chat général.
+Kill KM (version run club) : on rejoint un club près de chez soi, chacun court de son côté et les km s'additionnent pour le club, on fait connaissance dans le chat, et le capitaine propose des sorties pour courir ensemble en vrai. Les runs sont lus depuis Health Connect (Android). Même base Supabase que la version `kill-km` (branche `piste`) : **ajouts seulement, on ne casse rien de l'existant**. Les anciens noms restent dans le code (`sectes`, `gourou`, `disciple`) : seuls les textes affichés disent club, capitaine, membre.
 
 **Démo day Alegria : mercredi 2 décembre 2026.** Ce qui est attendu et où le trouver : `README.md`.
 
 ## À lire avant toute tâche
 
 1. `README.md` : le rendu en une page (liens, comptes de test, checklist du brief)
-2. `docs/brief.md` : le problème, les règles du jeu, les user stories
-3. `docs/modele.md` : tables et relations
-4. `docs/ecrans.md` : écrans, prototype, tests utilisateurs
-5. `docs/design-system.md` : couleurs, texte, boutons, composants (le code fait foi : `app/src/lib/theme.ts`, `app/src/components/ui.tsx`)
-6. `docs/securite.md` : rôles, RLS, fonctions
-7. `docs/tests.md` : les 3 types de tests
-8. `docs/annexes/journal.md` : où en est chaque chantier, la section « Plus tard » (ex-`SUIVI.md`)
-9. `docs/annexes/05-contrat.md` : le contrat entre back et front ; ton brief de chantier dans `docs/annexes/chantiers/`
+2. `docs/01-brief.md` : le problème, les règles du jeu, les user stories
+3. `docs/02-modele.md` : tables et relations
+4. `docs/03-ecrans.md` : écrans, prototype, tests utilisateurs
+5. `docs/04-design-system.md` : couleurs, texte, boutons, composants (le code fait foi : `app/src/lib/theme.ts`, `app/src/components/ui.tsx`)
+6. `docs/05-securite.md` : rôles, RLS, fonctions
+7. `docs/06-tests.md` : les 3 types de tests
+8. `docs/07-mise-en-ligne.md` : migrations, préprod, prod
+9. `docs/annexes/journal.md` : où en est chaque chantier, la section « Plus tard » (ex-`SUIVI.md`)
+10. `docs/annexes/05-contrat.md` : le contrat entre back et front ; ton brief de chantier dans `docs/annexes/chantiers/`
 
 **Règle depuis le 30/11 (avant le démo day) :** on ne repart sur des nouveautés qu'une fois le rendu carré. Toute modification met à jour le fichier `docs/` concerné.
 
@@ -49,7 +50,7 @@ Kill KM : app mobile où des équipes de 3 à 5 coureurs s'affrontent sur une se
 
 ## Git
 
-- `main` = le site en ligne (kill-km.netlify.app). **Chaque merge dans `main` coûte 15 crédits Netlify sur 300 par mois** (plan gratuit, site mis en pause si on tombe à 0).
+- `main` = le site en ligne (site Netlify du repo `kill-km-club`, à créer). **Chaque merge dans `main` coûte 15 crédits Netlify sur 300 par mois** (plan gratuit, site mis en pause si on tombe à 0).
 - `dev` = la branche de travail de tous les jours. On commit et on pousse sur `dev` autant qu'on veut : la pull request `dev` → `main` donne une **prévisualisation gratuite** (deploy preview Netlify).
 - On teste sur la prévisualisation (tests SQL + passage navigateur), puis on merge dans `main` **une fois par lot**, jamais pour un petit correctif isolé.
 - Plus tard : une branche par chantier (`back`, `front`, `sante`) qui part de `dev`.

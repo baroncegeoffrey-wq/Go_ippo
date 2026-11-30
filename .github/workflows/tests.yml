@@ -1,4 +1,4 @@
-# Les 3 types de tests de Kill KM, à chaque push sur piste (préprod) ou main (prod), et à la demande.
+# Les 3 types de tests de Kill KM, à chaque push sur dev (préprod) ou main (prod), et à la demande.
 #  1. Unitaires : fonctions de l'appli, sans réseau (Vitest)
 #  2. Intégration : l'appli parle à la vraie base Supabase et on vérifie les règles d'accès (Vitest)
 #  3. End-to-end : un vrai navigateur fait le parcours sur le site en ligne (Playwright)
@@ -8,7 +8,7 @@ name: Tests
 
 on:
   push:
-    branches: [piste, main]
+    branches: [dev, main]
     paths: ['app/**', 'supabase/**', '.github/workflows/tests.yml']
   workflow_dispatch:
 
@@ -43,13 +43,15 @@ jobs:
 
   e2e:
     name: 3. End-to-end (site en ligne)
+    if: vars.BASE_URL != ''
     runs-on: ubuntu-latest
     needs: unitaires
     defaults: { run: { working-directory: app } }
     env:
       TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-      BASE_URL: ${{ github.ref_name == 'main' && 'https://kill-km.netlify.app' || 'https://deploy-preview-2--kill-km.netlify.app' }}
+      # adresse du site à tester : variable du repo BASE_URL (Settings > Secrets and variables > Actions > Variables)
+      BASE_URL: ${{ vars.BASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

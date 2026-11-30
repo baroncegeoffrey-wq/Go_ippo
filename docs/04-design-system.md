@@ -1,6 +1,6 @@
-# Design system · Kill KM
+# 4. Design system · Kill KM
 
-> Étape 5 de la démarche. Direction « Piste » (validée le 29/11), unifiée le 30/11 après l'audit. Le code source fait foi : [`app/src/lib/theme.ts`](../app/src/lib/theme.ts) (couleurs, textes, arrondis) et [`app/src/components/ui.tsx`](../app/src/components/ui.tsx) (composants). Maquettes : voir [`ecrans.md`](ecrans.md#prototype).
+> Étape 5 de la démarche. Direction « Piste » (validée le 29/11), unifiée le 30/11 après l'audit. Le code source fait foi : [`app/src/lib/theme.ts`](../app/src/lib/theme.ts) (couleurs, textes, arrondis) et [`app/src/components/ui.tsx`](../app/src/components/ui.tsx) (composants). Maquettes : voir [`03-ecrans.md`](03-ecrans.md#prototype).
 
 ## L'idée
 

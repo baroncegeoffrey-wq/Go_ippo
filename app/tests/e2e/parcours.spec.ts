@@ -4,8 +4,10 @@ import { expect, test } from '@playwright/test';
 const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
 
-test('la page de connexion explique le jeu et propose le mot de passe oublié', async ({ page }) => {
+test('la page d\'entrée explique le run club en 3 étapes et propose le mot de passe oublié', async ({ page }) => {
   await page.goto('/login');
+  await expect(page.getByText('Tu rejoins un club')).toBeVisible();
+  await expect(page.getByText('Et un jour, on se retrouve')).toBeVisible();
   await expect(page.getByText('Mot de passe oublié ?')).toBeVisible();
   await expect(page.getByPlaceholder('toi@mail.com')).toBeVisible();
 });
@@ -33,16 +35,16 @@ test.describe('coureur connecté', () => {
     await expect(page.getByText('Classement')).toBeVisible();
   });
 
-  test('Secteurs s\'ouvre sur une ville avec sa divinité, et la recherche de coureur filtre', async ({ page }) => {
-    await page.getByRole('tab', { name: 'Secteurs' }).click();
-    await expect(page.getByText(/Divinité de/)).toBeVisible();
+  test('Quartiers s\'ouvre sur une ville avec sa légende, et la recherche de coureur filtre', async ({ page }) => {
+    await page.getByRole('tab', { name: 'Quartiers' }).click();
+    await expect(page.getByText(/Légende d/)).toBeVisible();
     await page.getByPlaceholder('Chercher un coureur…').fill('rom');
     await expect(page.getByText('Romain').first()).toBeVisible();
   });
 
-  test('sans secte : la page Secte propose de rejoindre et montre le classement des sectes', async ({ page }) => {
-    await page.getByRole('tab', { name: 'Secte' }).click();
-    await expect(page.getByText('Rejoindre une secte')).toBeVisible();
-    await expect(page.getByText('Classement des sectes')).toBeVisible();
+  test('sans club : la page Club propose de rejoindre et montre le classement des clubs', async ({ page }) => {
+    await page.getByRole('tab', { name: 'Club' }).click();
+    await expect(page.getByText('Rejoindre un club')).toBeVisible();
+    await expect(page.getByText('Classement des clubs')).toBeVisible();
   });
 });

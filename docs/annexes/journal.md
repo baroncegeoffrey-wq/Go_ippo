@@ -1,4 +1,4 @@
-# SUIVI · Kill KM
+# Journal · Kill KM
 
 > Mis à jour par chaque chantier à la fin de chaque tâche. Lu par le chef de projet chaque matin.
 
@@ -44,6 +44,10 @@ Corrigé : run démo daté dans le passé, liste "Mes runs" pas rafraîchie, nom
 | 26/11 | Geoffrey seul pour l'instant. Ordre : Back, puis Santé, puis Front. Nico et le dev front en renfort plus tard |
 
 ## Plus tard (hors rendu)
+
+- Rappel la veille d'une sortie (notification), conseils de sécurité pour les sorties (lieu public, de jour)
+- Afficher le total de km du club depuis sa création à côté du classement sur 30 jours
+- Carte des clubs et des sorties
 
 - **Classement des sectes** (précision de Geoffrey le 30/11) : le classement reste sur **30 jours glissants**, mais on garde et on affiche aussi le **total de km depuis la création de la secte**. À faire lors d'une prochaine passe, pas tout de suite.
 
@@ -277,8 +281,19 @@ Corrigé : run démo daté dans le passé, liste "Mes runs" pas rafraîchie, nom
 ## 30/11, 17h : rangement pour le démo day (mercredi 2/12)
 
 - Règle : plus de nouveautés tant que le rendu n'est pas carré.
-- **Docs rangés selon le brief** : `docs/brief.md`, `modele.md`, `ecrans.md`, `design-system.md`, `securite.md`, `tests.md`, à jour de la vraie base (16 tables, relevé direct). Les anciens docs sont dans `docs/annexes/` (ce journal = l'ancien `SUIVI.md`). `README.md` = le rendu en une page : liens, comptes de test, chaque exigence du brief et où la voir.
+- **Docs rangés selon le brief** : `docs/01-brief.md`, `02-modele.md`, `03-ecrans.md`, `04-design-system.md`, `05-securite.md`, `06-tests.md`, à jour de la vraie base (16 tables, relevé direct). Les anciens docs sont dans `docs/annexes/` (ce journal = l'ancien `SUIVI.md`). `README.md` = le rendu en une page : liens, comptes de test, chaque exigence du brief et où la voir.
 - **Comptes de test** créés (`supabase/seed/comptes_jury.sql`) : `jury.admin`, `jury.gourou` et `jury.disciple` (Moines du Fractionné), `jury.coureur` (sans secte), tous `@killkm.dev`, sans mot de passe : Geoffrey le choisit dans Supabase.
 - **3 types de tests** dans GitHub Actions (workflow « Tests ») : unitaires Vitest (24, OK), intégration sur la vraie base (5 OK en visiteur, 6 en attente du compte de test), end-to-end Playwright sur la préprod (2 OK, 3 en attente du compte de test). Les tests d'intégration vérifient le code d'erreur des refus : sans ça, une panne réseau passait pour un refus de droits (faux positif repéré et corrigé).
 - `13_sectes_chat_classement.sql` ajouté au repo (le test du chat de secte n'existait que dans la conversation).
 - Prod (`main`) : pas encore mise à jour, décision de Geoffrey.
+
+## 30/11 soir : pivot « run club » (nouveau repo `kill-km-club`)
+
+Décision de Geoffrey : même concept de km cumulés, mais grand public. On garde le nom Kill KM, la DA (piste, tartan rouge) et les règles ; on change le vocabulaire et on remplace la battle royale par des **sorties en vrai**.
+
+- Base : tables `outings` et `outing_rsvps` + fonctions `create_outing`, `answer_outing`, `cancel_outing`, `my_club_outings` (migration `20261130192542_sorties_run_club`, ajouts seulement). Test [`14_sorties.sql`](../../supabase/tests/14_sorties.sql) : 10/10.
+- Migrations : 19 fichiers renommés à la version exacte enregistrée dans Supabase.
+- Écrans : vocabulaire (club, capitaine, membre, défi entre clubs, quartiers, légende) ; onglet Sorties ouvert par défaut dans le club ; prochaine sortie sur l'accueil ; page d'entrée qui explique le principe en 3 étapes, avec un petit groupe de coureurs animé.
+- Docs numérotées dans l'ordre de la démarche (01 à 07), nouveau `07-mise-en-ligne.md` (migrations, préprod, prod).
+- Branches : `dev` (préprod) et `main` (prod) ; la version sectes reste sur `kill-km` / `piste`.
+- À faire par Geoffrey : créer le repo GitHub `kill-km-club`, puis le site Netlify ; variable `BASE_URL` et secrets `TEST_EMAIL` / `TEST_PASSWORD` pour les tests end-to-end.

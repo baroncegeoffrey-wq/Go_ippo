@@ -1,6 +1,6 @@
-# Modèle de données · Kill KM
+# 2. Modèle de données · Kill KM
 
-> Étape 2 de la démarche. État réel de la base au 30/11/2026 (16 tables, 16 migrations dans [`supabase/migrations/`](../supabase/migrations)). Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
+> Étape 2 de la démarche. État réel de la base au 30/11/2026 (18 tables, 16 migrations dans [`supabase/migrations/`](../supabase/migrations)). Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
 
 ## Les tables
 
@@ -22,6 +22,8 @@
 | `mission_entry_players` | Les coureurs choisis pour ce tirage | `mission_entries`, `profiles` |
 | `follows` | Les abonnements entre coureurs (`en_attente` si le profil est secret, sinon `accepte`) | `profiles` (×2) |
 | `feedback` | Les avis envoyés par les testeurs depuis l'appli | `profiles` |
+| `outings` | **Les sorties en vrai d'un club** (run club, 30/11) : titre, date et heure, point de rendez-vous, ville, distance, allure (`tranquille` / `modere` / `soutenu`), ouverte aux familles, statut (`prevue` / `annulee`) | `sectes`, `profiles` (créateur) |
+| `outing_rsvps` | La réponse de chaque membre à une sortie : `oui` ou `non`, modifiable tant que la sortie n'a pas eu lieu | `outings`, `profiles` |
 
 ## Le schéma
 
@@ -51,6 +53,9 @@ erDiagram
   mission_entries |o--o| challenges : "devient"
   profiles ||--o{ follows : "suit"
   profiles ||--o{ feedback : "envoie"
+  sectes ||--o{ outings : "propose (sorties)"
+  outings ||--o{ outing_rsvps : "reçoit les réponses"
+  profiles ||--o{ outing_rsvps : "répond"
 ```
 
 ## Les relations clés
@@ -61,6 +66,7 @@ erDiagram
 | Joueur ↔ secte | N ↔ 1 | via `secte_members` (`user_id` unique : une seule secte par joueur) |
 | Course → équipes | 1 → N | 2 équipes ou plus ; `participations.team_id` reste vide tant que le tirage n'a pas eu lieu |
 | Joueur → runs | 1 → N | Un run n'est **pas** rattaché à une course : il compte pour toutes les courses en cours du joueur, selon sa date |
+| Club ↔ sorties ↔ membres | 1 → N, puis N ↔ N | Un club propose plusieurs sorties ; chaque membre répond à chaque sortie via `outing_rsvps` (clé : sortie + membre, une seule réponse) |
 | Salon | 1 parmi 3 | Général d'une course (`challenge_id`), d'équipe (`challenge_id` + `team_id`), ou de secte (`secte_id`). Une contrainte en base impose l'une des trois formes |
 
 ## Ce qui se calcule (et n'est pas stocké)
@@ -82,4 +88,4 @@ Comme vu au J4, on ne stocke pas ce qui se déduit des autres données.
 
 - Distances en **mètres** (entier), durées en **secondes** (entier), dates en **UTC**. Conversion en km et en heure de Paris seulement à l'affichage.
 - Noms de tables et de colonnes en anglais, textes de l'appli en français.
-- Les écritures sensibles (s'inscrire, rejoindre une secte, envoyer des runs…) passent par des **fonctions** de la base, qui vérifient les droits et les règles du jeu : voir [`securite.md`](securite.md).
+- Les écritures sensibles (s'inscrire, rejoindre une secte, envoyer des runs…) passent par des **fonctions** de la base, qui vérifient les droits et les règles du jeu : voir [`05-securite.md`](05-securite.md).

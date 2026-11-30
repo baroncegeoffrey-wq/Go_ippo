@@ -5,7 +5,7 @@ on:
   push:
     tags: ['apk-*']
     # Branche du design Piste : chaque push qui touche l'app refait un APK (pas d'étiquette possible depuis Claude en ligne)
-    branches: ['piste']
+    branches: ['dev', 'main']
     paths: ['app/**', '.github/workflows/android-apk.yml']
 
 jobs:

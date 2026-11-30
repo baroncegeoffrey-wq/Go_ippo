@@ -1,4 +1,4 @@
-# Sécurité · Kill KM
+# 5. Sécurité · Kill KM
 
 > Étape 6 de la démarche. Toutes les règles d'accès sont vérifiées **dans la base** (RLS et fonctions Postgres), pas seulement dans l'écran. État au 30/11/2026, relevé directement dans la base de prod.
 
@@ -27,7 +27,7 @@ Les mots de passe sont donnés avec le rendu, pas dans le repo. Comptes créés 
 
 ## RLS : table par table
 
-RLS est **activée sur les 16 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
+RLS est **activée sur les 18 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
 
 | Table | Lecture | Écriture directe |
 |---|---|---|
@@ -40,6 +40,7 @@ RLS est **activée sur les 16 tables**. Règle générale : **lecture** par des 
 | `mission_duels`, `mission_duel_players`, `mission_entries`, `mission_entry_players` | Les deux sectes concernées et l'admin | Par fonctions (`challenge_secte`, `register_mission`…) |
 | `follows` | Les deux personnes concernées | Par fonctions (`follow_user`, `answer_follow`…) |
 | `feedback` | Son propre avis ; tous pour l'admin | Son propre avis |
+| `outings`, `outing_rsvps` | Les membres du club de la sortie, et l'admin | **Aucune**. Par fonctions (`create_outing`, `answer_outing`, `cancel_outing`) |
 
 **Les scores** (`team_scores`, `member_scores`) sont des vues en mode « droits de celui qui regarde ». Les totaux passent par `member_challenge_total()`, qui ne renvoie que des sommes, et seulement pour une course qu'on a le droit de voir. Un spectateur voit donc le score d'une course ouverte sans pouvoir lire les runs eux-mêmes.
 
@@ -47,7 +48,7 @@ RLS est **activée sur les 16 tables**. Règle générale : **lecture** par des 
 
 ## Les fonctions qui écrivent
 
-Les 59 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
+Les 63 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
 
 | Fonction | Ce qu'elle vérifie |
 |---|---|
@@ -57,10 +58,13 @@ Les 59 fonctions sensibles tournent avec les droits de la base (`security define
 | `join_challenge` | Connecté, course en inscriptions, places restantes ; battle royale réservée aux membres de la secte ; mission divine seulement via le gourou |
 | `start_challenge_now`, `end_challenge_now` | Admin uniquement |
 | `secte_channel` | Renvoie le salon de **sa** secte, rien sans secte |
+| `create_outing` | Capitaine du club ; date au moins 1 h dans le futur et au plus 60 jours ; distance entre 1 et 42,195 km. Inscrit le capitaine d'office et poste un message dans le chat du club |
+| `answer_outing` | Membre du club de la sortie ; sortie prévue (pas annulée) et pas encore passée |
+| `cancel_outing` | Capitaine du club ou admin |
 
 ## Tests de sécurité
 
-Lancés sur la base de prod dans une transaction **annulée à la fin** (rien n'est modifié). Détail et commandes : [`tests.md`](tests.md).
+Lancés sur la base de prod dans une transaction **annulée à la fin** (rien n'est modifié). Détail et commandes : [`06-tests.md`](06-tests.md).
 
 | Fichier | Ce qu'il prouve | Résultat |
 |---|---|---|
