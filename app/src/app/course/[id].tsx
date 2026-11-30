@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Chat } from '../../components/Chat';
 import { RunnerLink } from '../../components/SocialSettings';
-import { Scoreboard, type TeamScore } from '../../components/Scoreboard';
+import { RaceProgress, Scoreboard, type TeamScore } from '../../components/Scoreboard';
 import { ShareCardButton } from '../../components/ShareCard';
 import { BackButton, Badge, BigNumber, Button, Card, Chip, Columns, DataPanel, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Stripe, Title, TopBar } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
@@ -112,6 +112,7 @@ export default function CourseDetail() {
             </View>
           ) : null}
           <H2>Classement</H2>
+          {!ended ? <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={scores} myTeamId={myTeam?.id} /> : null}
           <Scoreboard teams={scores} myTeamId={myTeam?.id} />
           <ShareCardButton label={ended ? 'Partager le résultat' : 'Partager le score'} data={{
             courseName: courseName(c), modeLabel: MODE_LABEL[c.mode], ended, timeLeft: timeLeft(c.ends_at),

@@ -5,7 +5,8 @@ import { Bars } from '../components/Charts';
 import { HealthCard } from '../components/HealthSync';
 import { StartSteps } from '../components/StartSteps';
 import { NextOuting } from '../components/Outings';
-import { Scoreboard, type TeamScore } from '../components/Scoreboard';
+import { RaceProgress, Scoreboard, type TeamScore } from '../components/Scoreboard';
+import { supabase } from '../lib/supabase';
 import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Serif } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { getMyChallenges, getTeamScores, useLoad, useRunsRealtime, type Team } from '../lib/data';
@@ -24,16 +25,6 @@ function weekNumber() {
 }
 
 /** Phrase sous les couloirs : qui mène, de combien */
-function raceLine(teams: TeamScore[], myTeam: Team | null): string {
-  const sorted = [...teams].sort((a, b) => a.rank - b.rank);
-  if (sorted.length < 2 || sorted[0].total_m === 0) return 'Personne n\'a encore couru. Le premier km donne le ton.';
-  const gap = km(sorted[0].total_m - sorted[1].total_m);
-  const mine = sorted.findIndex((t) => t.team_id === myTeam?.id);
-  if (mine === 0) return `Ton équipe mène de ${gap} km. Ne lâche rien.`;
-  if (mine > 0) return `Il manque ${km(sorted[mine - 1].total_m - sorted[mine].total_m)} km à ton équipe pour remonter d'un couloir.`;
-  return `Couloir 1 devant de ${gap} km.`;
-}
-
 /** Phrase d'accueil selon la semaine : encourager sans juger l'allure */
 function weekLine(m: number, pseudo: string) {
   const k = m / 1000;
@@ -52,8 +43,11 @@ export default function Home() {
       getMyChallenges(),
       me ? rpc<Profile>('get_profile', { p_user: me }) : Promise.resolve(null),
     ]);
-    const scores = await getTeamScores(mine.filter((m) => m.challenge.status === 'en_cours').map((m) => m.challenge.id));
-    return { mine, scores, my };
+    const liveIds = mine.filter((m) => m.challenge.status === 'en_cours').map((m) => m.challenge.id);
+    const scores = await getTeamScores(liveIds);
+    // coéquipiers nommés (test du 30/11 : « on ne sait pas avec qui on court »)
+    const mates = liveIds.length ? ((await supabase.from('member_scores').select('challenge_id, team_id, user_id, pseudo, total_m').in('challenge_id', liveIds)).data ?? []) : [];
+    return { mine, scores, my, mates: mates as { challenge_id: string; team_id: string; user_id: string; pseudo: string; total_m: number }[] };
   }, [me]);
   useRunsRealtime(reload);
 
@@ -112,8 +106,15 @@ export default function Home() {
                 <Mono style={{ fontSize: FS.btn, fontWeight: '500' }}>fin dans {timeLeft(c.ends_at)}</Mono>
               </View>
               <Mono style={{ marginBottom: 12, color: C.text }}>{courseName(c)}{team ? `, ${team.name}` : ''}</Mono>
+              <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={teams} myTeamId={team?.id} />
               <View style={bleed}><Scoreboard teams={teams} myTeamId={team?.id} /></View>
-              <Serif style={{ marginTop: 14 }}>{raceLine(teams, team)}</Serif>
+              {team ? (
+                <P dim style={{ marginTop: 12 }}>
+                  Avec toi : {data!.mates.filter((m) => m.challenge_id === c.id && m.team_id === team.id && m.user_id !== me)
+                    .sort((a, b) => b.total_m - a.total_m).map((m) => `${m.pseudo} (${km(m.total_m)} km)`).join(', ') || 'personne pour l\'instant'}.
+                  {' '}Cours quand tu veux : chaque km s'ajoute à ton équipe.
+                </P>
+              ) : null}
             </Pressable>
           );
         })}
