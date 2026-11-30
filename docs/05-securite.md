@@ -1,4 +1,4 @@
-# 5. Sécurité · Kill KM
+# 5. Sécurité · Go Ippo
 
 > Étape 6 de la démarche. Toutes les règles d'accès sont vérifiées **dans la base** (RLS et fonctions Postgres), pas seulement dans l'écran. État au 30/11/2026, relevé directement dans la base de prod.
 

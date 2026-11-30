@@ -1,4 +1,4 @@
-# 6. Tests · Kill KM
+# 6. Tests · Go Ippo
 
 > Étape 8 de la démarche. Les 3 types demandés : unitaires, intégration, end-to-end. Plus les tests de sécurité écrits directement en SQL dans la base.
 > Les 3 types tournent tout seuls sur GitHub à chaque push : onglet **Actions**, workflow **Tests** ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)).

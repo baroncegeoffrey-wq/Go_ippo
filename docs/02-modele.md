@@ -1,4 +1,4 @@
-# 2. Modèle de données · Kill KM
+# 2. Modèle de données · Go Ippo
 
 > Étape 2 de la démarche. État réel de la base au 30/11/2026 (18 tables, 16 migrations dans [`supabase/migrations/`](../supabase/migrations)). Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
 

@@ -25,11 +25,11 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   );
 }
 
-/** Barre du haut : KILL KM à gauche, petite étiquette à droite */
+/** Barre du haut : GO IPPO à gauche, petite étiquette à droite */
 export function TopBar({ left, right }: { left?: string; right?: string }) {
   return (
     <View style={s.topbar}>
-      <Text style={s.logo}>KILL KM</Text>
+      <Text style={s.logo}>GO IPPO</Text>
       <Text style={[s.label, { textAlign: 'right', flexShrink: 1 }]} numberOfLines={1}>{right ?? left ?? ''}</Text>
     </View>
   );

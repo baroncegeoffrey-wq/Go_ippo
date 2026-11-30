@@ -1,4 +1,4 @@
-# 3. Écrans, prototype et tests utilisateurs · Kill KM
+# 3. Écrans, prototype et tests utilisateurs · Go Ippo
 
 > Étapes 3 (écrans et parcours), 4 (prototype) et 7 (tests utilisateurs) de la démarche. État au 30/11/2026. La liste de départ est dans [`annexes/03-ecrans.md`](annexes/03-ecrans.md).
 
@@ -10,7 +10,7 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 
 | Écran | Adresse | Qui le voit | Ce qu'on y fait |
 |---|---|---|---|
-| Entrée (présentation + connexion) | `/login` | Tout le monde | Comprendre le principe en 3 étapes (rejoindre un club, chacun court de son côté, se retrouver en vrai), petit groupe de coureurs animé ; se connecter, créer un compte, mot de passe oublié |
+| Entrée (présentation + connexion) | `/login` | Tout le monde | Écran 1 : vidéo d'un coureur qui arrive jusqu'à ce que sa chaussure se fige devant la caméra, « Fais ton premier pas. Pas tout seul. », **un seul gros bouton « Je me lance »** en bas. Puis « Comment ça marche » en 3 étapes (le nom ippo expliqué, vidéo drone, vidéo duo). Le formulaire n'apparaît qu'après le clic |
 | Nouveau mot de passe | `/nouveau-mot-de-passe` | Celui qui a cliqué le lien de l'email | Choisir un nouveau mot de passe |
 | Accueil | `/` | Connecté | Km de la semaine, « Pour bien démarrer » (3 étapes), **prochaine sortie du club** (répondre en un geste), courses en cours et à venir, synchro des runs (Android) |
 | Courses | `/courses` | Connecté | Trouver une course ouverte (filtres taille et durée), en créer une, suivre les courses « En ce moment » |
@@ -28,7 +28,7 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 
 ## Le parcours principal
 
-1. **Entrée** (tartan rouge) : « Cours. Ensemble. Répète. », le principe en 3 étapes, puis la connexion.
+1. **Entrée** : la vidéo du premier pas et un seul bouton « Je me lance » ; en dessous, le principe en 3 étapes ; le formulaire seulement après le clic.
 2. **Accueil** : le bloc « Pour bien démarrer » guide en 3 étapes : connecter Health Connect, prendre un dossard, entrer dans un club.
 3. **Courses** : rejoindre une course ouverte ou en créer une. Au départ, la base tire les équipes au sort et ouvre les chats.
 4. On court avec son appli habituelle : le run remonte tout seul (Health Connect), un message automatique part dans le chat d'équipe.
@@ -95,3 +95,15 @@ Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, pui
 | Testeur | Scénario | Ce qui a coincé |
 |---|---|---|
 | *(à remplir le jour J)* | | |
+
+## Médias de la page d'entrée
+
+Trois vidéos libres de droit (Pexels), réduites pour le web (de 15 à 34 Mo à moins de 1 Mo chacune, sans le son) dans [`app/public/media/`](../app/public/media). Elles ne sont chargées que sur le site web, pas dans l'appli Android.
+
+| Fichier | Contenu | Usage |
+|---|---|---|
+| `premier-pas.mp4` | Caméra au ras d'une piste, un coureur arrive jusqu'à ce que sa chaussure se pose devant l'objectif | Écran 1, lue une fois puis figée sur la chaussure (mouvement réduit : image finale directement) |
+| `chacun-son-rythme.mp4` | Vue de drone, des coureurs chacun à son rythme sur la même route | Étape 2, en boucle |
+| `ensemble.mp4` | Deux coureuses côte à côte sur une piste | Étape 3, en boucle |
+
+Pourquoi cette page : au test du 30/11, un testeur ne savait pas où cliquer sur la première page. Un écran = un choix.

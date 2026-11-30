@@ -28,7 +28,7 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
       n: 1, title: 'Tes runs remontent seuls', done: hasRuns || healthReady,
       text: HEALTH_SUPPORTED
         ? 'Autorise Health Connect : Strava, Garmin ou ton appli habituelle envoient tes courses ici, sans rien saisir.'
-        : 'Installe Kill KM sur ton Android : via Health Connect, tes courses Strava, Garmin ou Samsung remontent toutes seules.',
+        : 'Installe Go Ippo sur ton Android : via Health Connect, tes courses Strava, Garmin ou Samsung remontent toutes seules.',
       cta: HEALTH_SUPPORTED ? 'Connecter Health Connect' : undefined,
       go: HEALTH_SUPPORTED ? () => { requestHealthAccess().then(setHealthReady); } : undefined,
     },

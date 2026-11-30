@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kill KM",
+    "name": "Go Ippo",
     "slug": "kill-km",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,7 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "Kill KM",
+      "name": "Go Ippo",
       "themeColor": "#0B0B0F"
     },
     "plugins": [

@@ -1,4 +1,4 @@
-// DA Kill KM "Piste" (V2) : running hype, piste d'athlé.
+// DA Go Ippo "Piste" (V2) : running hype, piste d'athlé.
 // Fond crème, encre presque noire, un accent rouge brique (le tartan de la piste), un kaki pour le calme.
 // Typo : Archivo très grasse et étirée pour les titres et les chiffres, Instrument Serif pour les phrases d'ambiance.
 import { Platform, type TextStyle } from 'react-native';

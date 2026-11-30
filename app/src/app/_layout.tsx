@@ -39,7 +39,7 @@ export default function RootLayout() {
     const l = document.createElement('link');
     l.id = 'kk-fonts'; l.rel = 'stylesheet'; l.href = FONT_LINK;
     document.head.appendChild(l);
-    document.title = 'Kill KM';
+    document.title = 'Go Ippo';
     injectWebChrome();
   }, []);
 

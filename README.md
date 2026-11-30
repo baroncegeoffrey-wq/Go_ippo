@@ -1,4 +1,4 @@
-# Kill KM · run club
+# Go Ippo · run club
 
 **Tu veux te mettre à courir, mais pas tout seul ? Rejoins un run club près de chez toi : chacun court de son côté, les km s'additionnent pour le club, on fait connaissance dans le chat, et un jour on se retrouve pour courir ensemble en vrai.**
 

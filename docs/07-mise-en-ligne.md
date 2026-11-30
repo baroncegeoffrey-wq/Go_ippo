@@ -1,4 +1,4 @@
-# 7. Mise en ligne · Kill KM
+# 7. Mise en ligne · Go Ippo
 
 > Étape 9 de la démarche : migrations, préprod, prod. Expliqué simplement.
 

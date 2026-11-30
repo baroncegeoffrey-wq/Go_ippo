@@ -63,7 +63,7 @@ export default function Home() {
   return (
     <Screen>
       <View style={s.header}>
-        <Text style={s.logo}>KILL KM</Text>
+        <Text style={s.logo}>GO IPPO</Text>
         <Pressable accessibilityLabel="Mon profil" onPress={() => me && router.push(`/profil/${me}`)} style={s.avatar}>
           <Text style={s.avatarText}>{pseudo.charAt(0).toUpperCase() || '?'}</Text>
         </Pressable>
@@ -134,7 +134,7 @@ export default function Home() {
 
         <Pressable accessibilityRole="button" onPress={() => router.push('/avis?from=accueil')} style={[s.missing, { marginTop: 28 }]}>
           <View style={[s.dot, { backgroundColor: C.accent }]} />
-          <Text style={s.missingText}>Tu testes Kill KM ?</Text>
+          <Text style={s.missingText}>Tu testes Go Ippo ?</Text>
           <Text style={s.missingLink}>Donner ton avis</Text>
         </Pressable>
       </>} />

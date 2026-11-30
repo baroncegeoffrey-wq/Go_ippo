@@ -296,3 +296,8 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Docs numérotées dans l'ordre de la démarche (01 à 07), nouveau `07-mise-en-ligne.md` (migrations, préprod, prod).
 - Branches : `dev` (préprod) et `main` (prod) ; la version sectes reste sur `kill-km` / `piste`.
 - Repo GitHub `Go_ippo` créé par Geoffrey, code poussé (`main` et `dev`). Reste à faire : le site Netlify ; variable `BASE_URL` et secrets `TEST_EMAIL` / `TEST_PASSWORD` pour les tests end-to-end.
+
+## 30/11, 21h30 : Kill KM devient Go Ippo, page d'entrée en vidéo
+
+- Nom affiché partout : **Go Ippo** (« vas-y, fais le premier pas »). Restent : `slug`, paquet Android `com.killkm.app` et schéma `killkm` (les changer casserait l'APK et Health Connect), noms des tables.
+- Page d'entrée refaite : vidéo du premier pas figée sur la chaussure, un seul bouton « Je me lance », « Comment ça marche » en 3 étapes (一歩 expliqué, vidéo drone, vidéo duo), formulaire seulement après le clic.

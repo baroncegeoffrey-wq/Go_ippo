@@ -1,6 +1,10 @@
-# 1. Brief · Kill KM
+# 1. Brief · Go Ippo
 
 > Étape 1 de la démarche : le besoin. Version run club (30/11/2026). La première version (des « sectes » qui s'affrontent) reste sur le repo `kill-km`, branche `piste`. L'historique du cadrage est dans [`annexes/01-cadrage.md`](annexes/01-cadrage.md).
+
+## Le nom
+
+**Go Ippo** : « Go » (vas-y, en anglais) + « ippo » (一歩, « un pas » en japonais). Vas-y, fais le premier pas. Le nom dit à qui s'adresse l'appli : ceux qui n'ont pas encore commencé. Il remplace « Kill KM », jugé trop agressif pour des débutants (code et base gardent les anciens noms).
 
 ## Le problème
 
@@ -16,7 +20,7 @@ Ce qu'ont montré les tests utilisateurs du 30/11 :
 
 ## Pour qui
 
-| Qui | Ce qui le bloque | Ce que Kill KM lui donne |
+| Qui | Ce qui le bloque | Ce que Go Ippo lui donne |
 |---|---|---|
 | Le débutant, la débutante | Peur de ne pas suivre un groupe | Ses km comptent pour le club, à son rythme, sans jamais être comparé sur l'allure |
 | Le parent (mamans, papas en garde alternée) | Pas d'horaire fixe | Courir quand il peut, et des sorties « familles et poussettes bienvenues » |
@@ -58,7 +62,7 @@ Le code garde les anciens noms : la base est partagée avec la version `piste`, 
 
 | # | En tant que… | Je veux… | Pour… | Fait |
 |---|---|---|---|---|
-| US1 | visiteur | comprendre le principe avant de m'inscrire | savoir si c'est pour moi | ✓ page d'entrée en 3 étapes |
+| US1 | visiteur | comprendre le principe avant de m'inscrire, et savoir où cliquer | savoir si c'est pour moi | ✓ page d'entrée : un seul bouton, puis le principe en 3 étapes |
 | US2 | débutant | créer un compte en 1 minute | essayer sans engagement | ✓ |
 | US3 | coureur | trouver un club près de chez moi et demander à entrer | ne plus courir seul | ✓ |
 | US4 | coureur | que mes runs remontent tout seuls (Health Connect) | ne rien saisir | ✓ (Android) |

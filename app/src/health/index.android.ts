@@ -55,7 +55,7 @@ export function openHealthSettings() {
 
 /** Lit les courses depuis la dernière synchro (marge de 3 jours, 30 jours la première fois) et les envoie */
 export async function syncRuns(): Promise<SyncResult> {
-  if ((await getHealthStatus()) !== 'pret') throw new Error('Autorise Kill KM dans Health Connect');
+  if ((await getHealthStatus()) !== 'pret') throw new Error('Autorise Go Ippo dans Health Connect');
   const last = await lastSyncAt();
   const from = new Date(last ? Date.parse(last) - 3 * 86400000 : Date.now() - 30 * 86400000);
   const to = new Date();
