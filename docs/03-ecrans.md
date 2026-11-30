@@ -12,7 +12,7 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 |---|---|---|---|
 | Entrée (présentation + connexion) | `/login` | Tout le monde | Écran 1, plein écran façon pub : un coureur arrive jusqu'à ce que sa chaussure se fige devant la caméra, puis « Fais ton premier pas. Pas tout seul. » apparaît, puis **un seul gros bouton « Je me lance »** en bas. Puis « Comment ça marche » en 3 étapes (le nom ippo expliqué, vidéo drone, vidéo duo). Le formulaire n'apparaît qu'après le clic |
 | Nouveau mot de passe | `/nouveau-mot-de-passe` | Celui qui a cliqué le lien de l'email | Choisir un nouveau mot de passe |
-| Accueil | `/` | Connecté | Km de la semaine, « Pour bien démarrer » (3 étapes), **prochaine sortie du club** (répondre en un geste), courses en cours et à venir, synchro des runs (Android) |
+| Accueil | `/` | Connecté | Km de la semaine avec une phrase qui encourage (selon les km, jamais l'allure), « Ton premier pas » en 3 étapes avec un vrai bouton chacune (trouve ta bande : club, ton club ou course ouverte en solo / connecte ton téléphone / fais ton premier run), **prochaine sortie du club** (répondre en un geste), courses en cours et à venir, synchro des runs (Android) |
 | Courses | `/courses` | Connecté | Trouver une course ouverte (filtres taille et durée), en créer une, suivre les courses « En ce moment » |
 | Course | `/course/:id` | Les coureurs ; tout le monde pour une course ouverte ou une mission | Score des équipes sur la piste, coureurs, chat d'équipe et général, carte de partage ; boutons admin (démarrer, terminer) |
 | Quartiers | `/secteurs` | Connecté | Légendes : qui a couru le plus dans ta ville et tes arrondissements (30 jours), classement complet avec recherche |
@@ -29,7 +29,7 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 ## Le parcours principal
 
 1. **Entrée** : la vidéo du premier pas et un seul bouton « Je me lance » ; en dessous, le principe en 3 étapes ; le formulaire seulement après le clic.
-2. **Accueil** : le bloc « Pour bien démarrer » guide en 3 étapes : connecter Health Connect, prendre un dossard, entrer dans un club.
+2. **Accueil** : le bloc « Ton premier pas » guide en 3 étapes : trouver sa bande (un club, créer le sien, ou une course ouverte pour courir seul), connecter son téléphone, faire son premier run. Il disparaît tout seul une fois les 3 faites.
 3. **Courses** : rejoindre une course ouverte ou en créer une. Au départ, la base tire les équipes au sort et ouvre les chats.
 4. On court avec son appli habituelle : le run remonte tout seul (Health Connect), un message automatique part dans le chat d'équipe.
 5. **Course** : le score bouge en direct sur la piste. À la fin, la carte de partage en story.

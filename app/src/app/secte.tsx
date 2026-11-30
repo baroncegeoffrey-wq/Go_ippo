@@ -66,6 +66,8 @@ function NoSecte({ reload }: { reload: () => void }) {
       <Title>Club</Title>
       <Serif color={C.accent} style={{ marginTop: 8, marginBottom: 12 }}>Trouve ton club, ou crée le tien.</Serif>
       <P dim>Un run club, c'est une bande qui cumule des km ensemble, discute dans son chat et se retrouve parfois pour courir pour de vrai. Tu demandes à entrer, le capitaine t'accepte.</P>
+      <P dim style={{ marginTop: 8 }}>Personne près de chez toi ? Crée ton club juste en dessous. Tu préfères courir seul pour l'instant ?{' '}
+        <Text style={{ color: C.accent, fontWeight: '700' }} accessibilityRole="link" onPress={() => router.navigate('/courses')}>Prends une course ouverte</Text>, sans club.</P>
 
       <H2>Rejoindre un club</H2>
       <Input value={q} onChangeText={setQ} placeholder="Rechercher un club…" />
@@ -87,9 +89,6 @@ function NoSecte({ reload }: { reload: () => void }) {
       ))}
       {more}
 
-      <H2>Classement des clubs</H2>
-      <SecteRanking />
-
       <H2>Créer mon club</H2>
       <P dim style={{ marginBottom: 10 }}>Tu deviens le capitaine : tu acceptes les nouveaux, tu proposes des sorties pour courir ensemble en vrai et tu défies les autres clubs.</P>
       {!founding ? <Button label="+ Créer mon club" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={() => setFounding(true)} /> : (
@@ -108,6 +107,9 @@ function NoSecte({ reload }: { reload: () => void }) {
           </Row>
         </Card>
       )}
+
+      <H2>Classement des clubs</H2>
+      <SecteRanking />
     </Screen>
   );
 }

@@ -6,7 +6,7 @@ import { HealthCard } from '../components/HealthSync';
 import { StartSteps } from '../components/StartSteps';
 import { NextOuting } from '../components/Outings';
 import { Scoreboard, type TeamScore } from '../components/Scoreboard';
-import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, Row, Screen, Serif } from '../components/ui';
+import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Serif } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { getMyChallenges, getTeamScores, useLoad, useRunsRealtime, type Team } from '../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
@@ -32,6 +32,15 @@ function raceLine(teams: TeamScore[], myTeam: Team | null): string {
   if (mine === 0) return `Ton équipe mène de ${gap} km. Ne lâche rien.`;
   if (mine > 0) return `Il manque ${km(sorted[mine - 1].total_m - sorted[mine].total_m)} km à ton équipe pour remonter d'un couloir.`;
   return `Couloir 1 devant de ${gap} km.`;
+}
+
+/** Phrase d'accueil selon la semaine : encourager sans juger l'allure */
+function weekLine(m: number, pseudo: string) {
+  const k = m / 1000;
+  if (k === 0) return `${pseudo ? `${pseudo}, t` : 'T'}a semaine commence ici. Même 1 km compte.`;
+  if (k < 5) return 'Bien parti. Chaque petit km compte pour la bande.';
+  if (k < 15) return 'Belle semaine. Ton club peut compter sur toi.';
+  return 'Grosse semaine. Tu tires la bande vers le haut.';
 }
 
 export default function Home() {
@@ -80,7 +89,8 @@ export default function Home() {
           <Text style={[s.big, { fontSize: bigSize, lineHeight: bigSize * 0.88, letterSpacing: -bigSize * 0.06 }]}>{km(weekM)}</Text>
           <Text style={s.bigUnit}>KM</Text>
         </View>
-        <Serif size={34} color={C.accent} style={{ marginTop: 8 }}>Chaque km compte, même les petits.</Serif>
+        <Serif size={30} color={C.accent} style={{ marginTop: 8 }}>{weekLine(weekM, pseudo)}</Serif>
+        <P dim style={{ marginTop: 6 }}>Tes km du lundi au dimanche. Ils comptent pour ton club et pour tes courses.</P>
         <View style={{ marginTop: 16 }}>
           <Bars values={week.map((m) => m / 1000)} labels={['L', 'M', 'M', 'J', 'V', 'S', 'D']} highlight={today} height={64} track />
         </View>
@@ -110,7 +120,7 @@ export default function Home() {
         {!loading && live.length === 0 ? (
           <View style={{ marginTop: 28 }}>
             <Text style={s.h2}>En cours</Text>
-            <Empty>Rien en cours pour l'instant. Trouve un couloir.</Empty>
+            <Empty>Aucune course en cours. Une course, c'est des équipes tirées au sort qui cumulent des km pendant 3 à 7 jours. Avec ou sans club.</Empty>
             <Button label="Trouver une course" onPress={() => router.navigate('/courses')} />
           </View>
         ) : null}
@@ -119,6 +129,7 @@ export default function Home() {
         <HealthCard onSynced={reload} />
 
         {waiting.length > 0 ? <H2>En attente de départ</H2> : null}
+        {waiting.length > 0 ? <P dim style={{ marginBottom: 10 }}>Tu es inscrit : les équipes sont tirées au sort au départ.</P> : null}
         {waiting.map(({ challenge: c, players, places }) => (
           <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
             <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>

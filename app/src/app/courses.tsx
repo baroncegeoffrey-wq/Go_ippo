@@ -88,7 +88,7 @@ export default function Courses() {
       <View style={s.head}>
         <View style={{ flex: 1 }}>
           <Title reserve={60}>Courses</Title>
-          <Serif color={C.accent} style={{ marginTop: 8 }}>Trouve ton couloir. Sans club, juste toi.</Serif>
+          <Serif color={C.accent} style={{ marginTop: 8 }}>Des équipes tirées au sort cumulent des km pendant 3 à 7 jours. Avec ou sans club.</Serif>
         </View>
         <RoundButton label="Créer une course" onPress={() => setCreating(!creating)} icon={creating ? 'close' : 'plus'} />
       </View>

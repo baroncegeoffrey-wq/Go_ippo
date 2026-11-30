@@ -301,3 +301,9 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 
 - Nom affiché partout : **Go Ippo** (« vas-y, fais le premier pas »). Restent : `slug`, paquet Android `com.killkm.app` et schéma `killkm` (les changer casserait l'APK et Health Connect), noms des tables.
 - Page d'entrée refaite : vidéo du premier pas figée sur la chaussure, un seul bouton « Je me lance », « Comment ça marche » en 3 étapes (一歩 expliqué, vidéo drone, vidéo duo), formulaire seulement après le clic.
+
+## 30/11, 22h : parcours d'un nouveau venu (retour de Geoffrey)
+
+- Accueil : « Ton premier pas » en 3 étapes dans l'ordre d'un débutant (trouve ta bande, connecte ton téléphone, fais ton premier run), un vrai bouton par étape ; on peut rester solo (course ouverte).
+- Une phrase sous le titre de chaque page dit à quoi elle sert (Accueil, Courses, Club, Quartiers). Phrase d'accueil qui encourage selon les km de la semaine.
+- Club sans club : rejoindre, puis créer, puis le classement ; lien vers les courses ouvertes pour courir seul.

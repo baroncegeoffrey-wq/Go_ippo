@@ -211,7 +211,7 @@ export default function Secteurs() {
         <View style={{ paddingTop: 24 }}>
           <Title>Quartiers</Title>
           <Serif color={C.accent} style={{ marginTop: 8, marginBottom: 22 }}>
-            {city ? `${city} : qui règne ici ?` : 'Le plus de km sur 30 jours devient la légende.'}
+            {city ? `${city} : qui règne ici ?` : 'Le plus de km sur 30 jours devient la légende.'}{'\n'}<Text style={{ color: C.dim, fontSize: 17 }}>Chaque run compte pour le quartier où il démarre. Pour le fun, rien d'obligatoire.</Text>
           </Serif>
         </View>
 
