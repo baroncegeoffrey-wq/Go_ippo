@@ -322,3 +322,10 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Noms des coureurs : plus de soulignement rouge, liste des coureurs d'une course refaite.
 - Test [`15_go_ippo_social.sql`](../../supabase/tests/15_go_ippo_social.sql) : 13/13.
 - Trouvé en relisant : la base expose le point de départ des runs aux coureurs d'une même course (noté en limite).
+
+## 01/12, 1h : vie privée, questionnaire, souhaits des coureurs
+
+- Vie privée : le point de départ et la durée des runs ne sortent plus de la base ; profil d'un autre sans allure (test 16, 8/8).
+- Questionnaire public `/questionnaire` (11 questions, sans compte) et page admin `/admin-questionnaire` (barres + réponses libres + contacts). Test 17, 7/7.
+- Ce que les coureurs réclament ailleurs : ajouté à [`avis-concurrents.md`](avis-concurrents.md).
+- Pour partager le questionnaire : le site doit être public (aujourd'hui « Private » sur Netlify) et la prod à jour (merge dans `main`).

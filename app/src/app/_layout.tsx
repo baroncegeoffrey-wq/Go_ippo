@@ -21,13 +21,14 @@ function Gate() {
 
   if (loading) return <Loading />;
   // /nouveau-mot-de-passe reste ouvert sans session : il explique qu'un lien a expiré
-  if (!session && path !== '/login' && path !== '/nouveau-mot-de-passe') return <Redirect href="/login" />;
+  // /questionnaire est public : on le partage à des gens qui n'ont pas de compte
+  if (!session && path !== '/login' && path !== '/nouveau-mot-de-passe' && path !== '/questionnaire') return <Redirect href="/login" />;
   if (session && path === '/login') return <Redirect href="/" />;
 
   return (
     <View style={{ flex: 1 }}>
       <Slot />
-      {session ? <NavBar /> : null}
+      {session && path !== '/questionnaire' ? <NavBar /> : null}
     </View>
   );
 }

@@ -19,6 +19,8 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 | Club (sans club) | `/secte` | Connecté sans club | Chercher un club, classement des clubs, fonder le sien |
 | Mon club | `/secte` | Membre d'un club | Onglets **Sorties** (ouvert par défaut : proposer une sortie si capitaine, « Je viens » / « Pas cette fois »), Membres (« Ça court dans le club » avec un bouton **Bravo**, demandes, capitaines, membres), Chat, Défis (défi entre clubs), Classement |
 | Page d'un club | `/secte/:id` | Connecté | Membres, dernières courses, « Demander à entrer » avec un petit mot |
+| Questionnaire | `/questionnaire` | **Tout le monde, sans compte** | Interview de personas en 11 questions, 1 par écran, « Suivant » sous le pouce. Lien à partager (`?src=insta` pour savoir d'où viennent les réponses) |
+| Réponses au questionnaire | `/admin-questionnaire` | Admin | Chaque question en barres (combien ont choisi quoi), les réponses libres, les contacts à rappeler |
 | Réglages du club | `/secte-reglages` | Capitaine (modifier, dissoudre) ; membre (quitter) | Nom, devise, couleur, quitter, dissoudre |
 | Profil coureur | `/profil/:id` | Connecté (perfs cachées si profil secret et non abonné) | Km, palmarès, graphiques semaine / mois / année, derniers runs, suivre |
 | Réglages | `/compte` | Connecté | Pseudo, profil public ou secret, abonnements, envoyer un avis, déconnexion ; bloc admin |

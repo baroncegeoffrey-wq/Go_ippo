@@ -64,6 +64,7 @@ function Admin({ onRunAdded }: { onRunAdded: () => void }) {
       <Card>
         <P style={{ marginBottom: 8 }}>Les avis envoyés par les testeurs (bugs, trucs pas clairs, idées).</P>
         <Button label="Lire les avis" small onPress={() => router.push('/admin-avis')} />
+        <Button label="Réponses au questionnaire" small style={{ marginTop: 8 }} onPress={() => router.push('/admin-questionnaire')} />
       </Card>
       <Card>
         <P style={{ marginBottom: 8 }}>Défis entre clubs : former les duels maintenant (au lieu d'attendre lundi 00:00).</P>
