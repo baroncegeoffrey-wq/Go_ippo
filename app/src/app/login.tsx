@@ -162,6 +162,11 @@ export default function Login() {
             <Step n="2" t="Chacun court de son côté" d="Quand tu veux, à ton rythme. Tes km se comptent tout seuls depuis ton téléphone et s'ajoutent à ceux du club. Les km comptent, l'allure non." clip="/media/chacun-son-rythme.mp4" poster="/media/chacun-son-rythme.jpg" wide={wide} />
             <Step n="3" t="Et un jour, on se retrouve" d="Vous faites connaissance dans le chat. Puis le capitaine propose une sortie pour courir ensemble en vrai : tu dis « Je viens » ou « Pas cette fois »." clip="/media/ensemble.mp4" poster="/media/ensemble.jpg" wide={wide} />
           </View>
+          {/* pourquoi des classements dans une appli douce : on le dit franchement (retour de Geoffrey 30/11) */}
+          <View style={s.fun}>
+            <Text style={s.funTitle}>Un peu de jeu, beaucoup de plaisir</Text>
+            <Serif size={19} color={C.text}>On aime courir, pas se comparer. Mais un petit défi, ça booste : chaque semaine, les clubs peuvent se défier sur les km cumulés, et chaque quartier a sa légende. Pour le fun et pour se motiver. Ici, ce sont les km qui comptent, jamais l'allure.</Serif>
+          </View>
           <View style={{ alignItems: 'center', marginTop: 36 }}>{cta(false)}</View>
         </View>
       </ScrollView>
@@ -206,6 +211,8 @@ const s = StyleSheet.create({
   kanji: { backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center', padding: 20 },
   kanjiBig: { fontSize: 120, lineHeight: 140, color: C.accent, fontWeight: '900' },
   kanjiSub: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, letterSpacing: 6, ...wideFont(125) },
+  fun: { backgroundColor: C.cream, borderRadius: R.card, padding: 20, marginTop: 32, maxWidth: 760, width: '100%', alignSelf: 'center', gap: 8 },
+  funTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent, textTransform: 'uppercase', ...wideFont(115) },
   stepN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, color: C.cream, width: 30, ...wideFont(125) },
   stepT: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.cream, textTransform: 'uppercase', marginBottom: 4, ...wideFont(115) },
 });

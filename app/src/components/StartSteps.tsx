@@ -1,5 +1,5 @@
-// Go Ippo (30/11 soir) : l'ordre d'un débutant. 1. Trouve ta bande (un club, le tien, ou des courses ouvertes en solo),
-// 2. connecte ton téléphone, 3. fais ton premier run. Un vrai bouton par étape, à portée de pouce.
+// Go Ippo (30/11 soir, retour de Geoffrey) : 1. connecte ton téléphone (tout part de là), 2. trouve ta bande
+// (un club, le tien, ou une course ouverte en solo), 3. fais ton premier run. Un vrai bouton par étape, à portée de pouce.
 // Historique : premier lancement (audit 30/11, avis testeur « ce n'est pas clair du tout ») :
 // 3 étapes cochées toutes seules, en haut de l'accueil. 1. Tes runs remontent (Health Connect), 2. un dossard,
 // 3. une secte (facultatif). Retour de Geoffrey : pas de texte barré (on croyait à une erreur), la secte n'est
@@ -27,20 +27,20 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
 
   const steps: Step[] = [
     {
-      n: 1, title: 'Trouve ta bande', done: hasSecte || hasCourse,
-      text: 'Rejoins un run club près de chez toi, ou crée le tien. Tu préfères commencer seul ? Prends une course ouverte : on te place dans une équipe.',
-      cta: 'Trouver un club', go: () => router.navigate('/secte'),
-      alt: { label: 'Plutôt une course ouverte', go: () => router.navigate('/courses') },
-    },
-    {
-      n: 2, title: 'Connecte ton téléphone', done: hasRuns || healthReady,
+      n: 1, title: 'Connecte ton téléphone', done: hasRuns || healthReady,
       text: HEALTH_SUPPORTED
         ? 'Autorise Health Connect une fois : tes courses (Strava, Garmin, Samsung ou l\'appli de ton téléphone) arrivent ici toutes seules.'
         : 'Installe Go Ippo sur ton Android et autorise Health Connect : tes courses arrivent toutes seules, sans rien saisir.',
       cta: HEALTH_SUPPORTED ? 'Connecter Health Connect' : undefined,
       go: HEALTH_SUPPORTED ? () => { requestHealthAccess().then(setHealthReady); } : undefined,
       // sur ordi, rien à connecter ici : on peut passer à l'étape suivante sans rester bloqué
-      alt: HEALTH_SUPPORTED ? undefined : { label: 'Je le ferai sur mon téléphone', go: () => setPick(3) },
+      alt: HEALTH_SUPPORTED ? undefined : { label: 'Je le ferai sur mon téléphone', go: () => setPick(2) },
+    },
+    {
+      n: 2, title: 'Trouve ta bande', done: hasSecte || hasCourse,
+      text: 'Rejoins un run club près de chez toi, ou crée le tien. Tu préfères commencer seul ? Prends une course ouverte : on te place dans une équipe.',
+      cta: 'Trouver un club', go: () => router.navigate('/secte'),
+      alt: { label: 'Plutôt une course ouverte', go: () => router.navigate('/courses') },
     },
     {
       n: 3, title: 'Fais ton premier run', done: hasRuns,

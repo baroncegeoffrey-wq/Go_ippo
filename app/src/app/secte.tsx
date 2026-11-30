@@ -244,7 +244,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
 
         {/* ---- Mission divine ---- */}
         <Cartouche bg={C.accent} title={'Défi\nentre clubs'}
-          text="Ton club contre un autre pendant 7 jours : celui qui cumule le plus de km gagne. Prépare-le pendant la semaine, il démarre lundi à minuit. Sans adversaire, il est annulé."
+          text="Pour le fun et la motivation : ton club contre un autre pendant 7 jours, celui qui cumule le plus de km gagne. Prépare-le pendant la semaine, il démarre lundi à minuit. Sans adversaire, il est annulé."
           add={gourou && !missionBusy ? { label: missionOpen ? 'Fermer le formulaire' : 'Préparer un défi entre clubs', open: missionOpen, onPress: () => setMissionOpen(!missionOpen) } : undefined} />
         {toAnswer.map((d) => <DuelCard key={d.id} d={d} gourou={gourou} members={s.members} reload={reload} />)}
         {s.mission_entry ? (

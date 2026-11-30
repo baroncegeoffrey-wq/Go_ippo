@@ -48,7 +48,7 @@ export function NavBar() {
 
 const s = StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'space-around', backgroundColor: C.dark, paddingTop: 8, paddingHorizontal: 6 },
-  tab: { flex: 1, flexBasis: 0, maxWidth: 140, alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, paddingHorizontal: 2 },
+  tab: { flex: 1, flexBasis: 0, maxWidth: 140, alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 56, paddingHorizontal: 2 },
   tick: { width: 18, height: 3, backgroundColor: 'transparent' },
   label: { color: C.dimOnDark, fontFamily: F.body, fontWeight: '700', fontSize: FS.xs - 1, letterSpacing: 0.2, ...wide(100) },
 });
