@@ -123,7 +123,7 @@ export default function Home() {
         {!loading && live.length === 0 ? (
           <View style={{ marginTop: 28 }}>
             <Text style={s.h2}>En cours</Text>
-            <Empty>Aucune course en cours. Une course, c'est des équipes tirées au sort qui cumulent des km pendant 3 à 7 jours. Avec ou sans club.</Empty>
+            <Empty>Aucune course en cours. Une course, c'est des équipes équilibrées qui cumulent des km pendant 3 à 7 jours. Avec ou sans club.</Empty>
             <Button label="Trouver une course" onPress={() => router.navigate('/courses')} />
           </View>
         ) : null}
@@ -133,7 +133,7 @@ export default function Home() {
         <Inbox />
 
         {waiting.length > 0 ? <H2>En attente de départ</H2> : null}
-        {waiting.length > 0 ? <P dim style={{ marginBottom: 10 }}>Tu es inscrit : les équipes sont tirées au sort au départ.</P> : null}
+        {waiting.length > 0 ? <P dim style={{ marginBottom: 10 }}>Tu es inscrit : au départ, on fait des équipes équilibrées, forts et débutants mélangés.</P> : null}
         {waiting.map(({ challenge: c, players, places }) => (
           <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
             <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>

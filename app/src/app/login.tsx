@@ -158,7 +158,7 @@ export default function Login() {
           {WEB ? <div style={{ position: 'absolute', inset: 0, backgroundImage: THERMAL_BG }} /> : null}
           <Text style={s.howTitle}>Comment ça marche</Text>
           <View style={[s.steps, wide && { flexDirection: 'row', alignItems: 'flex-start' }]}>
-            <Step n="1" t="Tu rejoins un club" d="Près de chez toi, ou crée le tien. Débutant, parent, timide, nouveau dans le coin : tout le monde est bienvenu. Envie de commencer seul ? Les courses ouvertes te placent dans une équipe." wide={wide} />
+            <Step n="1" t="Tu rejoins un club" d="Près de chez toi, ou crée le tien. Débutant, parent, timide, nouveau dans le coin : tout le monde est bienvenu. Envie de commencer seul ? Les courses ouvertes te placent dans une équipe équilibrée." wide={wide} />
             <Step n="2" t="Chacun court de son côté" d="Quand tu veux, à ton rythme. Tes km se comptent tout seuls depuis ton téléphone et s'ajoutent à ceux du club. Les km comptent, l'allure non." clip="/media/chacun-son-rythme.mp4" poster="/media/chacun-son-rythme.jpg" wide={wide} />
             <Step n="3" t="Et un jour, on se retrouve" d="Vous faites connaissance dans le chat. Puis le capitaine propose une sortie pour courir ensemble en vrai : tu dis « Je viens » ou « Pas cette fois »." clip="/media/ensemble.mp4" poster="/media/ensemble.jpg" wide={wide} />
           </View>

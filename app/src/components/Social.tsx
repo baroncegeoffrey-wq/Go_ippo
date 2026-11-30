@@ -131,7 +131,7 @@ export function EffortOfWeek({ challengeId }: { challengeId: string }) {
       <Text style={s.tag}>L'effort de la semaine</Text>
       {best ? (
         <Text style={s.title}>
-          <Text style={{ fontWeight: '800' }}>{best.pseudo}</Text> court {String(best.ratio).replace('.', ',')} fois plus que d'habitude. Bravo !
+          <Text style={{ fontWeight: '800' }}>{best.pseudo}</Text> court {(best.ratio ?? 0) >= 3 ? 'plus de 3 fois plus' : `${(Math.round((best.ratio ?? 0) * 10) / 10).toLocaleString('fr-FR')} fois plus`} que d'habitude. Bravo !
         </Text>
       ) : null}
       {firsts.length ? <Text style={[s.last, { marginTop: 6 }]}>Premiers km sur Go Ippo : {firsts.join(', ')}. Bienvenue !</Text> : null}

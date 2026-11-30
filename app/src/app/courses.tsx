@@ -24,7 +24,7 @@ function placesTag(left: number) {
 
 /**
  * Dossards : une ligne par couloir (équipe), une case par coureur.
- * Les équipes sont tirées au sort au départ : on remplit simplement les places dans l'ordre.
+ * Les équipes sont faites au départ (tirage équilibré) : on remplit simplement les places dans l'ordre.
  */
 function Bibs({ size, players, places }: { size: number; players: number; places: number }) {
   const lanes = Math.max(2, Math.round(places / size));
@@ -88,7 +88,7 @@ export default function Courses() {
       <View style={s.head}>
         <View style={{ flex: 1 }}>
           <Title reserve={60}>Courses</Title>
-          <Serif color={C.accent} style={{ marginTop: 8 }}>Pour le fun : des équipes tirées au sort cumulent des km pendant 3 à 7 jours. Avec ou sans club, à ton rythme.</Serif>
+          <Serif color={C.accent} style={{ marginTop: 8 }}>Pour le fun : des équipes équilibrées cumulent des km pendant 3 à 7 jours. Avec ou sans club, à ton rythme.</Serif>
         </View>
         <RoundButton label="Créer une course" onPress={() => setCreating(!creating)} icon={creating ? 'close' : 'plus'} />
       </View>
@@ -196,7 +196,7 @@ export default function Courses() {
             })}
           </View>
         ) : null}
-        <Empty>Les équipes sont tirées au sort au départ. Tu ne choisis pas tes coéquipiers : tu cours.</Empty>
+        <Empty>Au départ, on fait des équipes équilibrées (forts et débutants mélangés) selon les km de chacun. Tu ne choisis pas tes coéquipiers : tu cours.</Empty>
       </>} />
     </Screen>
   );
