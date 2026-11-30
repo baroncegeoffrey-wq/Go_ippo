@@ -40,7 +40,9 @@ Ce qu'ont montré les tests utilisateurs du 30/11 :
 | Un club | Un nom, une devise, une couleur. Jusqu'à 3 capitaines, des membres. Un club par personne |
 | Entrer dans un club | Tu demandes avec un petit mot, le capitaine accepte |
 | Classement des clubs | Les km des 30 derniers jours, par ville et en France |
-| Course ouverte | Ouverte à tous : équipes de 3 à 5 tirées au sort, 3 à 7 jours, 6 coureurs minimum sinon elle est annulée |
+| Course ouverte | Ouverte à tous : équipes de 3 à 5, 3 à 7 jours, 6 coureurs minimum sinon elle est annulée |
+| Tirage des équipes | **Équilibré** (30/11) : les coureurs sont classés par km des 8 dernières semaines, puis distribués en serpentin (1-2-3, 3-2-1…). Chaque équipe a des forts et des débutants ; au hasard entre nouveaux. Plus il y a d'historique, plus c'est juste |
+| L'effort de la semaine | Sur une course, on met en avant celui qui court le plus **par rapport à ses habitudes** (28 jours avant), pas celui qui court le plus |
 | Défi entre clubs | Club contre club, du lundi 00:00 au dimanche 23:59 (heure de Paris). Le capitaine défie un club ou s'inscrit au tirage |
 | **Sorties (nouveau)** | Le capitaine propose une sortie (date, lieu, distance, allure, ouverte aux familles ou non). Chaque membre répond « Je viens » ou « Pas cette fois » |
 | Quartiers | Celui qui cumule le plus de km dans son quartier en devient la Légende |

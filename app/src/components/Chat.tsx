@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../lib/auth';
-import { errMsg, supabase } from '../lib/supabase';
+import { errMsg, rpc, supabase } from '../lib/supabase';
 import { C, F, FS, R } from '../lib/theme';
 import { BTN_TEXT, ErrorText, Icon } from './ui';
 
@@ -20,6 +20,8 @@ export function Chat({ channelId, pseudos }: { channelId: string; pseudos: Recor
   const load = useCallback(async () => {
     const { data } = await supabase.from('messages').select('*').eq('channel_id', channelId).order('created_at').limit(200);
     setMsgs((data as Msg[]) ?? []);
+    // « Mes messages » : ce chat est lu jusqu'ici
+    rpc('mark_channel_read', { p_channel: channelId }).catch(() => {});
   }, [channelId]);
 
   useEffect(() => {

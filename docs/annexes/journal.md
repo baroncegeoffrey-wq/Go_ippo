@@ -314,3 +314,11 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - La compétition expliquée : bloc « Un peu de jeu, beaucoup de plaisir » sur la page d'entrée, « pour le fun » sur Courses et Défis.
 - Avis négatifs des concurrents lus ([`avis-concurrents.md`](avis-concurrents.md)) : allure visible par soi seul sur les profils, conseils de sécurité et badge « Personne ne reste derrière » sur les sorties, profil « Capitaine / Membre de » (il restait « Gourou / Disciple »).
 - Plus tard : ne plus renvoyer l'allure des autres depuis la base (`get_profile`), barre de progression plus lisible sur une course.
+
+## 30/11, minuit : tout ce qui restait des retours (migration `go_ippo_social`)
+
+- « Mes messages » sur l'accueil (tous ses chats, non-lus) ; « Bravo » sur les runs du club (onglet Membres) ; « L'effort de la semaine » sur une course ; série de semaines sur l'accueil ; total de km du club depuis sa création dans le classement.
+- Tirage des équipes équilibré (km des 8 dernières semaines, serpentin). Testé : 1 % d'écart entre deux équipes de 5. Vaut aussi pour la version kill-km (même fonction).
+- Noms des coureurs : plus de soulignement rouge, liste des coureurs d'une course refaite.
+- Test [`15_go_ippo_social.sql`](../../supabase/tests/15_go_ippo_social.sql) : 13/13.
+- Trouvé en relisant : la base expose le point de départ des runs aux coureurs d'une même course (noté en limite).

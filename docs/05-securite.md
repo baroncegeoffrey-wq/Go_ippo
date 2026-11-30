@@ -27,7 +27,7 @@ Les mots de passe sont donnés avec le rendu, pas dans le repo. Comptes créés 
 
 ## RLS : table par table
 
-RLS est **activée sur les 18 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
+RLS est **activée sur les 20 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
 
 | Table | Lecture | Écriture directe |
 |---|---|---|
@@ -40,6 +40,7 @@ RLS est **activée sur les 18 tables**. Règle générale : **lecture** par des 
 | `mission_duels`, `mission_duel_players`, `mission_entries`, `mission_entry_players` | Les deux sectes concernées et l'admin | Par fonctions (`challenge_secte`, `register_mission`…) |
 | `follows` | Les deux personnes concernées | Par fonctions (`follow_user`, `answer_follow`…) |
 | `feedback` | Son propre avis ; tous pour l'admin | Son propre avis |
+| `channel_reads`, `run_cheers` | Ses propres lignes seulement | **Aucune**. Par fonctions (`mark_channel_read`, `toggle_cheer`) |
 | `outings`, `outing_rsvps` | Les membres du club de la sortie, et l'admin | **Aucune**. Par fonctions (`create_outing`, `answer_outing`, `cancel_outing`) |
 
 **Les scores** (`team_scores`, `member_scores`) sont des vues en mode « droits de celui qui regarde ». Les totaux passent par `member_challenge_total()`, qui ne renvoie que des sommes, et seulement pour une course qu'on a le droit de voir. Un spectateur voit donc le score d'une course ouverte sans pouvoir lire les runs eux-mêmes.
@@ -48,7 +49,7 @@ RLS est **activée sur les 18 tables**. Règle générale : **lecture** par des 
 
 ## Les fonctions qui écrivent
 
-Les 63 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
+Les 70 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
 
 | Fonction | Ce qu'elle vérifie |
 |---|---|
@@ -61,6 +62,10 @@ Les 63 fonctions sensibles tournent avec les droits de la base (`security define
 | `create_outing` | Capitaine du club ; date au moins 1 h dans le futur et au plus 60 jours ; distance entre 1 et 42,195 km. Inscrit le capitaine d'office et poste un message dans le chat du club |
 | `answer_outing` | Membre du club de la sortie ; sortie prévue (pas annulée) et pas encore passée |
 | `cancel_outing` | Capitaine du club ou admin |
+| `my_inbox`, `mark_channel_read` | Seulement les chats qu'on a le droit de lire (`can_read_channel`) |
+| `toggle_cheer`, `club_recent_runs` | Bravo seulement sur le run d'un autre membre de **son** club ; le fil du club ne renvoie ni durée ni allure |
+| `challenge_efforts` | Seulement pour une course qu'on a le droit de voir (`can_see_challenge`) ; renvoie des km et un rapport, pas de run |
+| `launch_challenge` (tirage) | Lancée par la minuterie ou l'admin. Depuis le 30/11, tirage équilibré (voir [`01-brief.md`](01-brief.md)) |
 
 ## Tests de sécurité
 
@@ -83,6 +88,8 @@ Lancés sur la base de prod dans une transaction **annulée à la fin** (rien n'
 | Un joueur peut-il changer son rôle ? | Non : il ne peut modifier que `pseudo`, `avatar_url`, `health_source`, `visibility` (droits par colonne, vérifié le 30/11) |
 
 ## Limites connues
+
+- **Point de départ des runs** : la table `runs` garde la latitude et la longitude du départ (pour trouver le quartier). Les coureurs d'une même course peuvent les lire par l'API. À faire : ne plus les exposer (vue sans ces colonnes) ou arrondir. L'allure aussi n'est cachée qu'à l'écran.
 
 | Limite | Pourquoi | Suite |
 |---|---|---|

@@ -1,6 +1,6 @@
 # 2. Modèle de données · Go Ippo
 
-> Étape 2 de la démarche. État réel de la base au 30/11/2026 (18 tables, 16 migrations dans [`supabase/migrations/`](../supabase/migrations)). Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
+> Étape 2 de la démarche. État réel de la base au 30/11/2026 (20 tables, 16 migrations dans [`supabase/migrations/`](../supabase/migrations)). Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
 
 ## Les tables
 
@@ -23,6 +23,8 @@
 | `follows` | Les abonnements entre coureurs (`en_attente` si le profil est secret, sinon `accepte`) | `profiles` (×2) |
 | `feedback` | Les avis envoyés par les testeurs depuis l'appli | `profiles` |
 | `outings` | **Les sorties en vrai d'un club** (run club, 30/11) : titre, date et heure, point de rendez-vous, ville, distance, allure (`tranquille` / `modere` / `soutenu`), ouverte aux familles, statut (`prevue` / `annulee`) | `sectes`, `profiles` (créateur) |
+| `channel_reads` | Jusqu'où chaque joueur a lu chaque chat (pour « Mes messages » et les non-lus) | `profiles`, `channels` |
+| `run_cheers` | Les « Bravo » donnés sur le run d'un membre de son club (un par personne et par run) | `runs`, `profiles` |
 | `outing_rsvps` | La réponse de chaque membre à une sortie : `oui` ou `non`, modifiable tant que la sortie n'a pas eu lieu | `outings`, `profiles` |
 
 ## Le schéma
@@ -56,6 +58,8 @@ erDiagram
   sectes ||--o{ outings : "propose (sorties)"
   outings ||--o{ outing_rsvps : "reçoit les réponses"
   profiles ||--o{ outing_rsvps : "répond"
+  channels ||--o{ channel_reads : "lu jusqu'à"
+  runs ||--o{ run_cheers : "reçoit des bravos"
 ```
 
 ## Les relations clés

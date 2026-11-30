@@ -5,6 +5,7 @@ import { Bars } from '../components/Charts';
 import { HealthCard } from '../components/HealthSync';
 import { StartSteps } from '../components/StartSteps';
 import { NextOuting } from '../components/Outings';
+import { Inbox, Streak } from '../components/Social';
 import { RaceProgress, Scoreboard, type TeamScore } from '../components/Scoreboard';
 import { supabase } from '../lib/supabase';
 import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Serif } from '../components/ui';
@@ -85,6 +86,7 @@ export default function Home() {
         </View>
         <Serif size={30} color={C.accent} style={{ marginTop: 8 }}>{weekLine(weekM, pseudo)}</Serif>
         <P dim style={{ marginTop: 6 }}>Tes km du lundi au dimanche. Ils comptent pour ton club et pour tes courses.</P>
+        <Streak />
         <View style={{ marginTop: 16 }}>
           <Bars values={week.map((m) => m / 1000)} labels={['L', 'M', 'M', 'J', 'V', 'S', 'D']} highlight={today} height={64} track />
         </View>
@@ -128,6 +130,7 @@ export default function Home() {
       </>} right={<>
         <View style={{ height: width < 980 ? 28 : 0 }} />
         <HealthCard onSynced={reload} />
+        <Inbox />
 
         {waiting.length > 0 ? <H2>En attente de départ</H2> : null}
         {waiting.length > 0 ? <P dim style={{ marginBottom: 10 }}>Tu es inscrit : les équipes sont tirées au sort au départ.</P> : null}

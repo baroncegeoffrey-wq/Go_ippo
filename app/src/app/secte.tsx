@@ -5,11 +5,12 @@
 // - historique des défis et des courses : les 3 derniers, statut en couleur (annulé bien visible) ;
 // - couleur, nom, dissolution : rangés dans les réglages de la secte (roue en haut) ;
 // - nom d'une secte = lien vers sa page.
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Chat } from '../components/Chat';
 import { Outings } from '../components/Outings';
+import { ClubFeed } from '../components/Social';
 import { SecteRanking } from '../components/SecteRanking';
 import { StartPicker, useStart } from '../components/StartPicker';
 import {
@@ -138,7 +139,8 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
   const gourou = s.my_role === 'gourou';
   const [missionOpen, setMissionOpen] = useState(false);
   const [brOpen, setBrOpen] = useState(false);
-  const [tab, setTab] = useState<'membres' | 'sorties' | 'chat' | 'courses' | 'classement'>('sorties');
+  const { onglet } = useLocalSearchParams<{ onglet?: string }>();
+  const [tab, setTab] = useState<'membres' | 'sorties' | 'chat' | 'courses' | 'classement'>(onglet === 'chat' ? 'chat' : 'sorties');
 
   const courses = useLoad(async () => {
     const { data } = await supabase.from('challenges').select('*').eq('secte_id', s.secte.id)
@@ -183,6 +185,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         ]} value={tab} onChange={setTab} />
       </View>
       {tab === 'membres' ? (<>
+        <ClubFeed me={me} />
         {gourou ? (
           <>
             <H2>Veulent entrer <Text style={{ color: C.accent }}>{pending.length || ''}</Text></H2>

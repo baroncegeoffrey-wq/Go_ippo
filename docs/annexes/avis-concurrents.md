@@ -20,9 +20,10 @@
 | Pas d'abonnement piège | Gratuit, pas d'achat dans l'appli | Fait |
 | La compétition qui fait peur | Elle est expliquée sur la page d'entrée : « un peu de jeu, beaucoup de plaisir », des défis entre clubs pour se motiver | Fait le 30/11 |
 | Courir accompagné, en confiance | Sorties de club avec « Je viens / Pas cette fois », allure « tranquille, on papote », badges « Familles bienvenues » et « Personne ne reste derrière », conseil « lieu public, de jour » en créant une sortie | Fait le 30/11 |
-| Ne pas révéler où on habite | On ne garde que la ville et le quartier d'un run, jamais le tracé ni le point exact | Déjà le cas |
+| Ne pas révéler où on habite | Pas de tracé ; on n'affiche que la ville et le quartier. Mais la base garde le point de départ (pour trouver le quartier) et les coureurs d'une même course peuvent le lire par l'API | À corriger (noté dans `05-securite.md`) |
 | Saisir ses runs à la main, les perdre | Les runs arrivent tout seuls par Health Connect, quelle que soit l'appli qui les enregistre | Déjà le cas |
-| Une compétition de club qui ne laisse rien | Garder le total de km du club depuis sa création à côté des 30 jours | Plus tard (déjà noté) |
+| Une compétition de club qui ne laisse rien | Total de km du club depuis sa création, à côté des 30 jours | Fait le 30/11 |
+| Encourager sans comparer | « Bravo » sur les runs du club, « L'effort de la semaine » (par rapport à ses habitudes), série de semaines | Fait le 30/11 |
 | Prévenir avant une sortie | Rappel la veille d'une sortie | Plus tard (notifications) |
 
 ## Sources

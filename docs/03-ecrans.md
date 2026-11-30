@@ -12,12 +12,12 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 |---|---|---|---|
 | Entrée (présentation + connexion) | `/login` | Tout le monde | Écran 1, plein écran façon pub : un coureur arrive jusqu'à ce que sa chaussure se fige devant la caméra, puis « Fais ton premier pas. Pas tout seul. » apparaît, puis **un seul gros bouton « Je me lance »** en bas. Puis « Comment ça marche » en 3 étapes (le nom ippo expliqué, vidéo drone, vidéo duo). Le formulaire n'apparaît qu'après le clic |
 | Nouveau mot de passe | `/nouveau-mot-de-passe` | Celui qui a cliqué le lien de l'email | Choisir un nouveau mot de passe |
-| Accueil | `/` | Connecté | Km de la semaine avec une phrase qui encourage (selon les km, jamais l'allure), « Ton premier pas » en 3 étapes avec un vrai bouton chacune (trouve ta bande : club, ton club ou course ouverte en solo / connecte ton téléphone / fais ton premier run), **prochaine sortie du club** (répondre en un geste), courses en cours et à venir, synchro des runs (Android) |
+| Accueil | `/` | Connecté | Km de la semaine avec une phrase qui encourage (selon les km, jamais l'allure), « Ton premier pas » en 3 étapes avec un vrai bouton chacune (trouve ta bande : club, ton club ou course ouverte en solo / connecte ton téléphone / fais ton premier run), **prochaine sortie du club** (répondre en un geste), **série** (semaines d'affilée avec au moins un run), **Mes messages** (tous ses chats, non-lus en rouge), courses en cours et à venir, synchro des runs (Android) |
 | Courses | `/courses` | Connecté | Trouver une course ouverte (filtres taille et durée), en créer une, suivre les courses « En ce moment » |
 | Course | `/course/:id` | Les coureurs ; tout le monde pour une course ouverte ou une mission | Score des équipes sur la piste, coureurs, chat d'équipe et général, carte de partage ; boutons admin (démarrer, terminer) |
 | Quartiers | `/secteurs` | Connecté | Légendes : qui a couru le plus dans ta ville et tes arrondissements (30 jours), classement complet avec recherche |
 | Club (sans club) | `/secte` | Connecté sans club | Chercher un club, classement des clubs, fonder le sien |
-| Mon club | `/secte` | Membre d'un club | Onglets **Sorties** (ouvert par défaut : proposer une sortie si capitaine, « Je viens » / « Pas cette fois »), Membres (demandes, capitaines, membres), Chat, Défis (défi entre clubs), Classement |
+| Mon club | `/secte` | Membre d'un club | Onglets **Sorties** (ouvert par défaut : proposer une sortie si capitaine, « Je viens » / « Pas cette fois »), Membres (« Ça court dans le club » avec un bouton **Bravo**, demandes, capitaines, membres), Chat, Défis (défi entre clubs), Classement |
 | Page d'un club | `/secte/:id` | Connecté | Membres, dernières courses, « Demander à entrer » avec un petit mot |
 | Réglages du club | `/secte-reglages` | Capitaine (modifier, dissoudre) ; membre (quitter) | Nom, devise, couleur, quitter, dissoudre |
 | Profil coureur | `/profil/:id` | Connecté (perfs cachées si profil secret et non abonné) | Km, palmarès, graphiques semaine / mois / année, derniers runs, suivre |
@@ -54,7 +54,7 @@ Le lien « Donner ton avis » (accueil, réglages) envoie un message dans la tab
 | Date | Écran | Avis | Ce qu'on a changé |
 |---|---|---|---|
 | 29/11 | Accueil | « Ce n'est pas clair du tout » (Bof) | Bloc « Pour bien démarrer » en 3 étapes, profil sans compteurs vides, puis retouches le 30/11 |
-| 30/11 | Accueil | « Où finissent les messages ? » (Bug) | À creuser : retrouver ses chats depuis l'accueil |
+| 30/11 | Accueil | « Où finissent les messages ? » (Bug) | Fait (Go Ippo) : « Mes messages » sur l'accueil, avec les non-lus |
 
 ### 2. Audit de Claude contre les applis concurrentes (30/11, matin)
 
@@ -86,7 +86,7 @@ Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, pui
 | Le mot « secte » n'est pas compris sans explication (le délire marche une fois expliqué) | Fort | Fait (Go Ippo) : vocabulaire de run club (club, capitaine, membre) |
 | La barre de progression de la piste est trop discrète ; un petit coureur parlerait plus qu'un rond | Moyen | Fait (Go Ippo) : trace épaisse, numéros de couloir peints dans le sens de la course, « Jour X sur Y » et une phrase « ton équipe est 2e, à 3,2 km de l'équipe devant ». Pas de petit coureur (jugé kitsch) |
 | Rejoindre une secte (demande, petit mot, membres, courses) : simple, ça marche | Positif | Rien |
-| Peur d'être « le boulet » de son équipe ; une équipe de cracks contre des débutants, c'est plié d'avance | Moyen | Plus tard : tirage équilibré selon les km récents, « MVP de l'effort » |
+| Peur d'être « le boulet » de son équipe ; une équipe de cracks contre des débutants, c'est plié d'avance | Moyen | Fait (Go Ippo) : tirage équilibré selon les km des 8 dernières semaines, « L'effort de la semaine » sur chaque course |
 | Le créneau est libre : beaucoup d'applis individuelles, pas de compétition d'équipes sur les km | Positif | Confirme le brief |
 | Méthode : interviewer de vrais coureurs (fréquence, seul ou en groupe, ce qui manque, la question de la baguette magique), lire les avis des concurrents sur les stores | Conseil | Prochaine étape après le démo day |
 

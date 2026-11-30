@@ -1,16 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Chat } from '../../components/Chat';
 import { RunnerLink } from '../../components/SocialSettings';
 import { RaceProgress, Scoreboard, type TeamScore } from '../../components/Scoreboard';
 import { ShareCardButton } from '../../components/ShareCard';
+import { EffortOfWeek } from '../../components/Social';
 import { BackButton, Badge, BigNumber, Button, Card, Chip, Columns, DataPanel, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Stripe, Title, TopBar } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { type Challenge, type Team, useLoad, useRunsRealtime } from '../../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, STATUS_LABEL, timeLeft } from '../../lib/format';
 import { rpc, supabase } from '../../lib/supabase';
-import { C } from '../../lib/theme';
+import { C, F, FS, wide } from '../../lib/theme';
 import { universe } from '../../lib/universes';
 
 type Member = { challenge_id: string; team_id: string | null; user_id: string; pseudo: string; avatar_url: string | null; total_m: number; runs_count: number };
@@ -114,6 +115,7 @@ export default function CourseDetail() {
           <H2>Classement</H2>
           {!ended ? <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={scores} myTeamId={myTeam?.id} /> : null}
           <Scoreboard teams={scores} myTeamId={myTeam?.id} />
+          <EffortOfWeek challengeId={c.id} />
           <ShareCardButton label={ended ? 'Partager le résultat' : 'Partager le score'} data={{
             courseName: courseName(c), modeLabel: MODE_LABEL[c.mode], ended, timeLeft: timeLeft(c.ends_at),
             teams: scores, myTeamId: myTeam?.id, myKm: meMember?.total_m, pseudo: profile?.pseudo,
@@ -131,10 +133,13 @@ export default function CourseDetail() {
                 <Text style={{ color: C.text, fontWeight: '900' }}>{t.name}</Text>
               </Row>
               {members.filter((m) => m.team_id === t.id).sort((a, b) => b.total_m - a.total_m).map((m) => (
-                <Row key={m.user_id} style={{ justifyContent: 'space-between' }}>
-                  <Row><RunnerLink id={m.user_id} pseudo={m.pseudo} />{m.user_id === me ? <P dim> (toi)</P> : null}</Row>
-                  <P dim>{km(m.total_m)} km, {m.runs_count} run{m.runs_count > 1 ? 's' : ''}</P>
-                </Row>
+                <View key={m.user_id} style={st.member}>
+                  <View style={{ flex: 1 }}>
+                    <RunnerLink id={m.user_id} pseudo={m.user_id === me ? `${m.pseudo} (toi)` : m.pseudo} />
+                    <P dim style={{ fontSize: FS.sm }}>{m.runs_count} run{m.runs_count > 1 ? 's' : ''}</P>
+                  </View>
+                  <Text style={st.memberKm}>{km(m.total_m)} km</Text>
+                </View>
               ))}
             </Card>
           ))}
@@ -173,3 +178,8 @@ export default function CourseDetail() {
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  member: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line },
+  memberKm: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.text, ...wide(115) },
+});

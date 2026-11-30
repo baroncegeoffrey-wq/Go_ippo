@@ -13,6 +13,9 @@ type Line = { id: string; name: string; color: string; city: string | null; memb
 
 export function SecteRanking() {
   const { data, loading, error } = useLoad(() => rpc<Line[]>('secte_ranking'));
+  // total depuis la création du club, à côté des 30 jours (demande de Geoffrey, 30/11)
+  const totals = useLoad(() => rpc<{ secte_id: string; total_m: number }[]>('club_totals'));
+  const totalOf = (id: string) => totals.data?.find((t) => t.secte_id === id)?.total_m ?? null;
   const [by, setBy] = useState<'km' | 'wins'>('km');
   const myCity = data?.[0]?.my_city ?? null;
   const [scope, setScope] = useState<'ville' | 'france' | null>(null);
@@ -57,7 +60,7 @@ export function SecteRanking() {
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[s.name, l.is_mine && { color: C.cream }]} numberOfLines={2}>{l.name}</Text>
               <Text style={[s.meta, l.is_mine && { color: C.dimOnDark }]} numberOfLines={1}>
-                {l.city ?? 'ville inconnue'}, {l.members_count} membre{l.members_count > 1 ? 's' : ''}
+                {l.city ?? 'ville inconnue'}, {l.members_count} membre{l.members_count > 1 ? 's' : ''}{totalOf(l.id) !== null ? `, ${Math.round(totalOf(l.id)! / 1000).toLocaleString('fr-FR')} km depuis le début` : ''}
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
@@ -67,8 +70,8 @@ export function SecteRanking() {
           </Pressable>
         ))}
       </ScrollView>
-      {!loading && list.length === 0 ? <P dim>Aucun club classée ici pour l'instant.</P> : null}
-      <P dim style={{ marginTop: 10 }}>Km : ceux des membres actuels sur 30 jours. Victoires : défis entre clubs gagnés. La ville d'un club : là où ses membres courent le plus.</P>
+      {!loading && list.length === 0 ? <P dim>Aucun club classé ici pour l'instant.</P> : null}
+      <P dim style={{ marginTop: 10 }}>Km : ceux des membres actuels sur 30 jours (le total depuis la création du club est sous son nom). Victoires : défis entre clubs gagnés. La ville d'un club : là où ses membres courent le plus.</P>
     </View>
   );
 }

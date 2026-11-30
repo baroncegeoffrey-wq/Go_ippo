@@ -1,0 +1,141 @@
+// Go Ippo, 30/11 soir : ce qui fait revenir sans comparer.
+// - Inbox : tous mes chats (club, équipe, général) avec les non-lus (avis testeur « où finissent les messages ? »)
+// - ClubFeed : les derniers runs du club et un « Bravo » (jamais l'allure, jamais de commentaire)
+// - Streak : semaines d'affilée avec au moins un run
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useLoad } from '../lib/data';
+import { km } from '../lib/format';
+import { rpc } from '../lib/supabase';
+import { C, F, FS, R, wide } from '../lib/theme';
+import { Icon, P } from './ui';
+
+type InboxItem = { id: string; kind: 'club' | 'equipe' | 'general'; title: string; challenge_id: string | null; last_text: string | null; last_pseudo: string | null; last_at: string | null; unread: number };
+const KIND: Record<InboxItem['kind'], string> = { club: 'Club', equipe: 'Équipe', general: 'Course' };
+const tz = 'Europe/Paris';
+const ago = (iso: string) => {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 60) return `${Math.max(1, m)} min`;
+  if (m < 1440) return `${Math.round(m / 60)} h`;
+  return new Date(iso).toLocaleDateString('fr-FR', { timeZone: tz, day: 'numeric', month: 'short' });
+};
+
+export function Inbox() {
+  const { data } = useLoad(() => rpc<InboxItem[]>('my_inbox'));
+  if (!data || data.length === 0) return null;
+  const unread = data.reduce((a, b) => a + b.unread, 0);
+  return (
+    <View style={{ marginTop: 28 }}>
+      <Text style={s.kicker}>Mes messages{unread ? <Text style={{ color: C.accent }}>  {unread} non lu{unread > 1 ? 's' : ''}</Text> : null}</Text>
+      {data.map((c) => (
+        <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${c.title}${c.unread ? `, ${c.unread} non lus` : ''}`}
+          onPress={() => router.push((c.kind === 'club' ? '/secte?onglet=chat' : `/course/${c.challenge_id}`) as never)}
+          style={({ pressed }) => [s.row, pressed && { opacity: 0.6 }]}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={s.tag}>{KIND[c.kind]}</Text>
+            <Text style={[s.title, c.unread > 0 && { fontWeight: '800' }]} numberOfLines={1}>{c.title}</Text>
+            <Text style={s.last} numberOfLines={1}>{c.last_text ? `${c.last_pseudo ? `${c.last_pseudo} : ` : ''}${c.last_text}` : 'Pas encore de message. Lance la discussion !'}</Text>
+          </View>
+          <View style={{ alignItems: 'flex-end', gap: 6 }}>
+            {c.last_at ? <Text style={s.time}>{ago(c.last_at)}</Text> : null}
+            {c.unread > 0 ? <View style={s.badge}><Text style={s.badgeText}>{c.unread > 99 ? '99+' : c.unread}</Text></View> : <Icon name="chevron-right" size={18} color={C.dim} />}
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+type FeedRun = { id: string; user_id: string; pseudo: string; started_at: string; distance_m: number; district: string | null; city: string | null; cheers: number; i_cheered: boolean };
+
+export function ClubFeed({ me }: { me?: string }) {
+  const { data, reload } = useLoad(() => rpc<FeedRun[]>('club_recent_runs'));
+  const [busy, setBusy] = useState<string | null>(null);
+  if (!data) return null;
+  return (
+    <View style={{ marginBottom: 22 }}>
+      <Text style={s.kicker}>Ça court dans le club</Text>
+      {data.length === 0 ? <P dim>Personne n'a couru ces 14 derniers jours. Montre l'exemple !</P> : null}
+      {data.slice(0, 8).map((r) => (
+        <View key={r.id} style={s.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.title}><Text style={{ fontWeight: '800' }}>{r.pseudo}</Text> a couru {km(r.distance_m)} km</Text>
+            <Text style={s.last}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
+          </View>
+          {r.user_id === me ? (
+            <Text style={s.time}>{r.cheers ? `${r.cheers} bravo${r.cheers > 1 ? 's' : ''}` : ''}</Text>
+          ) : (
+            <Pressable accessibilityRole="button" accessibilityLabel={r.i_cheered ? 'Retirer mon bravo' : `Dire bravo à ${r.pseudo}`} disabled={busy === r.id}
+              onPress={async () => { setBusy(r.id); try { await rpc('toggle_cheer', { p_run: r.id }); reload(); } finally { setBusy(null); } }}
+              style={({ pressed }) => [s.cheer, r.i_cheered && s.cheerOn, pressed && { opacity: 0.6 }]}>
+              <Text style={[s.cheerText, r.i_cheered && { color: C.cream }]}>BRAVO{r.cheers ? ` ${r.cheers}` : ''}</Text>
+            </Pressable>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function Streak() {
+  const { data } = useLoad(() => rpc<{ weeks: number; this_week: boolean }>('my_streak'));
+  if (!data) return null;
+  const w = data.weeks;
+  const text = w === 0
+    ? 'Ta série commence avec ton prochain run.'
+    : data.this_week
+      ? `${w} semaine${w > 1 ? 's' : ''} d'affilée avec au moins un run. Continue comme ça !`
+      : `${w} semaine${w > 1 ? 's' : ''} d'affilée. Un run avant dimanche soir et la série continue.`;
+  return (
+    <View style={s.streak}>
+      <Text style={s.streakN}>{w}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={s.streakT}>{w > 1 ? 'SEMAINES DE SUITE' : 'SEMAINE DE SUITE'}</Text>
+        <Text style={s.last}>{text}</Text>
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.line, minHeight: 56 },
+  tag: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.accent, textTransform: 'uppercase', letterSpacing: 0.4 },
+  title: { fontFamily: F.body, fontWeight: '600', fontSize: FS.md, color: C.text },
+  last: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 2 },
+  time: { fontFamily: F.body, fontSize: FS.xs, color: C.dim },
+  badge: { minWidth: 22, height: 22, borderRadius: R.pill, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  badgeText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.cream },
+  cheer: { minHeight: 40, paddingHorizontal: 14, borderRadius: R.pill, borderWidth: 1.5, borderColor: C.accent, alignItems: 'center', justifyContent: 'center' },
+  cheerOn: { backgroundColor: C.accent },
+  cheerText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.accent, letterSpacing: 0.4, ...wide(115) },
+  effort: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginTop: 14, gap: 4 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 18, padding: 14, borderRadius: R.card, backgroundColor: C.panel },
+  streakN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.accent, minWidth: 34, textAlign: 'center', ...wide(125) },
+  streakT: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.text, letterSpacing: 0.4, ...wide(115) },
+});
+
+type Effort = { user_id: string; pseudo: string; team_id: string; race_m: number; usual_m_per_day: number; ratio: number | null };
+
+/** L'effort de la semaine (test du 30/11 : « peur d'être le boulet ») : on met en avant celui qui court plus que
+ *  d'habitude, pas celui qui court le plus. Et les nouveaux qui ont fait leurs premiers km. */
+export function EffortOfWeek({ challengeId }: { challengeId: string }) {
+  const { data } = useLoad(() => rpc<Effort[]>('challenge_efforts', { p_challenge: challengeId }), [challengeId]);
+  if (!data) return null;
+  const best = data.filter((e) => e.ratio !== null && e.ratio >= 1.1 && e.race_m > 0).sort((a, b) => (b.ratio ?? 0) - (a.ratio ?? 0))[0];
+  const firsts = data.filter((e) => e.ratio === null && e.race_m > 0).map((e) => e.pseudo);
+  if (!best && firsts.length === 0) return null;
+  return (
+    <View style={s.effort}>
+      <Text style={s.tag}>L'effort de la semaine</Text>
+      {best ? (
+        <Text style={s.title}>
+          <Text style={{ fontWeight: '800' }}>{best.pseudo}</Text> court {String(best.ratio).replace('.', ',')} fois plus que d'habitude. Bravo !
+        </Text>
+      ) : null}
+      {firsts.length ? <Text style={[s.last, { marginTop: 6 }]}>Premiers km sur Go Ippo : {firsts.join(', ')}. Bienvenue !</Text> : null}
+      <Text style={[s.last, { marginTop: 6 }]}>Ici, on regarde l'effort de chacun par rapport à ses habitudes, pas qui court le plus.</Text>
+    </View>
+  );
+}
