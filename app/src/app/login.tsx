@@ -54,7 +54,8 @@ export default function Login() {
   const scroller = useRef<ScrollViewInstance>(null);
   const howY = useRef(0);
   const open = (m: 'login' | 'signup') => { setInfo(null); setMode(m); setStage('form'); scroller.current?.scrollTo({ y: 0, animated: true }); };
-  const big = wide ? Math.min(104, width / 14) : Math.min(60, (width - 40) / 5.6);
+  // la police étirée du site fait environ 0,9 fois sa taille par lettre : « PREMIER » doit tenir sur une ligne
+  const big = wide ? Math.min(96, width / 15) : Math.min(60, (width - 40) / 8.5);
 
   async function submit() {
     setInfo(null);
