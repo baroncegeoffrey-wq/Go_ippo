@@ -81,10 +81,10 @@ Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, pui
 
 | Ce que le test a montré | Gravité | Suite |
 |---|---|---|
-| Avant de s'inscrire, on ne sait pas ce qu'on va gagner : il manque une présentation (site vitrine, visuels, vidéo d'une minute) | Fort | À faire : page de présentation avant la connexion |
-| Sur l'accueil, on ne sait pas avec qui on court ; « Course test Claude 2/6 » et la semaine vide ne parlent pas | Fort | À faire : coéquipiers nommés, consigne claire sur la carte de course |
-| Le mot « secte » n'est pas compris sans explication (le délire marche une fois expliqué) | Fort | À faire : une phrase d'accroche (« Ici, pas de run club : on entre dans des sectes »), bouton « Voir les sectes autour de moi » |
-| La barre de progression de la piste est trop discrète ; un petit coureur parlerait plus qu'un rond | Moyen | À faire : coureur sur la piste, barre plus épaisse |
+| Avant de s'inscrire, on ne sait pas ce qu'on va gagner : il manque une présentation (site vitrine, visuels, vidéo d'une minute) | Fort | Fait (Go Ippo) : page d'entrée en vidéo plein écran, un seul bouton, « Comment ça marche » en 3 étapes |
+| Sur l'accueil, on ne sait pas avec qui on court ; « Course test Claude 2/6 » et la semaine vide ne parlent pas | Fort | Fait (Go Ippo) : « Avec toi : … » et la consigne « cours quand tu veux, chaque km s'ajoute à ton équipe » sur la carte de course ; guide « Ton premier pas » |
+| Le mot « secte » n'est pas compris sans explication (le délire marche une fois expliqué) | Fort | Fait (Go Ippo) : vocabulaire de run club (club, capitaine, membre) |
+| La barre de progression de la piste est trop discrète ; un petit coureur parlerait plus qu'un rond | Moyen | Fait (Go Ippo) : trace épaisse, numéros de couloir peints dans le sens de la course, « Jour X sur Y » et une phrase « ton équipe est 2e, à 3,2 km de l'équipe devant ». Pas de petit coureur (jugé kitsch) |
 | Rejoindre une secte (demande, petit mot, membres, courses) : simple, ça marche | Positif | Rien |
 | Peur d'être « le boulet » de son équipe ; une équipe de cracks contre des débutants, c'est plié d'avance | Moyen | Plus tard : tirage équilibré selon les km récents, « MVP de l'effort » |
 | Le créneau est libre : beaucoup d'applis individuelles, pas de compétition d'équipes sur les km | Positif | Confirme le brief |
