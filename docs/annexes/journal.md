@@ -46,7 +46,6 @@ Corrigé : run démo daté dans le passé, liste "Mes runs" pas rafraîchie, nom
 ## Plus tard (hors rendu)
 
 - Rappel la veille d'une sortie (notification), conseils de sécurité pour les sorties (lieu public, de jour)
-- Afficher le total de km du club depuis sa création à côté du classement sur 30 jours
 - Carte des clubs et des sorties
 
 - **Classement des sectes** (précision de Geoffrey le 30/11) : le classement reste sur **30 jours glissants**, mais on garde et on affiche aussi le **total de km depuis la création de la secte**. À faire lors d'une prochaine passe, pas tout de suite.
