@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { Button, Chip, Input, Mono, Row, Serif, TextLink } from '../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/supabase';
@@ -14,17 +14,27 @@ const GOOGLE = Platform.OS === 'web' && process.env.EXPO_PUBLIC_GOOGLE === '1';
 const WEB = Platform.OS === 'web';
 
 /** Vidéo du web (balise <video>) : muette, lue en ligne ; `once` = lue une fois puis figée sur la dernière image */
-function Clip({ src, poster, once, style }: { src: string; poster?: string; once?: boolean; style?: object }) {
+function Clip({ src, poster, once, style, onEnd }: { src: string; poster?: string; once?: boolean; style?: object; onEnd?: () => void }) {
   const ref = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
     const v = ref.current; if (!v) return;
     // mouvement réduit demandé par le système : on montre directement l'image finale
-    if (once && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { v.currentTime = 999; return; }
-    v.play().catch(() => {});
-  }, [once]);
+    if (once && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { v.currentTime = 999; onEnd?.(); return; }
+    // lecture refusée (économie de données, navigateur strict) : on montre tout de suite la suite
+    v.play().catch(() => onEnd?.());
+  }, [once]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!WEB) return null;
-  return <video ref={ref} src={src} poster={poster} muted playsInline autoPlay loop={!once} preload={once ? 'auto' : 'metadata'}
+  return <video ref={ref} src={src} poster={poster} muted playsInline autoPlay loop={!once} preload={once ? 'auto' : 'metadata'} onEnded={onEnd} onError={onEnd}
     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style }} />;
+}
+
+/** Apparition façon pub : fondu + petite montée, quand `show` passe à vrai */
+function Reveal({ show, children, delay = 0 }: { show: boolean; children: React.ReactNode; delay?: number }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (show) Animated.timing(a, { toValue: 1, duration: 650, delay, easing: Easing.out(Easing.cubic), useNativeDriver: !WEB }).start();
+  }, [show, a, delay]);
+  return <Animated.View style={{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>{children}</Animated.View>;
 }
 
 export default function Login() {
@@ -32,6 +42,10 @@ export default function Login() {
   const insets = useSafeAreaInsets();
   const wide = width >= 900;
   const [stage, setStage] = useState<'hero' | 'form'>('hero');
+  // vidéo finie (arrêt sur la chaussure) : le texte apparaît ligne par ligne, puis les boutons.
+  // Filet : au bout de 9 s, ou tout de suite sur l'appli Android (pas de vidéo), on montre tout.
+  const [ended, setEnded] = useState(!WEB);
+  useEffect(() => { const t = setTimeout(() => setEnded(true), 9000); return () => clearTimeout(t); }, []);
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,7 +54,7 @@ export default function Login() {
   const scroller = useRef<ScrollViewInstance>(null);
   const howY = useRef(0);
   const open = (m: 'login' | 'signup') => { setInfo(null); setMode(m); setStage('form'); scroller.current?.scrollTo({ y: 0, animated: true }); };
-  const big = wide ? 96 : Math.min(60, (width - 40) / 5.6);
+  const big = wide ? Math.min(104, width / 14) : Math.min(60, (width - 40) / 5.6);
 
   async function submit() {
     setInfo(null);
@@ -72,14 +86,6 @@ export default function Login() {
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) throw new Error(error.message.includes('not enabled') ? 'Connexion Google pas encore activée' : error.message);
   }
-
-  const title = (
-    <>
-      <Text style={s.logo}>GO IPPO</Text>
-      <Text style={[s.big, { fontSize: big, lineHeight: big * 0.95 }]}>{'Fais ton\npremier pas.'}</Text>
-      <Serif size={wide ? 30 : 24} color={C.cream} style={{ marginTop: 10 }}>Pas tout seul.</Serif>
-    </>
-  );
 
   const cta = (how = true) => (
     <View style={{ gap: 14, width: '100%', maxWidth: 420 }}>
@@ -122,37 +128,29 @@ export default function Login() {
   return (
     <View style={{ flex: 1, minHeight: height, backgroundColor: C.dark }}>
       <ScrollView ref={scroller} contentContainerStyle={{ flexGrow: 1 }}>
-        {/* ---- Écran 1 : le premier pas (vidéo lue une fois, figée sur la chaussure) ---- */}
-        {wide ? (
-          <View style={[s.heroWide, { minHeight: heroH, paddingTop: 48 + insets.top }]}>
-            {WEB ? <div style={{ position: 'absolute', inset: 0, backgroundImage: THERMAL_BG }} /> : null}
-            <View style={{ flex: 1, gap: 28, maxWidth: 560 }}>{title}{stage === 'hero' ? cta() : form}</View>
-            {WEB ? (
-              <View style={[s.phone, { height: Math.min(heroH - 120, 760) }]}>
-                <Clip src="/media/premier-pas.mp4" once />
+        {/* ---- Écran 1 : le premier pas, plein écran comme une pub. Le coureur arrive, arrêt sur la chaussure,
+             puis le texte apparaît et seulement après, ce qu'il faut faire ---- */}
+        <View style={{ minHeight: heroH, justifyContent: 'flex-end' }}>
+          {WEB ? (
+            <View style={StyleSheet.absoluteFill}><Clip src={wide ? '/media/premier-pas-hd.mp4' : '/media/premier-pas.mp4'} once onEnd={() => setEnded(true)} style={{ objectPosition: '50% 42%' }} /></View>
+          ) : <View style={[StyleSheet.absoluteFill, { backgroundColor: C.accent }]} />}
+          {/* voile sombre en haut (logo) et en bas (texte) : lisible sur le ciel comme sur la piste */}
+          {WEB ? <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,18,16,0.5) 0%, rgba(20,18,16,0) 20%, rgba(20,18,16,0) 42%, rgba(20,18,16,0.88) 80%)' }} /> : null}
+          {/* grand écran : voile aussi à gauche, le texte est à gauche et la chaussure au centre */}
+          {WEB && wide ? <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(20,18,16,0.7) 0%, rgba(20,18,16,0) 55%)' }} /> : null}
+          <View style={{ position: 'absolute', top: 20 + insets.top, left: wide ? 48 : 20 }}><Text style={[s.logo, { marginBottom: 0 }]}>GO IPPO</Text></View>
+          <View style={{ padding: wide ? 48 : 20, paddingBottom: (wide ? 56 : 28) + insets.bottom, gap: 24, maxWidth: wide ? 760 : undefined }}>
+            {/* formulaire ouvert : on enlève le titre, il chargeait l'écran */}
+            {stage === 'hero' ? (
+              <View>
+                <Reveal show={ended}><Text style={[s.big, { fontSize: big, lineHeight: big * 0.95 }]}>Fais ton</Text></Reveal>
+                <Reveal show={ended} delay={350}><Text style={[s.big, { fontSize: big, lineHeight: big * 0.95 }]}>premier pas.</Text></Reveal>
+                <Reveal show={ended} delay={900}><Serif size={wide ? 32 : 24} color={C.cream} style={{ marginTop: 10 }}>Pas tout seul.</Serif></Reveal>
               </View>
             ) : null}
+            {stage === 'hero' ? <Reveal show={ended} delay={1500}>{cta()}</Reveal> : form}
           </View>
-        ) : (
-          <View style={{ minHeight: heroH, justifyContent: 'flex-end' }}>
-            {WEB ? (
-              <View style={StyleSheet.absoluteFill}><Clip src="/media/premier-pas.mp4" once /></View>
-            ) : <View style={[StyleSheet.absoluteFill, { backgroundColor: C.accent }]} />}
-            {/* voile sombre en bas : le texte reste lisible sur la piste */}
-            {WEB ? <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,18,16,0.55) 0%, rgba(20,18,16,0) 22%, rgba(20,18,16,0) 45%, rgba(20,18,16,0.85) 78%)' }} /> : null}
-            <View style={{ position: 'absolute', top: 20 + insets.top, left: 20 }}><Text style={[s.logo, { marginBottom: 0 }]}>GO IPPO</Text></View>
-            <View style={{ padding: 20, paddingBottom: 28 + insets.bottom, gap: 22 }}>
-              {/* formulaire ouvert : on enlève le titre, il passait sur le ciel et chargeait l'écran */}
-              {stage === 'hero' ? (
-                <View>
-                  <Text style={[s.big, { fontSize: big, lineHeight: big * 0.95 }]}>{'Fais ton\npremier pas.'}</Text>
-                  <Serif size={24} color={C.cream} style={{ marginTop: 8 }}>Pas tout seul.</Serif>
-                </View>
-              ) : null}
-              {stage === 'hero' ? cta() : form}
-            </View>
-          </View>
-        )}
+        </View>
 
         {/* ---- Le principe en 3 étapes ---- */}
         <View style={[s.how, { paddingBottom: 48 + insets.bottom }]} onLayout={(e) => { howY.current = e.nativeEvent.layout.y; }}>
@@ -193,8 +191,6 @@ function Step({ n, t, d, clip, poster, wide }: { n: string; t: string; d: string
 }
 
 const s = StyleSheet.create({
-  heroWide: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 64, paddingHorizontal: 64, paddingBottom: 48, overflow: 'hidden' },
-  phone: { aspectRatio: 9 / 16, borderRadius: 28, overflow: 'hidden', backgroundColor: C.dark, borderWidth: 6, borderColor: C.dark },
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.cream, marginBottom: 18, ...wideFont(125) },
   big: { fontFamily: F.display, fontWeight: '900', color: C.cream, textTransform: 'uppercase', letterSpacing: -2, ...wideFont(125) },
   form: { backgroundColor: C.bg, borderRadius: R.card, padding: 22 },

@@ -10,7 +10,7 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 
 | Écran | Adresse | Qui le voit | Ce qu'on y fait |
 |---|---|---|---|
-| Entrée (présentation + connexion) | `/login` | Tout le monde | Écran 1 : vidéo d'un coureur qui arrive jusqu'à ce que sa chaussure se fige devant la caméra, « Fais ton premier pas. Pas tout seul. », **un seul gros bouton « Je me lance »** en bas. Puis « Comment ça marche » en 3 étapes (le nom ippo expliqué, vidéo drone, vidéo duo). Le formulaire n'apparaît qu'après le clic |
+| Entrée (présentation + connexion) | `/login` | Tout le monde | Écran 1, plein écran façon pub : un coureur arrive jusqu'à ce que sa chaussure se fige devant la caméra, puis « Fais ton premier pas. Pas tout seul. » apparaît, puis **un seul gros bouton « Je me lance »** en bas. Puis « Comment ça marche » en 3 étapes (le nom ippo expliqué, vidéo drone, vidéo duo). Le formulaire n'apparaît qu'après le clic |
 | Nouveau mot de passe | `/nouveau-mot-de-passe` | Celui qui a cliqué le lien de l'email | Choisir un nouveau mot de passe |
 | Accueil | `/` | Connecté | Km de la semaine, « Pour bien démarrer » (3 étapes), **prochaine sortie du club** (répondre en un geste), courses en cours et à venir, synchro des runs (Android) |
 | Courses | `/courses` | Connecté | Trouver une course ouverte (filtres taille et durée), en créer une, suivre les courses « En ce moment » |
@@ -102,7 +102,7 @@ Trois vidéos libres de droit (Pexels), réduites pour le web (de 15 à 34 Mo à
 
 | Fichier | Contenu | Usage |
 |---|---|---|
-| `premier-pas.mp4` | Caméra au ras d'une piste, un coureur arrive jusqu'à ce que sa chaussure se pose devant l'objectif | Écran 1, lue une fois puis figée sur la chaussure (mouvement réduit : image finale directement) |
+| `premier-pas.mp4` (téléphone), `premier-pas-hd.mp4` (grand écran) | Caméra au ras d'une piste, un coureur arrive jusqu'à ce que sa chaussure se pose devant l'objectif (8 s) | Écran 1, **plein écran façon pub** : lue une fois, figée sur la chaussure, puis « Fais ton / premier pas. / Pas tout seul. » apparaissent ligne par ligne, et enfin le bouton. Filet : tout apparaît au bout de 9 s, ou tout de suite si la vidéo ne se lance pas ou si le mouvement réduit est demandé |
 | `chacun-son-rythme.mp4` | Vue de drone, des coureurs chacun à son rythme sur la même route | Étape 2, en boucle |
 | `ensemble.mp4` | Deux coureuses côte à côte sur une piste | Étape 3, en boucle |
 
