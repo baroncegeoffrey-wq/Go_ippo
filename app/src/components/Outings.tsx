@@ -71,6 +71,7 @@ function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reloa
           {o.distance_m ? <Badge label={`${km(o.distance_m, 0)} km`} /> : null}
           <Badge label={PACE[o.pace]} />
           {o.family ? <Badge label="Familles et poussettes bienvenues" color={C.khaki} /> : null}
+          {o.pace === 'tranquille' ? <Badge label="Personne ne reste derrière" color={C.khaki} /> : null}
         </Row>
         {o.notes ? <Serif size={17}>« {o.notes} »</Serif> : null}
         <P dim>
@@ -119,6 +120,7 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
         {HOURS.map((h) => <Chip key={h} label={h} active={hour === h} onPress={() => setHour(h)} />)}
       </Row>
       <Input label="Point de rendez-vous" value={place} onChangeText={setPlace} placeholder="Entrée du parc, devant la fontaine" maxLength={120} />
+      <P dim style={{ marginTop: -6, marginBottom: 12 }}>Un lieu public et facile à trouver, de préférence de jour : tout le monde se sent plus à l'aise.</P>
       <Input label="Ville" value={city} onChangeText={setCity} placeholder="Paris" maxLength={60} />
       <P dim style={{ marginBottom: 6 }}>Distance</P>
       <Row style={{ marginBottom: 12 }}>

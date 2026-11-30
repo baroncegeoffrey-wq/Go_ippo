@@ -96,6 +96,10 @@ Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, pui
 |---|---|---|
 | *(à remplir le jour J)* | | |
 
+### Avis négatifs des applis concurrentes (30/11, soir)
+
+Ce que les gens reprochent à Strava, Nike Run Club, INTVL et aux clubs Strava, et ce que Go Ippo en fait (allure visible par soi seul, compétition expliquée « pour le fun », sorties rassurantes) : [`annexes/avis-concurrents.md`](annexes/avis-concurrents.md).
+
 ## Médias de la page d'entrée
 
 Trois vidéos libres de droit (Pexels), réduites pour le web (de 15 à 34 Mo à moins de 1 Mo chacune, sans le son) dans [`app/public/media/`](../app/public/media). Elles ne sont chargées que sur le site web, pas dans l'appli Android.

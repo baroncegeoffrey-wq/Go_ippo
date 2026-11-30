@@ -307,3 +307,10 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Accueil : « Ton premier pas » en 3 étapes dans l'ordre d'un débutant (trouve ta bande, connecte ton téléphone, fais ton premier run), un vrai bouton par étape ; on peut rester solo (course ouverte).
 - Une phrase sous le titre de chaque page dit à quoi elle sert (Accueil, Courses, Club, Quartiers). Phrase d'accueil qui encourage selon les km de la semaine.
 - Club sans club : rejoindre, puis créer, puis le classement ; lien vers les courses ouvertes pour courir seul.
+
+## 30/11, 23h : cohérence et avis des concurrents
+
+- Accueil : ordre téléphone > bande > premier run. Barre d'onglets plus haute ; Netlify Drawer coupé sur les prévisualisations (sa barre couvrait les onglets, d'où les clics ratés).
+- La compétition expliquée : bloc « Un peu de jeu, beaucoup de plaisir » sur la page d'entrée, « pour le fun » sur Courses et Défis.
+- Avis négatifs des concurrents lus ([`avis-concurrents.md`](avis-concurrents.md)) : allure visible par soi seul sur les profils, conseils de sécurité et badge « Personne ne reste derrière » sur les sorties, profil « Capitaine / Membre de » (il restait « Gourou / Disciple »).
+- Plus tard : ne plus renvoyer l'allure des autres depuis la base (`get_profile`), barre de progression plus lisible sur une course.
