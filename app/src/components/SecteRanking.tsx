@@ -68,7 +68,7 @@ export function SecteRanking() {
         ))}
       </ScrollView>
       {!loading && list.length === 0 ? <P dim>Aucun club classée ici pour l'instant.</P> : null}
-      <P dim style={{ marginTop: 10 }}>Km : ceux des membres actuels sur 30 jours. Victoires : défis entre clubs gagnées. La ville d'un club : là où ses membres courent le plus.</P>
+      <P dim style={{ marginTop: 10 }}>Km : ceux des membres actuels sur 30 jours. Victoires : défis entre clubs gagnés. La ville d'un club : là où ses membres courent le plus.</P>
     </View>
   );
 }

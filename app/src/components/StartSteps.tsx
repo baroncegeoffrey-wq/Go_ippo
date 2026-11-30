@@ -39,10 +39,13 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
         : 'Installe Go Ippo sur ton Android et autorise Health Connect : tes courses arrivent toutes seules, sans rien saisir.',
       cta: HEALTH_SUPPORTED ? 'Connecter Health Connect' : undefined,
       go: HEALTH_SUPPORTED ? () => { requestHealthAccess().then(setHealthReady); } : undefined,
+      // sur ordi, rien à connecter ici : on peut passer à l'étape suivante sans rester bloqué
+      alt: HEALTH_SUPPORTED ? undefined : { label: 'Je le ferai sur mon téléphone', go: () => setPick(3) },
     },
     {
       n: 3, title: 'Fais ton premier run', done: hasRuns,
       text: 'Sors courir, même 1 km, à ton rythme. Il apparaît ici, compte pour ta bande, et ta semaine démarre.',
+      alt: { label: 'Voir qui court en ce moment', go: () => router.navigate('/courses') },
     },
   ];
   const left = steps.filter((s) => !s.done).length;

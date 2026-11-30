@@ -142,7 +142,8 @@ export default function Courses() {
         {error ? <ErrorText>{error}</ErrorText> : null}
         {data?.length === 0 ? (
           <View style={s.empty}>
-            <Serif size={28}>Aucune course{size ? ` en ${size} contre ${size}` : ''}{days ? ` sur ${days} jours` : ''} pour l'instant.</Serif>
+            <Serif size={28}>Pas d'autre course ouverte{size ? ` en ${size} contre ${size}` : ''}{days ? ` sur ${days} jours` : ''} à rejoindre pour l'instant.</Serif>
+            <P dim style={{ marginBottom: 10 }}>Lance la tienne : il faut 6 coureurs pour partir, partage-la à tes potes.</P>
             <Button label="Lancer la tienne" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={() => setCreating(true)} />
           </View>
         ) : null}
