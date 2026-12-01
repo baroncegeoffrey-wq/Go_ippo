@@ -72,7 +72,7 @@ export function Chat({ channelId, pseudos }: { channelId: string; pseudos: Recor
     <View style={s.box}>
       <ScrollView ref={scroll as never} style={{ maxHeight: 380 }} contentContainerStyle={{ padding: 10, gap: 8 }}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>
-        {msgs.length === 0 ? <Text style={{ color: C.dim, textAlign: 'center', padding: 20 }}>Pas encore de message. Lance la trash talk.</Text> : null}
+        {msgs.length === 0 ? <Text style={{ color: C.dim, textAlign: 'center', padding: 20 }}>Pas encore de message. Dis bonjour, demande qui court ce week-end !</Text> : null}
         {msgs.map((m) => {
           if (m.type === 'run') {
             return (

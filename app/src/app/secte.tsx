@@ -339,7 +339,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
               <Text style={st.cardTitle}>Adversaire au hasard</Text>
               <StatusBadge status={s.mission_entry.status === 'en_attente' ? 'propose' : s.mission_entry.status === 'appariee' ? 'accepte' : 'annule'} />
             </Row>
-            <P dim>Lundi {dateShort(s.mission_entry.week_start)} : {s.mission_entry.status === 'en_attente' ? 'on te cherche un adversaire.' : s.mission_entry.status === 'appariee' ? 'adversaire trouvé.' : "pas d'adversaire, mission annulée."}</P>
+            <P dim>Lundi {dateShort(s.mission_entry.week_start)} : {s.mission_entry.status === 'en_attente' ? 'on vous cherche un club à défier.' : s.mission_entry.status === 'appariee' ? 'adversaire trouvé.' : "pas d'adversaire cette semaine, le défi est annulé. Ce sera pour la prochaine !"}</P>
             {gourou && s.mission_entry.status === 'en_attente' ? <Button label="Se retirer" small variant="ghost" color={C.dim} style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={async () => { await rpc('unregister_mission'); reload(); }} /> : null}
           </Card>
         ) : null}
@@ -405,7 +405,7 @@ function RunnerPicker({ members, selected, onToggle, max = 5 }: { members: Membe
   const chosen = members.filter((m) => selected.includes(m.user_id));
   const options = members.filter((m) => !selected.includes(m.user_id))
     .sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'))
-    .map((m) => ({ id: m.user_id, label: m.pseudo, sub: m.role === 'gourou' ? 'gourou' : undefined }));
+    .map((m) => ({ id: m.user_id, label: m.pseudo, sub: m.role === 'gourou' ? 'capitaine' : undefined }));
   return (
     <>
       {chosen.length > 0 ? (
