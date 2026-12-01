@@ -11,7 +11,7 @@ Pourquoi c'est important : avec le dossier [`supabase/migrations/`](../supabase/
 | Règle | Pourquoi |
 |---|---|
 | Un fichier par changement, jamais modifié une fois appliqué | Si on corrige, on ajoute un nouveau fichier (ex : `member_total_strict` corrige `scores_spectateurs`) |
-| Le nom commence par la date et l'heure (`20261130192542_sorties_run_club.sql`) | Les fichiers se lisent dans l'ordre. Ici, chaque nom est **exactement** la version enregistrée dans Supabase (vérifié le 30/11 : 19 fichiers = 19 versions en base) |
+| Le nom commence par la date et l'heure (`20261130192542_sorties_run_club.sql`) | Les fichiers se lisent dans l'ordre. Ici, chaque nom est **exactement** la version enregistrée dans Supabase (vérifié le 01/12 à 20h30 : 28 fichiers = 28 versions en base) |
 | Ajouts seulement | La base est partagée avec la version `kill-km` (`piste`) : on ajoute des tables et des fonctions, on n'en supprime ni n'en renomme aucune |
 
 Comment ajouter un changement : on écrit le SQL, on l'applique dans Supabase (outil `apply_migration` ou SQL Editor), et on range le même fichier dans `supabase/migrations/` avec la version donnée par Supabase. Puis un test dans [`supabase/tests/`](../supabase/tests) prouve que ça marche.
@@ -37,7 +37,7 @@ Une seule base Supabase sert la préprod et la prod (projet gratuit). C'est une 
 |---|---|
 | Repo `Go_ippo` | Créé le 30/11, code poussé sur `main` et `dev` : https://github.com/baroncegeoffrey-wq/Go_ippo |
 | Prod | Publique depuis le 01/12. Premier lot fusionné le 01/12 à 1h43 (PR #1). Prévisualisations réservées à l'équipe Netlify |
-| Site Netlify `go-ippo` | Créé le 30/11 (réglages dans [`netlify.toml`](../netlify.toml), variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY`). Prod : https://go-ippo.netlify.app. Préprod : https://deploy-preview-1--go-ippo.netlify.app |
+| Site Netlify `go-ippo` | Créé le 30/11 (réglages dans [`netlify.toml`](../netlify.toml), variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY`). Prod : https://go-ippo.netlify.app. Préprod : https://deploy-preview-2--go-ippo.netlify.app |
 | Bon à savoir | Netlify ne reconstruit la préprod que si le dossier `app/` a changé : un commit qui ne touche que les docs ne lance pas de build (gratuit, et normal) |
-| Migrations | 19 fichiers alignés sur la base |
+| Migrations | 28 fichiers alignés sur la base (01/12) |
 | Version `kill-km` (sectes) | Intacte sur la branche `piste`, toujours en ligne |
