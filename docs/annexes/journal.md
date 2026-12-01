@@ -329,3 +329,11 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Questionnaire public `/questionnaire` (11 questions, sans compte) et page admin `/admin-questionnaire` (barres + réponses libres + contacts). Test 17, 7/7.
 - Ce que les coureurs réclament ailleurs : ajouté à [`avis-concurrents.md`](avis-concurrents.md).
 - Pour partager le questionnaire : le site doit être public (aujourd'hui « Private » sur Netlify) et la prod à jour (merge dans `main`).
+
+## 01/12, 2h : mode sombre, e2e en CI, contrôle final
+
+- Mode sombre (Réglages > Affichage sur le web, réglage du téléphone sur Android). Vérifié sur l'accueil, une course, Quartiers, la page d'entrée et le questionnaire.
+- Tests : unitaires 24/24, intégration OK, **end-to-end qui tourne enfin en CI** (le site est construit sur la machine de test) : 3/3 sans compte, 3 « connectés » en attente des secrets. SQL relancés : 12 (16/16), 13 (7/7), 15 (13/13), 16 (8/8), 17 (7/7).
+- Sortie de démo ajoutée dans « Les Moines du Fractionné » ([`seed/sortie_demo.sql`](../../supabase/seed/sortie_demo.sql)).
+- En attente de Geoffrey : la migration `sorties_plus_objectif` (sorties « débutants » / « entre femmes », « couru ensemble », objectif du mois) demande une confirmation dans Supabase ; le code de l'écran est prêt mais pas poussé tant qu'elle n'est pas appliquée.
+- Trouvé au contrôle : **les 4 comptes jury n'ont pas de mot de passe** (impossible de se connecter) ; le site est privé sur Netlify ; la prod est restée sur la version du 30/11.
