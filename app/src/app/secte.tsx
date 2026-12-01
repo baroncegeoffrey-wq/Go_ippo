@@ -12,7 +12,7 @@ import { Chat } from '../components/Chat';
 import { CityOutings, Outings } from '../components/Outings';
 import { ClubFeed } from '../components/Social';
 import { SecteRanking } from '../components/SecteRanking';
-import { Avatar, ClubStatsHeader, MemberBoard } from '../components/ClubStats';
+import { Avatar, ClubStatsHeader } from '../components/ClubStats';
 import { ClubSettings } from './secte-reglages';
 import { StartPicker, useStart } from '../components/StartPicker';
 import {
@@ -265,16 +265,11 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         ]} value={tab} onChange={setTab} />
       </View>
       {tab === 'membres' ? (<>
-        <TabIntro>Qui court dans le club, qui est en forme ce mois-ci, et le rang du club face aux autres.</TabIntro>
-        {/* mis en page comme le profil (retour Geoffrey 01/12) : chiffres + classement à gauche, fil et membres à droite, listes de 5 qui défilent */}
-        <Columns left={<>
-          <ClubStatsHeader secteId={s.secte.id} members={s.members.length} city={clubCities.data?.get(s.secte.id) ?? null} />
-          <MemberBoard me={me} />
-        </>} right={<>
-        {gourou ? (
+        <TabIntro>Le club en chiffres, les derniers runs de chacun et tous les membres. Le classement est dans l'onglet Classement.</TabIntro>
+        {/* retour Geoffrey 01/12 : chiffres comme le profil en haut, puis fil à gauche et membres à droite, listes de 5 qui défilent */}
+        {gourou && pending.length > 0 ? (
           <>
             <H2>Veulent entrer <Text style={{ color: C.accent }}>{pending.length || ''}</Text></H2>
-            {pending.length === 0 ? <Serif color={C.dim}>Personne à la porte. Fais tourner le nom de ton club.</Serif> : null}
             <ScrollList items={pending} keyOf={(r) => r.id} rows={3} rowH={140} render={(r) => (
               <View style={st.req}>
                 <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'nowrap' }}>
@@ -290,8 +285,9 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
             )} />
           </>
         ) : null}
-          <ClubFeed me={me} />
-          <Text style={st.h}>Les {s.members.length} membres</Text>
+        <ClubStatsHeader secteId={s.secte.id} members={s.members.length} city={clubCities.data?.get(s.secte.id) ?? null} />
+        <Columns ratio={1} left={<ClubFeed me={me} />} right={<>
+          <Text style={[st.h, { marginTop: 0 }]}>Les {s.members.length} membres</Text>
           <Text style={st.sub}>{gourous.length > 1 ? `${gourous.length} capitaines gèrent le club` : 'Le capitaine gère le club'}{gourou && gourous.length < 3 ? ' (jusqu\'à 3 : nomme-les ici)' : ''}.</Text>
           {s.members.length > 5 ? <SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /> : null}
           {dq && shownMembers.length === 0 ? <P dim>Aucun membre avec ce nom.</P> : null}
@@ -351,8 +347,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
       {tab === 'chat' ? <SecteChat members={s.members} /> : null}
       {tab === 'classement' ? (
         <View style={{ marginTop: 16 }}>
-          <TabIntro>Les clubs classés sur leurs km des 30 derniers jours (ou leurs défis gagnés), dans ta ville ou en France. Chaque km de chaque membre compte, l'allure jamais.</TabIntro>
-          <SecteRanking />
+          <SecteRanking me={me} />
         </View>
       ) : null}
       {tab === 'reglages' ? (

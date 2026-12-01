@@ -71,6 +71,8 @@ export function ClubStatsHeader({ secteId, members, city: chosenCity }: { secteI
   );
 }
 
+export const ordinal = ord;
+
 export function MemberBoard({ me }: { me?: string }) {
   const { data, error } = useLoad(() => rpc<MemberStat[]>('club_member_stats'));
   if (error || !data || data.length === 0) return null; // fonction pas encore appliquée : on n'affiche rien
@@ -79,8 +81,7 @@ export function MemberBoard({ me }: { me?: string }) {
   const mine = list.find((m) => m.user_id === me);
   return (
     <View style={{ marginBottom: 26 }}>
-      <Text style={s.h}>Classement du club</Text>
-      <Text style={s.sub}>Sur 30 jours. Les km comptent, l'allure non.{mine ? ` Tu es ${ord(ranks.get(mine.user_id)!)} sur ${list.length}.` : ''}</Text>
+      {mine ? <Text style={s.me}>Tu es {ord(ranks.get(mine.user_id)!)} sur {list.length}, avec {km(mine.km30_m)} km.</Text> : null}
       <ScrollList items={list} keyOf={(m) => m.user_id} rows={5} rowH={60}
         render={(m) => <BoardRow m={m} rank={ranks.get(m.user_id)!} me={m.user_id === me} />} />
     </View>
@@ -117,10 +118,11 @@ const s = StyleSheet.create({
   palmCell: { flex: 1, backgroundColor: C.dark, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16 },
   palmN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, lineHeight: 42, letterSpacing: -1.5, color: C.white, ...wide(125) },
   palmL: { fontFamily: F.body, fontWeight: '700', fontSize: FS.btn, color: C.white, marginTop: 2 },
+  me: { fontFamily: F.serif, fontSize: FS.md, color: C.accent, marginBottom: 10 },
   h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(110) },
   sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8, paddingRight: 8 },
-  rowMe: { backgroundColor: C.panel, marginHorizontal: -8, paddingHorizontal: 8, borderRadius: R.sq, borderTopColor: 'transparent' },
+  rowMe: { backgroundColor: C.panel, marginHorizontal: -8, paddingLeft: 8, paddingRight: 16, borderRadius: R.sq, borderTopColor: 'transparent' },
   rk: { width: 30, textAlign: 'center', fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent },
   av: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   avT: { fontFamily: F.display, fontWeight: '900', fontSize: FS.sm },
@@ -131,3 +133,6 @@ const s = StyleSheet.create({
   km: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.text },
   kmU: { fontFamily: F.body, fontWeight: '600', fontSize: FS.xs, color: C.dim },
 });
+
+/** mêmes lignes pour le classement des clubs */
+export const rowStyles = s;
