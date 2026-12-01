@@ -21,8 +21,9 @@ import {
 } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { sameCity, useClubCities, useMyCity } from '../lib/city';
-import { type Challenge, useLoad } from '../lib/data';
-import { courseName, dateShort, dateTime, MODE_LABEL } from '../lib/format';
+import { type Challenge, getTeamScores, useLoad } from '../lib/data';
+import { courseName, dateShort, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
+import { universe } from '../lib/universes';
 import { errMsg, rpc, supabase } from '../lib/supabase';
 import { C, F, FS, R, wide } from '../lib/theme';
 import { SecteBanner, UniversePicker } from '../components/SecteUniverse';
@@ -242,14 +243,15 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
 
   // défis reçus en attente de ta réponse : toujours affichés ; le reste (historique) : les 3 derniers
   const toAnswer = s.duels.filter((d) => d.direction === 'recu' && d.status === 'propose');
-  const history = s.duels.filter((d) => !toAnswer.includes(d)).sort((a, b) => b.week_start.localeCompare(a.week_start)).slice(0, 3);
+  // le défi en cours a sa carte en haut : pas de doublon dans l'historique
+  const history = s.duels.filter((d) => !toAnswer.includes(d) && d.status !== 'accepte' && d.status !== 'lance').sort((a, b) => b.week_start.localeCompare(a.week_start)).slice(0, 3);
   const missionBusy = s.duels.some((d) => d.status === 'accepte') || s.mission_entry?.status === 'en_attente';
 
   return (
     <Screen>
       <View style={{ height: 20 }} />
-      <SecteBanner name={s.secte.name} color={s.secte.color} description={s.secte.description}
-        right={`${clubCities.data?.get(s.secte.id) ? `${clubCities.data.get(s.secte.id)}, ` : ''}${s.members.length} membre${s.members.length > 1 ? 's' : ''}. ${gourou ? 'Tu es capitaine.' : 'Tu es membre.'}`} />
+      <SecteBanner compact name={s.secte.name} color={s.secte.color} description={s.secte.description}
+        right={`${clubCities.data?.get(s.secte.id) ? `${clubCities.data.get(s.secte.id)}, ` : ''}${s.members.length} membre${s.members.length > 1 ? 's' : ''}, ${gourou ? 'tu es capitaine' : 'tu es membre'}`} />
       {/* plus de roue dans la cartouche (retour Max 01/12 : un membre croyait gérer le club) : les réglages sont un onglet */}
 
       {/* Onglets (retour de Geoffrey 30/11) : plus de long défilement, chaque partie de la secte a son onglet */}
@@ -315,10 +317,8 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
       {tab === 'courses' ? (<>
         <TabIntro>Les défis entre clubs : ton club contre un autre sur une semaine, le plus de km cumulés gagne.</TabIntro>
 
-        {/* ---- Mission divine ---- */}
-        <Cartouche bg={C.accent} title={'Défi\nentre clubs'}
-          text="Pour le fun et la motivation : ton club contre un autre pendant 7 jours, celui qui cumule le plus de km gagne. Prépare-le pendant la semaine, il démarre lundi à minuit. Sans adversaire, il est annulé."
-          add={gourou && !missionBusy ? { label: missionOpen ? 'Fermer le formulaire' : 'Préparer un défi entre clubs', open: missionOpen, onPress: () => setMissionOpen(!missionOpen) } : undefined} />
+        {/* refonte 01/12 : défi en cours en carte à bandeau, lancer un défi clairement, historique en lignes communes */}
+        <LiveDefi secteId={s.secte.id} />
         {toAnswer.map((d) => <DuelCard key={d.id} d={d} gourou={gourou} members={s.members} reload={reload} />)}
         {s.mission_entry ? (
           <Card>
@@ -330,12 +330,26 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
             {gourou && s.mission_entry.status === 'en_attente' ? <Button label="Se retirer" small variant="ghost" color={C.dim} style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={async () => { await rpc('unregister_mission'); reload(); }} /> : null}
           </Card>
         ) : null}
-        {gourou && missionBusy ? <P dim style={{ marginBottom: 10 }}>Ton défi entre clubs de lundi est déjà calé.</P> : null}
-        {gourou && !missionBusy && missionOpen ? <MissionForm s={s} onClose={() => setMissionOpen(false)} reload={reload} /> : null}
+        <Text style={st.h}>Lancer un défi</Text>
+        <Text style={st.sub}>Ton club contre un autre pendant 7 jours : le plus de km cumulés gagne. Il démarre lundi à minuit ; sans adversaire, il est annulé.</Text>
+        {gourou ? (
+          missionBusy ? <P dim style={{ marginBottom: 10 }}>Ton défi de lundi est déjà calé.</P>
+            : missionOpen ? <MissionForm s={s} onClose={() => setMissionOpen(false)} reload={reload} />
+              : <Button label="Choisir un adversaire" color={C.accent} style={{ alignSelf: 'flex-start', marginBottom: 10 }} onPress={() => setMissionOpen(true)} />
+        ) : <P dim style={{ marginBottom: 10 }}>C'est le capitaine qui lance les défis. Pousse-le dans le chat !</P>}
         {history.length > 0 ? (
           <>
-            <Text style={st.subHead}>Derniers défis</Text>
-            {history.map((d) => <DuelCard key={d.id} d={d} gourou={gourou} members={s.members} reload={reload} />)}
+            <Text style={[st.h, { marginTop: 18 }]}>Derniers défis</Text>
+            {history.map((d) => d.status === 'propose' ? <DuelCard key={d.id} d={d} gourou={gourou} members={s.members} reload={reload} /> : (
+              <Pressable key={d.id} accessibilityRole="link" onPress={() => openSecte(d.opponent.id)} style={({ pressed }) => [rowSt.row, pressed && { opacity: 0.6 }]}>
+                <Avatar pseudo={d.opponent.name} color={universe(d.opponent.color).deep} ink={C.cream} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={rowSt.name} numberOfLines={1}>{d.direction === 'recu' ? 'Défiés par ' : 'Contre '}{d.opponent.name}</Text>
+                  <Text style={rowSt.meta}>Semaine du {dateShort(d.week_start)}, {d.team_size} contre {d.team_size}</Text>
+                </View>
+                <StatusBadge status={d.status} />
+              </Pressable>
+            ))}
           </>
         ) : null}
 
@@ -355,6 +369,46 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         </View>
       ) : null}
     </Screen>
+  );
+}
+
+/** Défi entre clubs en cours : même carte à bandeau orange que les courses */
+function LiveDefi({ secteId }: { secteId: string }) {
+  const { data } = useLoad(async () => {
+    const { data: list } = await supabase.from('challenges').select('*').eq('status', 'en_cours').eq('mode', 'mission_divine');
+    const cs = (list ?? []) as Challenge[];
+    const scores = await getTeamScores(cs.map((c) => c.id));
+    return cs.map((c) => ({ c, teams: scores.filter((t) => t.challenge_id === c.id).sort((a, b) => b.total_m - a.total_m) }))
+      .filter((x) => x.teams.some((t) => t.secte_id === secteId));
+  }, [secteId]);
+  if (!data?.length) return null;
+  return (
+    <>
+      <Text style={st.h}>Défi en cours</Text>
+      {data.map(({ c, teams }) => {
+        const us = teams.find((t) => t.secte_id === secteId)!;
+        const them = teams.find((t) => t.secte_id !== secteId);
+        const gap = them ? us.total_m - them.total_m : 0;
+        return (
+          <Pressable key={c.id} accessibilityRole="button" onPress={() => router.push(`/course/${c.id}`)} style={st.defi}>
+            <View style={st.defiBand}>
+              <Text style={st.defiDay} numberOfLines={1}>CONTRE {(them?.team_name ?? '…').toUpperCase()}</Text>
+              <Text style={st.defiDay}>FIN DANS {timeLeft(c.ends_at).toUpperCase()}</Text>
+            </View>
+            <View style={{ padding: 16, gap: 4 }}>
+              {[us, them].filter(Boolean).map((t) => (
+                <View key={t!.team_id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={[rowSt.name, t !== us && { color: C.dim, fontWeight: '600' }]}>{t!.team_name}</Text>
+                  <Text style={rowSt.km}>{km(t!.total_m)}<Text style={rowSt.kmU}> km</Text></Text>
+                </View>
+              ))}
+              <Text style={[st.sub, { marginTop: 6, marginBottom: 0 }]}>{gap > 0 ? `Vous menez de ${km(gap)} km. Tenez bon.` : gap < 0 ? `${km(-gap)} km à reprendre. Chaque run compte.` : 'Égalité parfaite. À vous de jouer.'}</Text>
+              <Text style={st.more}>Voir le défi et le chat ›</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </>
   );
 }
 
@@ -550,6 +604,10 @@ const st = StyleSheet.create({
   two: { flexDirection: 'row', gap: 8 },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8, paddingRight: 8 },
   acts: { flexDirection: 'row', gap: 14, marginTop: 3 },
+  defi: { backgroundColor: C.panel, borderRadius: R.card, overflow: 'hidden', marginBottom: 18 },
+  defiBand: { backgroundColor: C.accent, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+  defiDay: { fontFamily: F.display, fontWeight: '900', fontSize: FS.btn, color: C.cream, letterSpacing: 0.4, flexShrink: 1, ...wide(115) },
+  more: { fontFamily: F.body, fontWeight: '800', fontSize: FS.sm, color: C.accent, marginTop: 10 },
   act: { fontFamily: F.body, fontWeight: '700', fontSize: FS.xs, paddingVertical: 2 },
   capTag: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.khaki, letterSpacing: 0.4 },
   h: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },

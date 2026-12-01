@@ -13,6 +13,7 @@ export type TeamScore = {
   team_name: string;
   team_color: string;
   total_m: number;
+  secte_id?: string | null;
   rank: number;
 };
 

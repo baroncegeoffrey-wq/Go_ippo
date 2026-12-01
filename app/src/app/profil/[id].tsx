@@ -88,12 +88,13 @@ export default function ProfilPage() {
     setAllRuns(p!.is_me ? await rpc<Run[]>('my_runs') : p!.runs ?? []);
   }
   // le pseudo tient sur une ligne : la taille baisse pour les pseudos longs
-  const nameSize = Math.min(34, (Math.min(width, 1080) - 40 - 56) / (p.pseudo.length * 1.0));
+  const nameSize = Math.min(34, (Math.min(width, 1080) - 40 - 56 - 70) / (p.pseudo.length * 1.0));
 
   return (
     <Screen>
       {!p.is_me ? <BackButton /> : null}
       <View style={[s.head, !p.is_me && { paddingTop: 12 }]}>
+        <View style={s.me}><Text style={s.meT}>{p.pseudo.charAt(0).toUpperCase()}</Text></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           {/* le nom en premier, le club en sous-titre (retour Max 01/12 : même ordre que les autres pages) */}
           <Text style={[s.name, { fontSize: nameSize, lineHeight: nameSize }]}>{p.pseudo.toUpperCase()}</Text>
@@ -135,7 +136,13 @@ export default function ProfilPage() {
           <View style={{ marginTop: 26 }}>
             <Tabs items={[{ id: 'week' as const, label: 'Semaine' }, { id: 'month' as const, label: 'Mois' }, { id: 'year' as const, label: 'Année' }]} value={view} onChange={setView} />
             <Serif size={17} color={C.dim} style={{ marginTop: 10, marginBottom: 12 }}>{chart.caption}</Serif>
-            {chart.values.length ? (
+            {/* période sans km : une phrase utile plutôt qu'un graphique vide (retour Geoffrey 01/12) */}
+            {chart.values.length && chart.values.every((v) => v === 0) ? (
+              <View style={s.emptyWeek}>
+                <Text style={s.runDay}>{view === 'week' ? 'Pas encore de run cette semaine.' : view === 'month' ? 'Pas encore de run ce mois-ci.' : 'Pas encore de run cette année.'}</Text>
+                <Text style={[s.runMeta, { fontSize: FS.sm }]}>{p.runs?.[0] ? `${p.is_me ? 'Ton' : 'Son'} dernier run : ${dayLabel(p.runs[0].started_at).toLowerCase()}, ${km(p.runs[0].distance_m)} km.` : ''}{p.is_me && view === 'week' ? ' Un run avant dimanche soir et ta série continue.' : ''}</Text>
+              </View>
+            ) : chart.values.length ? (
               <Bars key={view} values={chart.values} labels={chart.labels} highlight={chart.hi} height={106} gap={chart.gap} />
             ) : <P dim>Graphique bientôt disponible.</P>}
           </View>
@@ -220,7 +227,7 @@ function FollowBar({ p, reload }: { p: Profile; reload: () => void }) {
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingTop: 24, marginBottom: 18 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 24, marginBottom: 18 },
   name: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, lineHeight: 34, letterSpacing: -1.5, color: C.text, marginTop: 2, ...wide(125) },
   totals: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 2, borderTopColor: C.text, borderBottomWidth: 1, borderBottomColor: C.line },
   total: { width: '50%', paddingVertical: 14 },
@@ -242,5 +249,8 @@ run: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-betwee
   runMeta: { fontFamily: F.body, fontSize: FS.xs, color: C.dim, marginTop: 2 },
   runKm: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.text },
   runU: { fontFamily: F.body, fontWeight: '600', fontSize: FS.xs, color: C.dim },
+  emptyWeek: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, gap: 4 },
+  me: { width: 58, height: 58, borderRadius: 29, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' },
+  meT: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, color: C.cream, ...wide(120) },
   club: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.accent, marginTop: 6 },
 });
