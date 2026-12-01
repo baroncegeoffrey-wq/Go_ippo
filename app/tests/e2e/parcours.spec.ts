@@ -11,7 +11,7 @@ test('la page d\'entrée : un seul bouton, le principe en 3 étapes, puis le for
   await expect(page.getByText('Retrouvez-vous')).toBeVisible();
   // le formulaire n'apparaît qu'après le clic
   await expect(page.getByPlaceholder('toi@mail.com')).toHaveCount(0);
-  await page.getByText('J\'ai déjà un compte').first().click();
+  await page.getByText('Je me lance').first().click();
   await expect(page.getByPlaceholder('toi@mail.com')).toBeVisible();
   await expect(page.getByText('Mot de passe oublié ?')).toBeVisible();
 });
@@ -46,8 +46,9 @@ test.describe('coureur connecté', () => {
   test('accueil, puis suivre une course en cours depuis l\'onglet Courses', async ({ page }) => {
     await page.getByRole('tab', { name: 'Courses' }).click();
     await expect(page.getByText('En ce moment')).toBeVisible();
-    await page.getByText(/défi entre clubs/i).first().click();
-    await expect(page.getByText('Classement')).toBeVisible();
+    // page Courses refaite le 01/12 : on ouvre la première course de « En ce moment »
+    await page.getByRole('button', { name: /^Suivre / }).first().click();
+    await expect(page.getByText('Classement').first()).toBeVisible();
   });
 
   test('Quartiers s\'ouvre sur une ville avec sa légende, et la recherche de coureur filtre', async ({ page }) => {
@@ -57,9 +58,9 @@ test.describe('coureur connecté', () => {
     await expect(page.getByText('Romain').first()).toBeVisible();
   });
 
-  test('sans club : la page Club propose de rejoindre et montre le classement des clubs', async ({ page }) => {
+  test('sans club : la page Club propose de rejoindre les clubs existants', async ({ page }) => {
     await page.getByRole('tab', { name: 'Club' }).click();
     await expect(page.getByText('Rejoindre un club')).toBeVisible();
-    await expect(page.getByText('Classement des clubs')).toBeVisible();
+    await expect(page.getByText('Les Moines du Fractionné').first()).toBeVisible();
   });
 });
