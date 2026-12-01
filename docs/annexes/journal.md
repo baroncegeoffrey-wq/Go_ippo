@@ -361,7 +361,12 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 
 ## 01/12, 4h15-5h : décisions de Geoffrey appliquées (branche `retours-max`)
 
-- **Ton bienveillant** partout (Quartiers, chat, défis) : [`docs/specs/ton.md`](../specs/ton.md).
+- **Ton bienveillant** partout (Quartiers, chat, défis) : [`docs/specs/ton.md`](../specs/ton.md). Corrigé ensuite : « bienveillant, mais compétitif » (couronne et « détrôner » gardés).
 - **Ville représentée** par chaque coureur et chaque club, **mode En déplacement**, villes des courses ouvertes, sorties ouvertes aux coureurs de passage : [`docs/specs/localisation.md`](../specs/localisation.md).
 - **Chat V1** : mots masqués, mentions, signalement, vue admin : [`docs/specs/chat.md`](../specs/chat.md).
 - Tests unitaires 29/29 (5 nouveaux pour le chat). SQL complété dans `supabase/a-appliquer/` (sections 5 à 9 + policy admin), test SQL complété. Toujours rien d'appliqué ni de fusionné.
+
+## 01/12, 4h30 : branche `retours-max` fusionnée dans `dev`
+
+- Ton : « bienveillant, mais compétitif » (Geoffrey) : Quartiers garde la couronne et « détrôner », le chat invite à chambrer gentiment.
+- SQL `supabase/a-appliquer/20261201_retours_max.sql` : **pas encore appliqué** (Supabase a demandé une confirmation à 4h30, personne pour répondre). Les écrans qui en dépendent se cachent tant qu'il manque. À appliquer, tester (19), ranger dans `migrations/`, puis merger en prod.

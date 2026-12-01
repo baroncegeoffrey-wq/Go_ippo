@@ -85,10 +85,10 @@ export default function Secteurs() {
   const list = full.data ?? [];
   const god = list[0];
   const meRow = list.find((r) => r.user_id === me);
-  // ton bienveillant (décision de Geoffrey, 01/12) : on encourage, on ne détrône personne
+  // ton : bienveillant mais compétitif (décision de Geoffrey, 01/12 à 4h) ; on garde la couronne et « détrôner »
   const gap = !god ? null : !meRow ? `Lance un run qui démarre à ${zoneName ?? city} pour entrer dans ce classement.`
-    : meRow.rank === 1 ? 'Tu mènes ici ce mois-ci, bravo.'
-    : `Encore ${km(god.total_m - meRow.total_m + 1)} km et tu passes devant ${god.pseudo}.`;
+    : meRow.rank === 1 ? 'Tu règnes ici. Tiens la couronne !'
+    : `Il te manque ${km(god.total_m - meRow.total_m + 1)} km pour détrôner ${god.pseudo}.`;
   const shown = rq.trim() ? list.filter((r) => norm(r.pseudo).includes(norm(rq))) : list.slice(1);
   /** pour « Mes positions » : écart avec la couronne d'un secteur où je suis classé */
   const zoneOf = (c: string, d: string | null) => all.find((z) => z.city === c && z.district === (d ?? c));
@@ -173,7 +173,7 @@ export default function Secteurs() {
             <Text style={[s.posRank, m.rank === 1 && { color: C.white }]}>{m.rank === 1 ? '1er' : `${m.rank}e`}</Text>
             <Mono style={m.rank === 1 ? { color: C.white } : { color: C.text }}>
               {m.district ?? m.city}, {km(m.total_m)} km
-              {m.rank > 1 && zoneOf(m.city, m.district)?.top[0] ? `, à ${km(zoneOf(m.city, m.district)!.top[0].total_m - m.total_m + 1)} km de la 1re place` : ''}
+              {m.rank > 1 && zoneOf(m.city, m.district)?.top[0] ? `, à ${km(zoneOf(m.city, m.district)!.top[0].total_m - m.total_m + 1)} km de la couronne` : ''}
             </Mono>
           </View>
         ))}
@@ -221,7 +221,7 @@ export default function Secteurs() {
         <View style={{ paddingTop: 24 }}>
           <Title>Quartiers</Title>
           <Serif color={C.accent} style={{ marginTop: 8, marginBottom: 22 }}>
-            {city ? `${city} : qui court le plus ici ?` : 'Le plus de km sur 30 jours devient la légende.'}{'\n'}<Text style={{ color: C.dim, fontSize: 17 }}>Chaque run compte pour le quartier où il démarre. Pour le fun, rien d'obligatoire.</Text>
+            {city ? `${city} : qui règne ici ?` : 'Le plus de km sur 30 jours devient la légende.'}{'\n'}<Text style={{ color: C.dim, fontSize: 17 }}>Chaque run compte pour le quartier où il démarre. Pour le fun, rien d'obligatoire.</Text>
           </Serif>
         </View>
 

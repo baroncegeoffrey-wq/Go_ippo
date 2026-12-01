@@ -1,6 +1,6 @@
 # Spec · Le ton de Go Ippo
 
-> Retour de Max (01/12) : le vocabulaire guerrier venait de la version « sectes ». **Décision de Geoffrey (01/12, 4h) : ton bienveillant (direction A).** Appliqué sur la branche `retours-max` : Quartiers (« Tu mènes ici ce mois-ci, bravo », « Encore X km et tu passes devant Y », « à X km de la 1re place », « qui court le plus ici ? »), chat (« Dis bonjour, demande qui court ce week-end ! »), défis (« Vous les défiez », « Ce sera pour la prochaine ! »).
+> Retour de Max (01/12) : le vocabulaire guerrier venait de la version « sectes ». Décision de Geoffrey (01/12, 4h) : bienveillant d'abord, **puis corrigée le même soir : « bienveillant, mais compétitif »**. On garde la couronne et « détrôner » dans Quartiers (« qui règne ici ? », « Tu règnes ici. Tiens la couronne ! », « Il te manque X km pour détrôner Y », « à X km de la couronne ») ; le chat invite à chambrer gentiment (« chambrer, oui ; méchant, jamais »), le filtre de mots et le bouton Signaler gardent le cadre. Les défis gardent leur ton doux pour les annulations (« Ce sera pour la prochaine ! »).
 
 ## Ce qui reste du vocabulaire de compétition
 

@@ -21,7 +21,7 @@ Lancer la branche en local (`cd app && npx expo start --web`) ou la pousser sur 
 | 11 | Accueil | Cloche en haut à droite (messages non lus, sorties à répondre, demandes, défis, bravos) ; « Mes prochaines sorties » | Le « Bravo » n'apparaissait nulle part |
 | 12 | Profil | Nom en gros d'abord, club en dessous ; « Mes prochaines sorties » à droite | Ordre inversé |
 | 13 | Réglages | « Mes données » : télécharger (fichier JSON) | RGPD |
-| 14 | Quartiers, chat, défis | Ton bienveillant : « Tu mènes ici ce mois-ci », « Encore X km et tu passes devant… », plus de « trash talk » | Décision de Geoffrey |
+| 14 | Quartiers, chat, défis | Ton « bienveillant, mais compétitif » (décision finale de Geoffrey) : couronne et « détrôner » gardés dans Quartiers, chat « chambrer, oui ; méchant, jamais », défis annulés « Ce sera pour la prochaine ! » | Fait |
 | 15 | Un chat | Écrire « merde » : affiché « m**** » ; taper « @ » : suggestions de pseudos ; « Signaler » sous les messages des autres | Chat V1 |
 
 **Après avoir appliqué le SQL** (sinon ces blocs restent cachés) :
