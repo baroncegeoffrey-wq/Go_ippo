@@ -28,7 +28,7 @@ Les mots de passe sont donnés avec le rendu, pas dans le repo. Comptes créés 
 
 ## RLS : table par table
 
-RLS est **activée sur les 21 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
+RLS est **activée sur les 22 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
 
 | Table | Lecture | Écriture directe |
 |---|---|---|
@@ -41,6 +41,7 @@ RLS est **activée sur les 21 tables**. Règle générale : **lecture** par des 
 | `mission_duels`, `mission_duel_players`, `mission_entries`, `mission_entry_players` | Les deux sectes concernées et l'admin | Par fonctions (`challenge_secte`, `register_mission`…) |
 | `follows` | Les deux personnes concernées | Par fonctions (`follow_user`, `answer_follow`…) |
 | `feedback` | Son propre avis ; tous pour l'admin | Son propre avis |
+| `club_goals` | Les membres du club, l'admin | **Aucune**. Par `set_club_goal` (capitaine, 10 à 10 000 km) |
 | `interviews` | L'admin seulement | **Aucune**. Par `submit_interview`, ouverte aux visiteurs sans compte : réponses non vides, 6 000 caractères au plus, 30 réponses par minute au plus pour tout le site |
 | `channel_reads`, `run_cheers` | Ses propres lignes seulement | **Aucune**. Par fonctions (`mark_channel_read`, `toggle_cheer`) |
 | `outings`, `outing_rsvps` | Les membres du club de la sortie, et l'admin | **Aucune**. Par fonctions (`create_outing`, `answer_outing`, `cancel_outing`) |
@@ -51,7 +52,7 @@ RLS est **activée sur les 21 tables**. Règle générale : **lecture** par des 
 
 ## Les fonctions qui écrivent
 
-Les 71 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
+Les 73 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
 
 | Fonction | Ce qu'elle vérifie |
 |---|---|

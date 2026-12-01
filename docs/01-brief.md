@@ -44,7 +44,8 @@ Ce qu'ont montré les tests utilisateurs du 30/11 :
 | Tirage des équipes | **Équilibré** (30/11) : les coureurs sont classés par km des 8 dernières semaines, puis distribués en serpentin (1-2-3, 3-2-1…). Chaque équipe a des forts et des débutants ; au hasard entre nouveaux. Plus il y a d'historique, plus c'est juste |
 | L'effort de la semaine | Sur une course, on met en avant celui qui court le plus **par rapport à ses habitudes** (28 jours avant), pas celui qui court le plus |
 | Défi entre clubs | Club contre club, du lundi 00:00 au dimanche 23:59 (heure de Paris). Le capitaine défie un club ou s'inscrit au tirage |
-| **Sorties (nouveau)** | Le capitaine propose une sortie (date, lieu, distance, allure, ouverte aux familles ou non). Chaque membre répond « Je viens » ou « Pas cette fois » |
+| **Sorties (nouveau)** | Le capitaine propose une sortie (date, lieu, distance, allure, pour tout le monde, spéciale débutants ou entre femmes, ouverte aux familles ou non). Chaque membre répond « Je viens » ou « Pas cette fois ». Après la sortie : combien ont « couru ensemble » (un run à l'heure de la sortie) |
+| Objectif du mois | Une jauge commune : tous les km du club ce mois-ci. Le capitaine fixe le chiffre (par défaut 20 km par membre) |
 | Quartiers | Celui qui cumule le plus de km dans son quartier en devient la Légende |
 
 ## Ancien et nouveau vocabulaire
@@ -75,6 +76,11 @@ Le code garde les anciens noms : la base est partagée avec la version `piste`, 
 | US9 | capitaine | accepter ou refuser les demandes d'entrée | garder un club sympa | ✓ |
 | US10 | capitaine | défier un autre club sur une semaine | donner un objectif commun | ✓ |
 | US11 | coureur | voir le classement des clubs de ma ville | avoir envie de faire monter le sien | ✓ |
+| US13 | membre | voir tous mes chats et ce qui est non lu | ne rien rater | ✓ « Mes messages » |
+| US14 | membre | dire bravo au run d'un autre membre | encourager sans comparer | ✓ |
+| US15 | coureur | voir qui fait le plus d'effort par rapport à ses habitudes | ne pas me sentir le boulet | ✓ « L'effort de la semaine » |
+| US16 | capitaine | proposer une sortie « débutants » ou « entre femmes » et fixer un objectif du mois au club | rassurer et réunir | ✓ |
+| US17 | visiteur | répondre à un questionnaire sans compte | aider à construire l'appli | ✓ `/questionnaire` |
 | US12 | admin | lire les avis des testeurs, lancer ou finir une course pour la démo | piloter l'appli | ✓ |
 
 ## Hors MVP (plus tard)

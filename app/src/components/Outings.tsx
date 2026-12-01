@@ -11,10 +11,11 @@ import { Badge, Button, Chip, Empty, ErrorText, H2, Input, Loading, P, Row, Seri
 export type Outing = {
   id: string; title: string; starts_at: string; meeting_place: string; city: string | null; distance_m: number | null;
   pace: 'tranquille' | 'modere' | 'soutenu'; family: boolean; notes: string | null; status: 'prevue' | 'annulee';
-  captain: string | null; upcoming: boolean; yes: { user_id: string; pseudo: string }[]; no_count: number; my_answer: 'oui' | 'non' | null;
+  captain: string | null; upcoming: boolean; audience?: 'tous' | 'debutants' | 'femmes'; ran_together?: number | null; yes: { user_id: string; pseudo: string }[]; no_count: number; my_answer: 'oui' | 'non' | null;
 };
 
 const PACE: Record<Outing['pace'], string> = { tranquille: 'Tranquille, on papote', modere: 'Modéré', soutenu: 'Soutenu' };
+const AUDIENCE = { tous: 'Tout le monde', debutants: 'Spéciale débutants', femmes: 'Entre femmes' } as const;
 const HOURS = ['08:00', '09:30', '10:30', '12:30', '18:30', '19:30'];
 const DISTANCES = [5000, 8000, 10000];
 const tz = 'Europe/Paris';
@@ -32,6 +33,7 @@ export function Outings({ captain }: { captain: boolean }) {
       <Serif color={C.dim} size={17} style={{ marginBottom: 12 }}>
         Courir ensemble pour de vrai, quand tu en as envie. Pas obligé : les km comptent aussi quand chacun court de son côté.
       </Serif>
+      <ClubGoal captain={captain} />
       {captain && !open ? <Button label="+ Proposer une sortie" color={C.accent} style={{ alignSelf: 'flex-start', marginBottom: 16 }} onPress={() => setOpen(true)} /> : null}
       {captain && open ? <OutingForm onClose={() => setOpen(false)} onDone={() => { setOpen(false); reload(); }} /> : null}
       {loading ? <Loading /> : null}
@@ -46,7 +48,8 @@ export function Outings({ captain }: { captain: boolean }) {
           {past.map((o) => (
             <View key={o.id} style={s.past}>
               <Text style={s.pastTitle}>{o.title}</Text>
-              <P dim>{dayLabel(o.starts_at)}, {o.status === 'annulee' ? 'annulée' : `${o.yes.length} présent${o.yes.length > 1 ? 's' : ''}`}</P>
+              <P dim>{dayLabel(o.starts_at)}, {o.status === 'annulee' ? 'annulée' : `${o.yes.length} inscrit${o.yes.length > 1 ? 's' : ''}`}
+                {o.status !== 'annulee' && o.ran_together ? `, ${o.ran_together} ont couru ensemble ✓` : ''}</P>
             </View>
           ))}
         </>
@@ -70,6 +73,7 @@ function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reloa
         <Row style={{ gap: 6 }}>
           {o.distance_m ? <Badge label={`${km(o.distance_m, 0)} km`} /> : null}
           <Badge label={PACE[o.pace]} />
+          {o.audience && o.audience !== 'tous' ? <Badge label={AUDIENCE[o.audience]} color={C.accent} /> : null}
           {o.family ? <Badge label="Familles et poussettes bienvenues" color={C.khaki} /> : null}
           {o.pace === 'tranquille' ? <Badge label="Personne ne reste derrière" color={C.khaki} /> : null}
         </Row>
@@ -100,6 +104,7 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   const [dist, setDist] = useState<number | null>(5000);
   const [pace, setPace] = useState<Outing['pace']>('tranquille');
   const [family, setFamily] = useState(false);
+  const [audience, setAudience] = useState<'tous' | 'debutants' | 'femmes'>('tous');
   const [notes, setNotes] = useState('');
   const days = Array.from({ length: 10 }, (_, i) => i + 1);
   const startsAt = () => {
@@ -131,6 +136,10 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
       <Row style={{ marginBottom: 12 }}>
         {(Object.keys(PACE) as Outing['pace'][]).map((p) => <Chip key={p} label={PACE[p]} active={pace === p} onPress={() => setPace(p)} />)}
       </Row>
+      <P dim style={{ marginBottom: 6 }}>Pour qui ?</P>
+      <Row style={{ marginBottom: 12 }}>
+        {(Object.keys(AUDIENCE) as (keyof typeof AUDIENCE)[]).map((k) => <Chip key={k} label={AUDIENCE[k]} active={audience === k} onPress={() => setAudience(k)} />)}
+      </Row>
       <Row style={{ marginBottom: 12 }}>
         <Chip label={family ? 'Familles bienvenues ✓' : 'Ouverte aux familles et poussettes ?'} active={family} onPress={() => setFamily(!family)} />
       </Row>
@@ -141,7 +150,7 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
           onPress={async () => {
             await rpc('create_outing', {
               p_title: title.trim(), p_starts_at: startsAt(), p_meeting_place: place.trim(), p_city: city.trim() || null,
-              p_distance_m: dist, p_pace: pace, p_family: family, p_notes: notes.trim() || null,
+              p_distance_m: dist, p_pace: pace, p_family: family, p_notes: notes.trim() || null, p_audience: audience,
             });
             onDone();
           }} />
@@ -160,6 +169,9 @@ const s = StyleSheet.create({
   past: { borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10 },
   pastTitle: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.text },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
+  goal: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginBottom: 16, gap: 6 },
+  gBar: { height: 10, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden', marginVertical: 4 },
+  gFill: { height: 10, borderRadius: R.pill, backgroundColor: C.accent },
   form: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginBottom: 18 },
   formTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, marginBottom: 12, ...wide(115) },
 });
@@ -173,6 +185,37 @@ export function NextOuting() {
     <View style={{ marginTop: 28 }}>
       <Text style={s.kicker}>Prochaine sortie du club</Text>
       <OutingCard o={next} captain={false} reload={reload} />
+    </View>
+  );
+}
+
+type Goal = { target_m: number; done_m: number; is_set: boolean; days_left: number };
+
+/** L'objectif commun du mois : une jauge que tout le club remplit ensemble (pas un classement) */
+export function ClubGoal({ captain }: { captain: boolean }) {
+  const { data, reload } = useLoad(() => rpc<Goal | null>('my_club_goal'));
+  const [edit, setEdit] = useState(false);
+  const [val, setVal] = useState('');
+  if (!data) return null;
+  const pct = Math.min(100, Math.round((data.done_m / data.target_m) * 100));
+  const done = data.done_m >= data.target_m;
+  return (
+    <View style={s.goal}>
+      <Text style={s.kicker}>Objectif du club ce mois-ci</Text>
+      <Text style={s.title}>{km(data.done_m, 0)} / {km(data.target_m, 0)} km ensemble</Text>
+      <View style={s.gBar}><View style={[s.gFill, { width: `${pct}%` }]} /></View>
+      <P dim>{done ? 'Objectif atteint, bravo à toute la bande !' : `Encore ${km(data.target_m - data.done_m, 0)} km, il reste ${data.days_left} jour${data.days_left > 1 ? 's' : ''}. Chaque km de chacun compte.`}
+        {!data.is_set ? ' (Objectif proposé : 20 km par membre.)' : ''}</P>
+      {captain && !edit ? <Button label="Changer l'objectif" small variant="ghost" style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => { setVal(String(Math.round(data.target_m / 1000))); setEdit(true); }} /> : null}
+      {captain && edit ? (
+        <View style={{ marginTop: 8 }}>
+          <Input label="Objectif du mois, en km" value={val} onChangeText={(t) => setVal(t.replace(/[^0-9]/g, '').slice(0, 5))} keyboardType="number-pad" />
+          <View style={s.two}>
+            <Button label="Fermer" variant="ghost" small style={{ flex: 1 }} onPress={() => setEdit(false)} />
+            <Button label="Enregistrer" color={C.accent} small style={{ flex: 1 }} onPress={async () => { await rpc('set_club_goal', { p_target_km: Number(val) }); setEdit(false); reload(); }} />
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }

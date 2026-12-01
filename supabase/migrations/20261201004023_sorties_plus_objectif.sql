@@ -1,4 +1,4 @@
--- Go Ippo, 01/12 : ce que les coureurs réclament ailleurs.
+-- Go Ippo, 01/12 (version 20261201004023) : ce que les coureurs réclament ailleurs.
 -- 1. Sorties « débutants » ou « entre femmes » (choix du capitaine, sur l'honneur)
 -- 2. « Couru ensemble » : après une sortie, combien de présents ont vraiment couru à ce moment-là
 -- 3. L'objectif commun du club pour le mois (une jauge, pas un classement)

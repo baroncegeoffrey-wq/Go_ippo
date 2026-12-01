@@ -1,6 +1,6 @@
 # 2. Modèle de données · Go Ippo
 
-> Étape 2 de la démarche. État réel de la base au 30/11/2026 (21 tables, 16 migrations dans [`supabase/migrations/`](../supabase/migrations)). Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
+> Étape 2 de la démarche. État réel de la base au 30/11/2026 (22 tables, 16 migrations dans [`supabase/migrations/`](../supabase/migrations)). Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
 
 ## Les tables
 
@@ -25,6 +25,7 @@
 | `outings` | **Les sorties en vrai d'un club** (run club, 30/11) : titre, date et heure, point de rendez-vous, ville, distance, allure (`tranquille` / `modere` / `soutenu`), ouverte aux familles, statut (`prevue` / `annulee`) | `sectes`, `profiles` (créateur) |
 | `channel_reads` | Jusqu'où chaque joueur a lu chaque chat (pour « Mes messages » et les non-lus) | `profiles`, `channels` |
 | `run_cheers` | Les « Bravo » donnés sur le run d'un membre de son club (un par personne et par run) | `runs`, `profiles` |
+| `club_goals` | L'objectif commun du mois d'un club (km), fixé par un capitaine | `sectes`, `profiles` |
 | `interviews` | Les réponses au questionnaire public (personas) : réponses en JSON, contact facultatif, d'où vient le lien | aucune (anonyme) |
 | `outing_rsvps` | La réponse de chaque membre à une sortie : `oui` ou `non`, modifiable tant que la sortie n'a pas eu lieu | `outings`, `profiles` |
 
