@@ -92,7 +92,17 @@ export default function Login() {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(), password, options: { data: { pseudo: pseudo.trim() } },
       });
-      if (error) throw new Error(error.message);
+      if (error) {
+        // l'email a déjà un compte (test du 01/12 : on était sur « Créer » au lieu de « Me connecter ») :
+        // on bascule sur la connexion et on essaie tout de suite avec ce qui a été tapé
+        if (/already registered|already exists/i.test(error.message)) {
+          setMode('login');
+          const r = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+          if (r.error) throw new Error('Cet email a déjà un compte. Tape ton mot de passe et clique « Entrer ».');
+          return;
+        }
+        throw new Error(error.message);
+      }
       if (!data.session) setInfo('Compte créé. Valide le lien reçu par email, puis connecte-toi.');
     }
   }
@@ -115,6 +125,14 @@ export default function Login() {
 
   const form = (
     <View style={[s.form, { width: '100%', maxWidth: 420 }]}>
+      {mode !== 'forgot' ? (
+        <View style={s.switch} accessibilityRole="tablist">
+          {(['login', 'signup'] as const).map((m) => (
+            <Text key={m} accessibilityRole="tab" accessibilityState={{ selected: mode === m }} onPress={() => { setInfo(null); setMode(m); }}
+              style={[s.switchItem, mode === m && s.switchOn]}>{m === 'login' ? "J'ai un compte" : 'Je crée mon compte'}</Text>
+          ))}
+        </View>
+      ) : null}
       <Text style={s.formTitle}>{mode === 'signup' ? 'Bienvenue au club' : mode === 'login' ? 'Content de te revoir' : 'Mot de passe oublié'}</Text>
       {GOOGLE ? <Button label="Continuer avec Google" variant="ghost" onPress={google} /> : null}
       {GOOGLE ? (
@@ -227,6 +245,9 @@ function Step({ n, t, d, clip, poster, wide }: { n: string; t: string; d: string
 const s = StyleSheet.create({
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.cream, marginBottom: 18, ...wideFont(125) },
   big: { fontFamily: F.display, fontWeight: '900', color: C.cream, textTransform: 'uppercase', letterSpacing: -2, ...wideFont(125) },
+  switch: { flexDirection: 'row', backgroundColor: C.panel2, borderRadius: R.pill, padding: 4, marginBottom: 16 },
+  switchItem: { flex: 1, textAlign: 'center', paddingVertical: 10, borderRadius: R.pill, fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, overflow: 'hidden' },
+  switchOn: { backgroundColor: C.text, color: C.bg },
   form: { backgroundColor: C.bg, borderRadius: R.card, padding: 22 },
   formTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, textTransform: 'uppercase', marginBottom: 14, ...wideFont(115) },
   info: { fontFamily: F.body, fontSize: FS.sm, lineHeight: 21, color: C.khaki, fontWeight: '700', marginTop: 10 },

@@ -7,8 +7,8 @@ const password = process.env.TEST_PASSWORD;
 test('la page d\'entrée : un seul bouton, le principe en 3 étapes, puis le formulaire', async ({ page }) => {
   await page.goto('/login');
   await expect(page.getByText('Je me lance').first()).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText('Tu rejoins un club')).toBeVisible();
-  await expect(page.getByText('Et un jour, on se retrouve')).toBeVisible();
+  await expect(page.getByText('Rejoins un club')).toBeVisible();
+  await expect(page.getByText('Retrouvez-vous')).toBeVisible();
   // le formulaire n'apparaît qu'après le clic
   await expect(page.getByPlaceholder('toi@mail.com')).toHaveCount(0);
   await page.getByText('J\'ai déjà un compte').first().click();
