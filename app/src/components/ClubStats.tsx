@@ -64,8 +64,8 @@ export function ClubStatsHeader({ secteId, members, city: chosenCity }: { secteI
         </View>
       </View>
       <View style={s.palm}>
-        <View style={[s.palmCell, { backgroundColor: C.accent }]}><Text style={s.palmN}>{mine ? mine.wins : '…'}</Text><Text style={s.palmL}>défi{mine && mine.wins > 1 ? 's' : ''} gagné{mine && mine.wins > 1 ? 's' : ''}</Text></View>
-        <View style={s.palmCell}><Text style={s.palmN}>{mine ? losses : '…'}</Text><Text style={s.palmL}>défi{losses > 1 ? 's' : ''} perdu{losses > 1 ? 's' : ''}</Text></View>
+        <View style={s.palmCell}><Text style={s.palmN}>{mine ? mine.missions : '…'}</Text><Text style={s.palmL}>défi{mine && mine.missions > 1 ? 's' : ''} joué{mine && mine.missions > 1 ? 's' : ''}{mine && losses ? `, ${losses} perdu${losses > 1 ? 's' : ''}` : ''}</Text></View>
+        <View style={[s.palmCell, { backgroundColor: C.accent }]}><Text style={s.palmN}>{mine ? mine.wins : '…'}</Text><Text style={s.palmL}>victoire{mine && mine.wins > 1 ? 's' : ''}</Text></View>
       </View>
     </View>
   );
@@ -119,7 +119,7 @@ const s = StyleSheet.create({
   palmN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, lineHeight: 42, letterSpacing: -1.5, color: C.white, ...wide(125) },
   palmL: { fontFamily: F.body, fontWeight: '700', fontSize: FS.btn, color: C.white, marginTop: 2 },
   me: { fontFamily: F.serif, fontSize: FS.md, color: C.accent, marginBottom: 10 },
-  h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(110) },
+  h: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8, paddingRight: 8 },
   rowMe: { backgroundColor: C.panel, marginHorizontal: -8, paddingLeft: 8, paddingRight: 16, borderRadius: R.sq, borderTopColor: 'transparent' },

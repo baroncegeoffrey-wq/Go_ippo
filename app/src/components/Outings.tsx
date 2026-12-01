@@ -206,7 +206,8 @@ export function NextOuting() {
   if (!next) return null;
   return (
     <View style={{ marginTop: 28 }}>
-      <Text style={s.kicker}>Prochaine sortie du club</Text>
+      <H2 style={{ marginTop: 0, marginBottom: 4 }}>Prochaine sortie du club</H2>
+      <P dim style={{ marginBottom: 10 }}>Pour courir ensemble en vrai. Tu viens ?</P>
       <OutingCard o={next} captain={false} reload={reload} />
     </View>
   );

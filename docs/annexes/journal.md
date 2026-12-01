@@ -388,3 +388,12 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Actu : l'objectif du club a le même bandeau orange que les sorties (avec le % atteint).
 - Classement interne déplacé dans l'onglet Classement (sous-onglet « Dans le club », par défaut), classement des clubs au même design (rond coloré, km à droite, ton club surligné). Onglet Membres réorganisé : demandes en haut, chiffres, puis fil et membres côte à côte. Textes d'explication revus.
 - Membres : fil et liste des membres harmonisés (mêmes lignes avec rond et initiale que le classement), les deux listes démarrent à la même hauteur (recherche sous la liste).
+
+## 01/12 midi : audit et harmonisation
+
+- Une seule ligne de liste partout (rang, rond avec initiale, nom en gras, petite ligne grise, valeur à droite) : classement du club, classement des clubs, fil du club, membres, autres villes (Quartiers), derniers runs (Profil).
+- Un seul style de titre de section (celui de H2) : accueil (Mes messages, Prochaine sortie du club), club, profil.
+- Plus aucun lien souligné : club sur le profil (« Capitaine de … ›»), adversaire dans les défis.
+- Défis du club dans le même ordre que le profil : joués en noir, victoires en orange.
+- Actions du capitaine en petits liens sous le nom (Nommer capitaine, Retirer avec confirmation) : plus de boutons qui se chevauchent sur téléphone.
+- Audit fait en local avec les vraies données du compte jury gourou (lues en base), écran ordi et téléphone. À noter : aucun compte jury n'est inscrit à une course en cours, donc la page d'une course est vide pour le jury.

@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Chip, Columns, DataPanel, Empty, ErrorText, H2, Icon, Loading, Mono, Row, Screen, Serif, Title } from '../components/ui';
 import { useNavHeight } from '../components/NavBar';
+import { Avatar, rowStyles as rs } from '../components/ClubStats';
 import { useAuth } from '../lib/auth';
 import { sameCity, useMyCity } from '../lib/city';
 import { useLoad } from '../lib/data';
@@ -194,18 +195,21 @@ export default function Secteurs() {
         const god = gods.get(c);
         const on = c === city;
         return (
-          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`Voir ${c}`} onPress={() => pickCity(c)} accessibilityState={{ selected: on }} style={[s.cityRow, on && { backgroundColor: C.panel, borderLeftWidth: 4, borderLeftColor: C.accent }]}>
-            <View style={[s.cityHeat, { backgroundColor: bg }]}>
-              <Text style={[s.cityHeatN, { color: ink }]}>{i + 1}</Text>
-            </View>
+          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`Voir ${c}`} onPress={() => pickCity(c)} accessibilityState={{ selected: on }} style={({ pressed }) => [rs.row, on && rs.rowMe, pressed && { opacity: 0.6 }]}>
+            {/* même ligne que les classements du club (retour Geoffrey 01/12 : tout harmoniser) */}
+            <Text style={[rs.rk, i >= 3 && { color: C.dim }]}>{i + 1}</Text>
+            <Avatar pseudo={c} color={bg} ink={ink} />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.cityName} numberOfLines={1}>{c}{on ? '  ·  affichée' : ''}</Text>
-              <Text style={s.cityMeta}>{String(Math.round(total / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} km au total</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                <Text style={rs.name} numberOfLines={1}>{c}</Text>
+                {on ? <Text style={rs.tag}>affichée</Text> : null}
+              </View>
+              <Text style={rs.meta}>{String(Math.round(total / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} km au total</Text>
             </View>
             {god ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`Profil de ${god.pseudo}`} onPress={() => open(god.user_id)} style={{ alignItems: 'flex-end' }}>
-                <Text style={s.cityGod}>{god.pseudo.toUpperCase()}</Text>
-                <Text style={s.cityMeta}>{km(god.total_m)} km</Text>
+                <Text style={rs.km}>{god.pseudo}</Text>
+                <Text style={rs.meta}>légende, {km(god.total_m)} km</Text>
               </Pressable>
             ) : null}
           </Pressable>

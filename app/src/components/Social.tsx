@@ -29,7 +29,8 @@ export function Inbox() {
   const unread = data.reduce((a, b) => a + b.unread, 0);
   return (
     <View style={{ marginTop: 28 }}>
-      <Text style={s.kicker}>Mes messages{unread ? <Text style={{ color: C.accent }}>  {unread} non lu{unread > 1 ? 's' : ''}</Text> : null}</Text>
+      <Text style={s.h}>Mes messages{unread ? <Text style={{ color: C.accent }}> {unread}</Text> : null}</Text>
+      <Text style={s.sub}>{unread ? `${unread} message${unread > 1 ? 's' : ''} non lu${unread > 1 ? 's' : ''}.` : 'Tout est lu.'}</Text>
       {data.map((c) => (
         <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${c.title}${c.unread ? `, ${c.unread} non lus` : ''}`}
           onPress={() => router.push((c.kind === 'club' ? '/secte?onglet=chat' : `/course/${c.challenge_id}`) as never)}
@@ -65,8 +66,8 @@ export function ClubFeed({ me }: { me?: string }) {
         <View style={rs.row}>
           <Avatar pseudo={r.pseudo} color={r.user_id === me ? C.accent : C.panel} ink={r.user_id === me ? C.cream : C.text} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={rs.name} numberOfLines={1}>{r.pseudo} <Text style={s.ran}>a couru {km(r.distance_m)} km</Text></Text>
-            <Text style={rs.meta} numberOfLines={1}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
+            <Text style={rs.name} numberOfLines={1}>{r.pseudo}<Text style={s.ran}>  {km(r.distance_m)} km</Text></Text>
+            <Text style={rs.meta} numberOfLines={1}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
           </View>
           {r.user_id === me ? (
             r.cheers ? (
@@ -109,8 +110,8 @@ export function Streak() {
 }
 
 const s = StyleSheet.create({
-  ran: { fontFamily: F.body, fontWeight: '500', color: C.text },
-  h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(110) },
+  ran: { fontFamily: F.display, fontWeight: '900', color: C.accent },
+  h: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingRight: 6, borderTopWidth: 1, borderTopColor: C.line, minHeight: 68 },

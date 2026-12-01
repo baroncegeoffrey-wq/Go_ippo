@@ -292,21 +292,19 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
           <ScrollList key={dq} items={shownMembers} keyOf={(m) => m.user_id} rows={5} rowH={60} render={(m) => (
             <View style={rowSt.row}>
               <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : m.role === 'gourou' ? C.dark : C.panel} ink={m.user_id === me || m.role === 'gourou' ? C.cream : C.text} />
-              <Row style={{ flex: 1, minWidth: 0, gap: 6, alignItems: 'baseline' }}>
-                <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rowSt.name} />
-                {m.user_id === me ? <Text style={rowSt.tag}>toi</Text> : null}
-                {m.role === 'gourou' ? <Text style={rowSt.cap}>CAPITAINE</Text> : null}
-              </Row>
-              {gourou && m.role === 'gourou' && gourous.length > 1 ? (
-                <TextLink label={m.user_id === me ? 'Redevenir membre' : 'Rendre membre'} color={C.dim}
-                  onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: false })} />
-              ) : null}
-              {gourou && m.role !== 'gourou' ? (
-                <Row style={{ gap: 14 }}>
-                  {gourous.length < 3 ? <TextLink label="Capitaine" onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: true })} /> : null}
-                  <Button label="Retirer" confirm="Retirer ?" small variant="ghost" color={C.danger} onPress={() => act('remove_secte_member', { p_user_id: m.user_id })} />
-                </Row>
-              ) : null}
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+                  <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rowSt.name} />
+                  {m.user_id === me ? <Text style={rowSt.tag}>toi</Text> : null}
+                  {m.role === 'gourou' ? <Text style={rowSt.cap}>CAPITAINE</Text> : null}
+                </View>
+                {/* actions du capitaine en petits liens sous le nom : la ligne reste propre, même sur téléphone */}
+                {gourou && (m.role !== 'gourou' || gourous.length > 1) ? (
+                  <MemberActions captain={m.role === 'gourou'} self={m.user_id === me} canPromote={gourous.length < 3}
+                    onRole={(up) => act('set_gourou', { p_user_id: m.user_id, p_gourou: up })}
+                    onRemove={() => act('remove_secte_member', { p_user_id: m.user_id })} />
+                ) : null}
+              </View>
             </View>
           )} />
           {dq && shownMembers.length === 0 ? <P dim>Aucun membre avec ce nom.</P> : null}
@@ -357,6 +355,21 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         </View>
       ) : null}
     </Screen>
+  );
+}
+
+/** Liens du capitaine sous le nom d'un membre ; « Retirer » demande une confirmation */
+function MemberActions({ captain, self, canPromote, onRole, onRemove }: { captain: boolean; self: boolean; canPromote: boolean; onRole: (up: boolean) => void; onRemove: () => void }) {
+  const [sure, setSure] = useState(false);
+  const link = (label: string, onPress: () => void, color: string = C.dim) => (
+    <Text accessibilityRole="button" onPress={onPress} style={[st.act, { color }]}>{label}</Text>
+  );
+  if (captain) return <View style={st.acts}>{link(self ? 'Redevenir membre' : 'Rendre membre', () => onRole(false))}</View>;
+  return (
+    <View style={st.acts}>
+      {canPromote && !sure ? link('Nommer capitaine', () => onRole(true)) : null}
+      {sure ? <>{link('Oui, retirer', onRemove, C.danger)}{link('Annuler', () => setSure(false))}</> : link('Retirer', () => setSure(true), C.danger)}
+    </View>
   );
 }
 
@@ -536,8 +549,10 @@ const st = StyleSheet.create({
   reqName: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   two: { flexDirection: 'row', gap: 8 },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8, paddingRight: 8 },
+  acts: { flexDirection: 'row', gap: 14, marginTop: 3 },
+  act: { fontFamily: F.body, fontWeight: '700', fontSize: FS.xs, paddingVertical: 2 },
   capTag: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.khaki, letterSpacing: 0.4 },
-  h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, marginTop: 8, ...wide(110) },
+  h: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
   memberName: { fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text },
   tag: { fontFamily: F.serif, fontWeight: '400', fontSize: FS.md, color: C.accent },
@@ -550,7 +565,7 @@ const st = StyleSheet.create({
   clubStat: { fontFamily: F.body, fontSize: FS.sm, color: C.dim },
   clubStatN: { fontFamily: F.body, fontWeight: '800', color: C.text },
   secteName: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(120) },
-  secteLink: { textDecorationLine: 'underline' },
+  secteLink: {},
   label: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.text, marginBottom: 8 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderWidth: 1.5, borderColor: C.text, borderRadius: R.pill, paddingLeft: 16, paddingRight: 2, backgroundColor: C.bg },
   searchInput: { flex: 1, minHeight: 44, fontFamily: F.body, fontSize: FS.md, color: C.text, outlineStyle: 'none' } as object,

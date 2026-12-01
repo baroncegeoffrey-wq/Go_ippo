@@ -99,7 +99,7 @@ export default function ProfilPage() {
           <Text style={[s.name, { fontSize: nameSize, lineHeight: nameSize }]}>{p.pseudo.toUpperCase()}</Text>
           {p.secte ? (
             <Pressable accessibilityRole="link" onPress={() => (p.is_me ? router.navigate('/secte') : router.push(`/secte/${p.secte!.id}`))}>
-              <Serif color={C.accent} style={{ textDecorationLine: 'underline', marginTop: 6 }}>{role}</Serif>
+              <Text style={s.club}>{role} <Text style={{ color: C.dim }}>›</Text></Text>
             </Pressable>
           ) : <Serif color={C.accent} style={{ marginTop: 6 }}>{role}</Serif>}
           <Mono style={{ marginTop: 6, fontWeight: '500' }}>{p.followers_count} abonné{p.followers_count > 1 ? 's' : ''}, {p.following_count} suivi{p.following_count > 1 ? 's' : ''}{p.visibility === 'secret' ? ', profil secret' : ''}</Mono>
@@ -157,11 +157,11 @@ export default function ProfilPage() {
           {p.runs?.length === 0 ? <Empty>{p.is_me ? 'Lance-toi : ton premier run apparaîtra ici.' : 'Pas encore de run.'}</Empty> : null}
           {runs.map((r) => (
             <View key={r.started_at} style={s.run}>
-              <View style={{ flex: 1 }}>
-                <Serif size={22}>{dayLabel(r.started_at)}{r.district ? `, ${r.district}` : ''}</Serif>
-                <Mono style={{ fontWeight: '500', fontSize: FS.btn }}>{duration(r.duration_s)}{p.is_me ? `, ${pace(r.distance_m, r.duration_s).replace(' /km', ' au km')}` : ''}</Mono>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.runDay} numberOfLines={1}>{dayLabel(r.started_at)}{r.district ? `, ${r.district}` : ''}</Text>
+                <Text style={s.runMeta}>{duration(r.duration_s)}{p.is_me ? `, ${pace(r.distance_m, r.duration_s).replace(' /km', ' au km')}` : ''}</Text>
               </View>
-              <Text style={s.runKm}>{km(r.distance_m)}</Text>
+              <Text style={s.runKm}>{km(r.distance_m)}<Text style={s.runU}> km</Text></Text>
             </View>
           ))}
           {moreRuns ? <Button label="Voir tous les runs" variant="ghost" small style={{ alignSelf: 'flex-start', marginTop: 14 }} onPress={showAllRuns} /> : null}
@@ -237,6 +237,10 @@ const s = StyleSheet.create({
   paceL: { color: C.dimOnDark, fontWeight: '500', fontSize: FS.btn, marginTop: 2 },
   runsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 26, marginBottom: 6 },
   link: { fontFamily: F.body, fontWeight: '800', fontSize: FS.sm, color: C.accent },
-  run: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 60, borderBottomWidth: 1, borderBottomColor: C.line, gap: 10, paddingVertical: 6 },
-  runKm: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(120) },
+run: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, gap: 12, paddingVertical: 8, paddingRight: 8 },
+  runDay: { fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text },
+  runMeta: { fontFamily: F.body, fontSize: FS.xs, color: C.dim, marginTop: 2 },
+  runKm: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.text },
+  runU: { fontFamily: F.body, fontWeight: '600', fontSize: FS.xs, color: C.dim },
+  club: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.accent, marginTop: 6 },
 });
