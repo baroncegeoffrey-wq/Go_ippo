@@ -397,3 +397,4 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Défis du club dans le même ordre que le profil : joués en noir, victoires en orange.
 - Actions du capitaine en petits liens sous le nom (Nommer capitaine, Retirer avec confirmation) : plus de boutons qui se chevauchent sur téléphone.
 - Audit fait en local avec les vraies données du compte jury gourou (lues en base), écran ordi et téléphone. À noter : aucun compte jury n'est inscrit à une course en cours, donc la page d'une course est vide pour le jury.
+- Démo : « La course du jury » (3 contre 3, semaine du 30/11) avec jury.coureur dans Les Comètes, 2 runs par coureur depuis lundi et quelques messages (supabase/seed/course_jury.sql). Page course : coureurs au même format de lignes, fin affichée « dim. 6 déc., 23:59 ».

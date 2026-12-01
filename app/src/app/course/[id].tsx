@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Chat } from '../../components/Chat';
+import { Avatar, rowStyles as rs } from '../../components/ClubStats';
 import { RunnerLink } from '../../components/SocialSettings';
 import { RaceProgress, Scoreboard, type TeamScore } from '../../components/Scoreboard';
 import { ShareCardButton } from '../../components/ShareCard';
@@ -72,7 +73,7 @@ export default function CourseDetail() {
       </Row>
       <Title>{courseName(c)}</Title>
       <P dim>
-        {c.team_size} contre {c.team_size}{c.nb_teams > 2 ? `, ${c.nb_teams} équipes` : ''}, {c.duration_days} jours. Du {dateTime(c.starts_at)} au {dateTime(c.ends_at)}.
+        {c.team_size} contre {c.team_size}{c.nb_teams > 2 ? `, ${c.nb_teams} équipes` : ''}, {c.duration_days} jours. Du {dateTime(c.starts_at)} au {dateTime(new Date(new Date(c.ends_at).getTime() - 60000).toISOString())}.
       </P>
 
       {c.status === 'en_cours' ? <Stripe color={myTeam?.color} label={`Fin dans ${timeLeft(c.ends_at)}`} /> : null}
@@ -126,23 +127,35 @@ export default function CourseDetail() {
       {c.status !== 'inscriptions' && teams.length > 0 ? (
         <>
           <H2>Les coureurs</H2>
-          {teams.map((t) => (
-            <Card key={t.id} color={t.color}>
-              <Row style={{ alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <View style={{ width: 14, height: 14, backgroundColor: universe(t.color).deep }} />
-                <Text style={{ color: C.text, fontWeight: '900' }}>{t.name}</Text>
-              </Row>
-              {members.filter((m) => m.team_id === t.id).sort((a, b) => b.total_m - a.total_m).map((m) => (
-                <View key={m.user_id} style={st.member}>
-                  <View style={{ flex: 1 }}>
-                    <RunnerLink id={m.user_id} pseudo={m.user_id === me ? `${m.pseudo} (toi)` : m.pseudo} />
-                    <P dim style={{ fontSize: FS.sm }}>{m.runs_count} run{m.runs_count > 1 ? 's' : ''}</P>
+          {/* mêmes lignes que les classements du club (retour Geoffrey 01/12 : tout harmoniser) */}
+          {teams.map((t) => {
+            const list = members.filter((m) => m.team_id === t.id).sort((a, b) => b.total_m - a.total_m);
+            const sum = list.reduce((x, m) => x + m.total_m, 0);
+            return (
+              <View key={t.id} style={{ marginBottom: 18 }}>
+                <Row style={{ alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: universe(t.color).deep }} />
+                  <Text style={rs.name}>{t.name}</Text>
+                  {t.id === myTeam?.id ? <Text style={rs.tag}>ton équipe</Text> : null}
+                  <Text style={[rs.meta, { marginLeft: 'auto', marginTop: 0 }]}>{km(sum)} km</Text>
+                </Row>
+                {list.map((m, i) => (
+                  <View key={m.user_id} style={[rs.row, m.user_id === me && rs.rowMe]}>
+                    <Text style={[rs.rk, i > 0 && { color: C.dim }]}>{i + 1}</Text>
+                    <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : universe(t.color).deep} ink={C.cream} />
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                        <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rs.name} />
+                        {m.user_id === me ? <Text style={rs.tag}>toi</Text> : null}
+                      </View>
+                      <Text style={rs.meta}>{m.runs_count} run{m.runs_count > 1 ? 's' : ''} pendant la course</Text>
+                    </View>
+                    <Text style={rs.km}>{km(m.total_m)}<Text style={rs.kmU}> km</Text></Text>
                   </View>
-                  <Text style={st.memberKm}>{km(m.total_m)} km</Text>
-                </View>
-              ))}
-            </Card>
-          ))}
+                ))}
+              </View>
+            );
+          })}
         </>
       ) : null}
 
