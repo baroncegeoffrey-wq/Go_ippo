@@ -250,3 +250,6 @@ end;
 $$;
 revoke all on function public.answer_guest_outing(uuid, text) from public, anon;
 grant execute on function public.answer_guest_outing(uuid, text) to authenticated;
+
+-- L'admin peut supprimer un message signalé (aucune policy de suppression n'existait sur messages)
+create policy messages_admin_delete on public.messages for delete to authenticated using (is_admin());

@@ -153,6 +153,35 @@ const st = StyleSheet.create({
   backText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.sm, color: C.text },
 });
 
+/** Messages signalés dans les chats (table message_reports, SQL à appliquer) : caché tant qu'elle n'existe pas */
+function AdminReports() {
+  const { data, error, reload } = useLoad(async () => {
+    const { data: rows, error: e } = await supabase.from('message_reports')
+      .select('id, reason, created_at, message_id, messages(content)').eq('status', 'ouvert').order('created_at', { ascending: false }).limit(30);
+    if (e) throw new Error(e.message);
+    return (rows ?? []) as unknown as { id: string; reason: string | null; created_at: string; message_id: string; messages: { content: string | null } | null }[];
+  });
+  if (error || !data) return null;
+  return (
+    <Card>
+      <P style={{ marginBottom: 8 }}>Messages signalés : {data.length || 'aucun'}</P>
+      {data.map((r) => (
+        <View key={r.id} style={{ borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8, gap: 6 }}>
+          <Serif size={17}>« {r.messages?.content ?? 'message supprimé'} »</Serif>
+          <Row>
+            <Button label="Supprimer le message" small variant="ghost" color={C.danger} confirm="Supprimer ?" onPress={async () => {
+              await supabase.from('messages').delete().eq('id', r.message_id); reload();
+            }} />
+            <Button label="Rien à signaler" small variant="ghost" onPress={async () => {
+              await supabase.from('message_reports').update({ status: 'traite' }).eq('id', r.id); reload();
+            }} />
+          </Row>
+        </View>
+      ))}
+    </Card>
+  );
+}
+
 function Admin({ onRunAdded }: { onRunAdded: () => void }) {
   const all = useLoad(async () => {
     const { data } = await supabase.from('challenges').select('*').in('status', ['inscriptions', 'en_cours']).order('starts_at');
@@ -168,6 +197,7 @@ function Admin({ onRunAdded }: { onRunAdded: () => void }) {
         <Button label="Lire les avis" small onPress={() => router.push('/admin-avis')} />
         <Button label="Réponses au questionnaire" small style={{ marginTop: 8 }} onPress={() => router.push('/admin-questionnaire')} />
       </Card>
+      <AdminReports />
       <Card>
         <P style={{ marginBottom: 8 }}>Défis entre clubs : former les duels maintenant (au lieu d'attendre lundi 00:00).</P>
         <Button label="Former les défis entre clubs" small color={C.accent} onPress={async () => {
