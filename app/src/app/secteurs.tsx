@@ -10,6 +10,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDime
 import { Chip, Columns, DataPanel, Empty, ErrorText, H2, Icon, Loading, Mono, Row, Screen, Serif, Title } from '../components/ui';
 import { useNavHeight } from '../components/NavBar';
 import { useAuth } from '../lib/auth';
+import { sameCity, useMyCity } from '../lib/city';
 import { useLoad } from '../lib/data';
 import { km } from '../lib/format';
 import { rpc } from '../lib/supabase';
@@ -57,7 +58,10 @@ export default function Secteurs() {
   const mine = [...(data?.mine ?? [])].sort((a, b) => a.rank - b.rank);
   // Retour de Geoffrey (30/11) : la page « toutes les villes » était vide. On ouvre directement sur ta ville
   // (là où tu es le mieux classé), sinon la plus chaude. La barre du bas sert à changer de ville.
-  const myCity = mine.find((m) => totals.has(m.city))?.city;
+  // d'abord la ville que tu représentes (ou celle où tu es en déplacement), sinon celle où tu es le mieux classé
+  const here = useMyCity();
+  const activeCity = here.active ? cities.find((c) => sameCity(c, here.active)) : undefined;
+  const myCity = activeCity ?? mine.find((m) => totals.has(m.city))?.city;
   const city = picked && totals.has(picked) ? picked : myCity ?? cities[0] ?? null;
   const matches = q.trim() ? cities.filter((c) => norm(c).includes(norm(q))).slice(0, 6) : [];
 

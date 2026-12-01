@@ -120,6 +120,7 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   const [family, setFamily] = useState(false);
   const [audience, setAudience] = useState<'tous' | 'debutants' | 'femmes'>('tous');
   const [notes, setNotes] = useState('');
+  const [guests, setGuests] = useState(false);
   const days = Array.from({ length: 10 }, (_, i) => i + 1);
   const startsAt = () => {
     const [h, m] = hour.split(':').map(Number);
@@ -157,15 +158,21 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
       <Row style={{ marginBottom: 12 }}>
         <Chip label={family ? 'Familles bienvenues ✓' : 'Ouverte aux familles et poussettes ?'} active={family} onPress={() => setFamily(!family)} />
       </Row>
+      <Row style={{ marginBottom: 12 }}>
+        <Chip label={guests ? 'Ouverte aux coureurs de passage ✓' : 'Ouvrir aux coureurs de passage ?'} active={guests} onPress={() => setGuests(!guests)} />
+      </Row>
+      {guests ? <P dim style={{ marginTop: -6, marginBottom: 12 }}>Les coureurs en déplacement dans ta ville la verront et pourront venir, sans entrer dans le club.</P> : null}
       <Input label="Un mot (facultatif)" value={notes} onChangeText={setNotes} placeholder="On finit par un café, débutants bienvenus" maxLength={500} multiline />
       <View style={s.two}>
         <Button label="Fermer" variant="ghost" style={{ flex: 1 }} onPress={onClose} />
         <Button label="Proposer" color={C.accent} style={{ flex: 1 }} disabled={title.trim().length < 3 || place.trim().length < 2}
           onPress={async () => {
-            await rpc('create_outing', {
+            const id = await rpc<string>('create_outing', {
               p_title: title.trim(), p_starts_at: startsAt(), p_meeting_place: place.trim(), p_city: city.trim() || null,
               p_distance_m: dist, p_pace: pace, p_family: family, p_notes: notes.trim() || null, p_audience: audience,
             });
+            // ouverture aux coureurs de passage (SQL à appliquer) : sans effet tant que la fonction n'existe pas
+            if (guests && id) await rpc('set_outing_open', { p_outing_id: id, p_open: true }).catch(() => {});
             onDone();
           }} />
       </View>
@@ -223,6 +230,49 @@ export function MyNextOutings() {
           <Badge label="Tu viens" color={C.khaki} />
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+type GuestOuting = { id: string; title: string; starts_at: string; meeting_place: string; city: string | null; distance_m: number | null;
+  pace: Outing['pace']; club_id: string; club_name: string; yes_count: number; i_come: boolean };
+
+/** En déplacement : les sorties que les clubs de la ville ouvrent aux coureurs de passage */
+export function CityOutings({ city }: { city: string }) {
+  const { data, error, reload } = useLoad(() => rpc<GuestOuting[]>('city_outings', { p_city: city }), [city]);
+  const [err, setErr] = useState<string | null>(null);
+  if (error) return null; // fonction pas encore appliquée
+  return (
+    <View style={{ marginTop: 22 }}>
+      <H2 style={{ marginTop: 0 }}>Sorties ouvertes à {city}</H2>
+      <P dim style={{ marginBottom: 10 }}>Des clubs du coin accueillent les coureurs de passage. Viens courir avec eux, sans changer de club.</P>
+      {data && data.length === 0 ? <Empty>Pas de sortie ouverte à {city} pour l'instant.</Empty> : null}
+      {(data ?? []).map((o) => (
+        <View key={o.id} style={s.card}>
+          <View style={s.date}>
+            <Text style={s.day}>{dayLabel(o.starts_at).toUpperCase()}</Text>
+            <Text style={s.hour}>{hourLabel(o.starts_at)}</Text>
+          </View>
+          <View style={{ padding: 16, gap: 8 }}>
+            <Text style={s.title}>{o.title}</Text>
+            <P>Avec <Text style={{ fontWeight: '800' }} onPress={() => router.push(`/secte/${o.club_id}`)}>{o.club_name}</Text>. Rendez-vous : {o.meeting_place}</P>
+            <Row style={{ gap: 6 }}>
+              {o.distance_m ? <Badge label={`${km(o.distance_m, 0)} km`} /> : null}
+              <Badge label={PACE[o.pace]} />
+              <Badge label={`${o.yes_count} inscrit${o.yes_count > 1 ? 's' : ''}`} />
+            </Row>
+            {o.i_come ? (
+              <View style={s.answered}>
+                <Badge label="Tu viens" color={C.khaki} />
+                <Button label="Annuler" variant="ghost" small onPress={async () => { setErr(null); try { await rpc('answer_guest_outing', { p_outing_id: o.id, p_answer: 'non' }); reload(); } catch (e) { setErr(errMsg(e)); } }} />
+              </View>
+            ) : (
+              <Button label="Je viens" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={async () => { setErr(null); try { await rpc('answer_guest_outing', { p_outing_id: o.id, p_answer: 'oui' }); reload(); } catch (e) { setErr(errMsg(e)); } }} />
+            )}
+          </View>
+        </View>
+      ))}
+      {err ? <ErrorText>{err}</ErrorText> : null}
     </View>
   );
 }

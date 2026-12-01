@@ -41,5 +41,31 @@ begin
   select count(*) into n from profiles where id = t_user;
   r := array_append(r, case when n = 0 then 'OK    | Compte supprimé avec son profil' else 'ÉCHEC | profil encore là' end);
 
+  -- 7. mode déplacement
+  set local role authenticated;
+  perform set_config('request.jwt.claim.sub', u_seul::text, true);
+  perform set_away_city('lyon', 5);
+  select away_city into v from profiles where id = u_seul;
+  r := array_append(r, case when v = 'Lyon' then 'OK    | En déplacement à Lyon' else 'ÉCHEC | déplacement' end);
+  begin perform set_away_city('Lyon', 30); r := array_append(r, 'ÉCHEC | 30 jours acceptés');
+  exception when others then r := array_append(r, 'OK    | Plus de 14 jours refusé'); end;
+  perform set_away_city(null);
+  select count(*) into n from profiles where id = u_seul and away_city is null and away_until is null;
+  r := array_append(r, case when n = 1 then 'OK    | Retour à la maison' else 'ÉCHEC | retour' end);
+
+  -- 8. chat : filtre et signalement (dans le chat du club de Mehdi)
+  perform set_config('request.jwt.claim.sub', u_mem::text, true);
+  begin
+    insert into messages (channel_id, user_id, content) values (secte_channel(), u_mem, 'appelle moi au 06 12 34 56 78');
+    r := array_append(r, 'ÉCHEC | numéro accepté');
+  exception when others then r := array_append(r, 'OK    | Numéro de téléphone refusé'); end;
+  insert into messages (channel_id, user_id, content) values (secte_channel(), u_mem, 'oh merde j''ai oublié mes baskets');
+  select content into v from messages where user_id = u_mem order by created_at desc limit 1;
+  r := array_append(r, case when v like '%m****%' then 'OK    | Gros mot masqué : ' || v else 'ÉCHEC | masque : ' || coalesce(v, 'null') end);
+  perform report_message((select id from messages where user_id = u_mem order by created_at desc limit 1), 'test');
+  reset role;
+  select count(*) into n from message_reports where reporter_id = u_mem;
+  r := array_append(r, case when n >= 1 then 'OK    | Message signalé' else 'ÉCHEC | signalement' end);
+
   raise exception E'RETOURS MAX\n%', array_to_string(r, E'\n');
 end $t$;

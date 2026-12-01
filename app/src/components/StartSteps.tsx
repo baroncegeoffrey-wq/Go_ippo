@@ -34,8 +34,8 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
   const [cityTxt, setCityTxt] = useState('');
   const steps: Step[] = [
     ...(cityStep ? [{
-      n: 0, city: true, title: 'Ta ville', done: !!profile?.home_city,
-      text: 'Pour te montrer les clubs, les sorties et le classement près de chez toi. Juste la ville, jamais ton adresse. Tu pourras la changer.',
+      n: 0, city: true, title: 'La ville que tu représentes', done: !!profile?.home_city,
+      text: 'Celle de ton futur club et de tes potes de course : on te montre ses clubs, ses sorties et son classement. Juste la ville, jamais ton adresse. Tu pourras la changer.',
     }] : []),
     {
       n: 1, title: 'Connecte ton téléphone', done: hasRuns || healthReady,

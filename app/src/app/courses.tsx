@@ -8,6 +8,7 @@ import { type Challenge, getMyChallenges, getTeamScores, useLoad } from '../lib/
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
 import { rpc, supabase } from '../lib/supabase';
 import { universe } from '../lib/universes';
+import { sameCity, useMyCity } from '../lib/city';
 import { C, F, FS, R, wide } from '../lib/theme';
 
 type Open = { id: string; name: string; team_size: number; duration_days: number; starts_at: string; players: number; places_left: number };
@@ -65,6 +66,18 @@ export default function Courses() {
     const cs = (list ?? []) as Challenge[];
     return { list: cs, scores: await getTeamScores(cs.map((c) => c.id)) };
   });
+  // ville de chaque course (colonne challenges.city, SQL à appliquer) : vide tant qu'elle n'existe pas
+  const here = useMyCity();
+  const [scope, setScope] = useState<'ville' | 'partout'>('ville');
+  const cityMap = useLoad(async () => {
+    const ids = (data ?? []).map((c) => c.id);
+    if (!ids.length) return new Map<string, string>();
+    const { data: rows } = await supabase.from('challenges').select('*').in('id', ids);
+    return new Map(((rows ?? []) as { id: string; city?: string | null }[]).filter((r) => r.city).map((r) => [r.id, r.city!]));
+  }, [data]);
+  const cityOf = (id: string) => cityMap.data?.get(id) ?? null;
+  const filterCity = !!here.active && scope === 'ville' && (cityMap.data?.size ?? 0) > 0;
+  const shownOpen = (data ?? []).filter((c) => !filterCity || !cityOf(c.id) || sameCity(cityOf(c.id), here.active));
   const mine = useLoad(async () => (await getMyChallenges()).filter((m) => m.challenge.status === 'inscriptions' && m.challenge.mode === 'ouverte'));
 
   async function join(id: string) {
@@ -80,6 +93,8 @@ export default function Courses() {
       p_name: name.trim() || `Course ${s} contre ${s}, ${d} jours`,
       p_team_size: s, p_duration_days: d, p_starts_at: iso(),
     });
+    // la course prend ta ville (là où tu es) : pour que les coureurs du coin la trouvent et puissent se retrouver
+    if (here.active) await rpc('set_challenge_city', { p_challenge_id: id, p_city: here.active }).catch(() => {});
     router.push(`/course/${id}`);
   }
 
@@ -142,14 +157,20 @@ export default function Courses() {
         ) : null}
         {loading ? <Loading /> : null}
         {error ? <ErrorText>{error}</ErrorText> : null}
-        {data?.length === 0 ? (
+        {here.active && (cityMap.data?.size ?? 0) > 0 ? (
+          <Row style={{ marginBottom: 12 }}>
+            <Chip label={`À ${here.active}`} active={scope === 'ville'} onPress={() => setScope('ville')} />
+            <Chip label="Partout" active={scope === 'partout'} onPress={() => setScope('partout')} />
+          </Row>
+        ) : null}
+        {data && shownOpen.length === 0 ? (
           <View style={s.empty}>
             <Serif size={28}>Pas d'autre course ouverte{size ? ` en ${size} contre ${size}` : ''}{days ? ` sur ${days} jours` : ''} à rejoindre pour l'instant.</Serif>
             <P dim style={{ marginBottom: 10 }}>Lance la tienne : il faut 6 coureurs pour partir, partage-la à tes potes.</P>
             <Button label="Lancer la tienne" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={() => setCreating(true)} />
           </View>
         ) : null}
-        {data?.map((c) => {
+        {shownOpen.map((c) => {
           const tag = placesTag(c.places_left);
           const places = c.players + c.places_left;
           return (
@@ -157,7 +178,7 @@ export default function Courses() {
               <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.cardTitle}>{courseName(c)}</Text>
-                  <Mono style={{ marginTop: 4, fontWeight: '500', fontSize: FS.sm }}>{c.team_size} contre {c.team_size}, {c.duration_days} jours, départ {dateTime(c.starts_at)}</Mono>
+                  <Mono style={{ marginTop: 4, fontWeight: '500', fontSize: FS.sm }}>{cityOf(c.id) ? `${cityOf(c.id)}, ` : ''}{c.team_size} contre {c.team_size}, {c.duration_days} jours, départ {dateTime(c.starts_at)}</Mono>
                 </View>
                 <View style={[s.tag, tag.hot && { backgroundColor: C.accent }]}>
                   <Text style={[s.tagText, tag.hot && { color: C.white }]}>{tag.label}</Text>

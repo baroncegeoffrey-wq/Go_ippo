@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLoad } from '../lib/data';
+import { sameCity, useClubCities, useMyCity } from '../lib/city';
 import { rpc } from '../lib/supabase';
 import { C, F, FS, R, wide } from '../lib/theme';
 import { universe } from '../lib/universes';
@@ -12,7 +13,12 @@ import { Chip, ErrorText, Loading, P, Row, Serif, Tabs } from './ui';
 type Line = { id: string; name: string; color: string; city: string | null; members_count: number; km_30d: number; wins: number; missions: number; is_mine: boolean; my_city: string | null };
 
 export function SecteRanking() {
-  const { data, loading, error } = useLoad(() => rpc<Line[]>('secte_ranking'));
+  const raw = useLoad(() => rpc<Line[]>('secte_ranking'));
+  const chosen = useClubCities();
+  const me = useMyCity();
+  const { loading, error } = raw;
+  // la ville choisie par chaque capitaine passe avant la ville devinée depuis les runs ; ta ville active avant la devinette
+  const data = raw.data?.map((l) => ({ ...l, city: chosen.data?.get(l.id) ?? l.city, my_city: me.active ?? l.my_city }));
   // total depuis la création du club, à côté des 30 jours (demande de Geoffrey, 30/11)
   const totals = useLoad(() => rpc<{ secte_id: string; total_m: number }[]>('club_totals'));
   const totalOf = (id: string) => totals.data?.find((t) => t.secte_id === id)?.total_m ?? null;
@@ -23,7 +29,7 @@ export function SecteRanking() {
 
   const all = [...(data ?? [])].sort((a, b) =>
     by === 'km' ? b.km_30d - a.km_30d || b.wins - a.wins : b.wins - a.wins || b.km_30d - a.km_30d);
-  const list = where === 'ville' && myCity ? all.filter((l) => l.city === myCity) : all;
+  const list = where === 'ville' && myCity ? all.filter((l) => sameCity(l.city, myCity)) : all;
   // rang avec ex aequo : même valeur, même rang
   const val = (l: Line) => (by === 'km' ? l.km_30d : l.wins);
   const ranks = list.map((l, i) => (i > 0 && val(l) === val(list[i - 1]) ? null : i + 1));
@@ -34,7 +40,7 @@ export function SecteRanking() {
     return arr.filter((l) => val(l) > val(arr[i])).length + 1;
   };
   const mine = (data ?? []).find((l) => l.is_mine);
-  const inCity = myCity ? rankIn(all.filter((l) => l.city === myCity)) : null;
+  const inCity = myCity ? rankIn(all.filter((l) => sameCity(l.city, myCity))) : null;
   const inFrance = rankIn(all);
 
   return (

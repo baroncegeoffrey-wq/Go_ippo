@@ -29,14 +29,15 @@ function rankOf(list: Line[], id: string) {
   return me ? list.filter((l) => l.km_30d > me.km_30d).length + 1 : null;
 }
 
-export function ClubStatsHeader({ secteId, members }: { secteId: string; members: number }) {
+export function ClubStatsHeader({ secteId, members, city: chosenCity }: { secteId: string; members: number; city?: string | null }) {
   const ranking = useLoad(() => rpc<Line[]>('secte_ranking'));
   const totals = useLoad(() => rpc<{ secte_id: string; total_m: number }[]>('club_totals'));
   const all = ranking.data ?? [];
   const mine = all.find((l) => l.id === secteId);
   const total = totals.data?.find((t) => t.secte_id === secteId)?.total_m ?? null;
-  const city = mine?.city ?? null;
-  const rCity = city ? rankOf(all.filter((l) => l.city === city), secteId) : null;
+  // la ville choisie par le capitaine, sinon celle devinée depuis les runs
+  const city = chosenCity ?? mine?.city ?? null;
+  const rCity = city ? rankOf(all.filter((l) => l.id === secteId || l.city === city), secteId) : null;
   const rFrance = rankOf(all, secteId);
   const losses = mine ? Math.max(0, mine.missions - mine.wins) : 0;
   const cells: [string, string][] = [

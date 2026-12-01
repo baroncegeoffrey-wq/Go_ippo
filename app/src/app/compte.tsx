@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BackButton, Badge, Button, Card, Chip, H2, Input, Mono, P, Row, Screen, Serif, Title } from '../components/ui';
 import { SocialSettings } from '../components/SocialSettings';
 import { useAuth } from '../lib/auth';
+import { shortDate, useMyCity } from '../lib/city';
 import { useLoad } from '../lib/data';
 import { courseName, MODE_LABEL, STATUS_LABEL } from '../lib/format';
 import { rpc, supabase } from '../lib/supabase';
@@ -33,6 +34,7 @@ export default function Compte() {
         }} />
 
       {profile && 'home_city' in profile ? <HomeCity current={profile.home_city ?? null} onSaved={refreshProfile} /> : null}
+      {profile && 'away_city' in profile ? <AwayCity /> : null}
 
       {profile ? <SocialSettings myId={profile.id} /> : null}
 
@@ -64,11 +66,43 @@ function HomeCity({ current, onSaved }: { current: string | null; onSaved: () =>
   const [city, setCity] = useState(current ?? '');
   return (
     <>
-      <H2>Ma ville</H2>
-      <P dim style={{ marginBottom: 8 }}>Juste la ville, jamais ton adresse. En vacances ou en déplacement, change-la le temps du séjour.</P>
+      <H2>La ville que tu représentes</H2>
+      <P dim style={{ marginBottom: 8 }}>Celle de ton club et de tes potes de course. Juste la ville, jamais ton adresse. En vacances ? Utilise plutôt « En déplacement » juste en dessous.</P>
       <Input label="Ville" value={city} onChangeText={setCity} placeholder="Ex : Gentilly" autoCapitalize="words" />
       <Button label="Enregistrer" small variant="ghost" style={{ alignSelf: 'flex-start' }} disabled={city.trim().length < 2 || city.trim() === current}
         onPress={async () => { await rpc('set_home_city', { p_city: city.trim() }); await onSaved(); }} />
+    </>
+  );
+}
+
+/**
+ * En déplacement (demande de Geoffrey, 01/12) : le temps d'un séjour, l'appli te montre les clubs, sorties et
+ * courses de la ville où tu es. Tu restes dans ton club et tes km comptent toujours pour lui.
+ */
+function AwayCity() {
+  const { away, awayUntil, home, refresh } = useMyCity();
+  const [city, setCity] = useState('');
+  const [days, setDays] = useState(7);
+  return (
+    <>
+      <H2>En déplacement</H2>
+      {away ? (
+        <>
+          <P>Tu es à <Text style={{ fontWeight: '800' }}>{away}</Text> jusqu'au {shortDate(awayUntil!)}. Tu vois ses clubs, ses sorties et ses courses. Tes km comptent toujours pour ton club.</P>
+          <Button label={home ? `Je rentre à ${home}` : 'Je suis rentré'} small variant="ghost" style={{ alignSelf: 'flex-start', marginTop: 10 }}
+            onPress={async () => { await rpc('set_away_city', { p_city: null }); await refresh(); }} />
+        </>
+      ) : (
+        <>
+          <P dim style={{ marginBottom: 8 }}>En vacances ou en déplacement ? Le temps du séjour, découvre les clubs et les sorties du coin. Tu restes dans ton club, tes km comptent toujours pour lui.</P>
+          <Input label="Je suis à" value={city} onChangeText={setCity} placeholder="Ex : Lyon" autoCapitalize="words" />
+          <Row style={{ marginBottom: 10 }}>
+            {[3, 7, 14].map((d) => <Chip key={d} label={`${d} jours`} active={days === d} onPress={() => setDays(d)} />)}
+          </Row>
+          <Button label="C'est parti" small variant="ghost" style={{ alignSelf: 'flex-start' }} disabled={city.trim().length < 2}
+            onPress={async () => { await rpc('set_away_city', { p_city: city.trim(), p_days: days }); setCity(''); await refresh(); }} />
+        </>
+      )}
     </>
   );
 }

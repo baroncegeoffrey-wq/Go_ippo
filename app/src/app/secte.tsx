@@ -9,7 +9,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Chat } from '../components/Chat';
-import { Outings } from '../components/Outings';
+import { CityOutings, Outings } from '../components/Outings';
 import { ClubFeed } from '../components/Social';
 import { SecteRanking } from '../components/SecteRanking';
 import { ClubStatsHeader, MemberBoard } from '../components/ClubStats';
@@ -20,6 +20,7 @@ import {
   ScrollList, SearchField, StatusBadge, normName, Stripe, Tabs, TextLink, Title, useShowMore,
 } from '../components/ui';
 import { useAuth } from '../lib/auth';
+import { sameCity, useClubCities, useMyCity } from '../lib/city';
 import { type Challenge, useLoad } from '../lib/data';
 import { courseName, dateShort, dateTime, MODE_LABEL } from '../lib/format';
 import { errMsg, rpc, supabase } from '../lib/supabase';
@@ -62,30 +63,35 @@ function NoSecte({ reload }: { reload: () => void }) {
   const [desc, setDesc] = useState('');
   const [color, setColor] = useState('#B9A6FF');
   const [founding, setFounding] = useState(false);
+  const city = useMyCity();
+  const [clubCity, setClubCity] = useState(city.active ?? '');
+  const chosen = useClubCities();
   const [sort, setSort] = useState<'km' | 'wins' | 'members' | 'az'>('km');
   const [scope, setScope] = useState<'ville' | 'partout' | null>(null);
   // recherche par nom (search_sectes) + stats et ville de chaque club (secte_ranking) : une seule liste (retour Max 01/12)
   const list = useLoad(() => rpc<SecteRow[]>('search_sectes', { p_query: '' }));
   const stats = useLoad(() => rpc<RankLine[]>('secte_ranking'));
-  const myCity = stats.data?.[0]?.my_city ?? null;
+  // ta ville : celle que tu représentes (ou où tu es en déplacement), sinon celle devinée depuis tes runs
+  const myCity = city.active ?? stats.data?.[0]?.my_city ?? null;
+  const cityOf = (id: string, guessed: string | null | undefined) => chosen.data?.get(id) ?? guessed ?? null;
   const where = scope ?? (myCity ? 'ville' : 'partout');
-  const byId = new Map((stats.data ?? []).map((l) => [l.id, l]));
+  const byId = new Map((stats.data ?? []).map((l) => [l.id, { ...l, city: cityOf(l.id, l.city) }]));
   const rows: ClubRow[] = [
     ...(list.data ?? []).map((r) => ({ ...r, st: byId.get(r.id) ?? null })),
     // clubs absents des 30 premiers noms renvoyés par search_sectes : on les reprend depuis le classement
     ...(stats.data ?? []).filter((l) => !(list.data ?? []).some((r) => r.id === l.id))
-      .map((l) => ({ id: l.id, name: l.name, description: null, color: l.color, members_count: l.members_count, gourou_pseudo: '', my_request: null, st: l })),
+      .map((l) => ({ id: l.id, name: l.name, description: null, color: l.color, members_count: l.members_count, gourou_pseudo: '', my_request: null, st: byId.get(l.id) ?? l })),
   ];
   const needle = norm(q);
   const filtered = rows
     .filter((r) => !needle || norm(r.name).includes(needle) || norm(r.st?.city ?? '').includes(needle))
-    .filter((r) => needle || where === 'partout' || !myCity || r.st?.city === myCity);
+    .filter((r) => needle || where === 'partout' || !myCity || sameCity(r.st?.city, myCity));
   const sorted = [...filtered].sort((a, b) =>
     sort === 'az' ? a.name.localeCompare(b.name, 'fr')
     : sort === 'members' ? b.members_count - a.members_count
     : sort === 'wins' ? (b.st?.wins ?? 0) - (a.st?.wins ?? 0) || (b.st?.km_30d ?? 0) - (a.st?.km_30d ?? 0)
     : (b.st?.km_30d ?? 0) - (a.st?.km_30d ?? 0));
-  const firstOfCity = (r: ClubRow) => !!r.st?.city && r.st.km_30d > 0 && !rows.some((o) => o.st?.city === r.st!.city && (o.st?.km_30d ?? 0) > r.st!.km_30d);
+  const firstOfCity = (r: ClubRow) => !!r.st?.city && r.st.km_30d > 0 && !rows.some((o) => sameCity(o.st?.city, r.st!.city) && (o.st?.km_30d ?? 0) > r.st!.km_30d);
   const pendingAt = rows.find((r) => r.my_request === 'en_attente');
   const { visible, more } = useShowMore(sorted, 6);
 
@@ -99,6 +105,8 @@ function NoSecte({ reload }: { reload: () => void }) {
         <Text style={{ color: C.accent, fontWeight: '700' }} accessibilityRole="link" onPress={() => router.navigate('/courses')}>Prends une course ouverte</Text>, sans club.</P>
 
       <H2>Rejoindre un club</H2>
+      {city.away ? <P dim style={{ marginBottom: 10 }}>Tu es en déplacement à {city.away} : on te montre ses clubs. Tu peux en rejoindre un, ou juste venir à leurs sorties ouvertes.</P> : null}
+      {city.away ? <CityOutings city={city.away} /> : null}
       {pendingAt ? (
         <View style={st.pending}>
           <P>Ta demande pour <Text style={{ fontWeight: '800' }}>{pendingAt.name}</Text> est en attente. Une seule demande à la fois : annule-la pour en faire une ailleurs.</P>
@@ -154,13 +162,17 @@ function NoSecte({ reload }: { reload: () => void }) {
         <Card>
           <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex : Les Illuminés du bitume" />
           <Input label="Devise" value={desc} onChangeText={setDesc} placeholder="Votre credo" />
+          {city.supported ? <Input label="La ville que représente le club" value={clubCity} onChangeText={setClubCity} placeholder="Ex : Gentilly" autoCapitalize="words" /> : null}
           <Text style={st.label}>Couleur du club</Text>
           <UniversePicker value={color} onChange={setColor} />
           <Text style={[st.label, { marginTop: 14 }]}>Aperçu</Text>
           <SecteBanner name={name || 'Ton club'} color={color} description={desc || null} right="1 membre" />
           <Row style={{ marginTop: 12 }}>
             <Button label="Fonder le club" disabled={name.trim().length < 2} onPress={async () => {
-              await rpc('create_secte', { p_name: name.trim(), p_description: desc.trim() || null, p_color: color }); reload();
+              const id = await rpc<string>('create_secte', { p_name: name.trim(), p_description: desc.trim() || null, p_color: color });
+              // la ville du club (colonne sectes.city) : ignorée sans bruit tant que le SQL n'est pas appliqué
+              if (clubCity.trim().length >= 2) await supabase.from('sectes').update({ city: clubCity.trim() }).eq('id', id);
+              reload();
             }} />
             <Button label="Annuler" variant="ghost" color={C.dim} onPress={() => setFounding(false)} />
           </Row>
@@ -199,6 +211,8 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
   const me = session?.user.id;
   const gourou = s.my_role === 'gourou';
   const [missionOpen, setMissionOpen] = useState(false);
+  const clubCities = useClubCities();
+  const here = useMyCity();
   const [brOpen, setBrOpen] = useState(false);
   const { onglet } = useLocalSearchParams<{ onglet?: string }>();
   type Tab = 'actu' | 'membres' | 'chat' | 'courses' | 'classement' | 'reglages';
@@ -234,7 +248,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
     <Screen>
       <View style={{ height: 20 }} />
       <SecteBanner name={s.secte.name} color={s.secte.color} description={s.secte.description}
-        right={`${s.members.length} membre${s.members.length > 1 ? 's' : ''}. ${gourou ? 'Tu es capitaine.' : 'Tu es membre.'}`} />
+        right={`${clubCities.data?.get(s.secte.id) ? `${clubCities.data.get(s.secte.id)}, ` : ''}${s.members.length} membre${s.members.length > 1 ? 's' : ''}. ${gourou ? 'Tu es capitaine.' : 'Tu es membre.'}`} />
       {/* plus de roue dans la cartouche (retour Max 01/12 : un membre croyait gérer le club) : les réglages sont un onglet */}
 
       {/* Onglets (retour de Geoffrey 30/11) : plus de long défilement, chaque partie de la secte a son onglet */}
@@ -251,7 +265,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
       </View>
       {tab === 'membres' ? (<>
         <TabIntro>Qui court dans le club, qui est en forme ce mois-ci, et le rang du club face aux autres.</TabIntro>
-        <ClubStatsHeader secteId={s.secte.id} members={s.members.length} />
+        <ClubStatsHeader secteId={s.secte.id} members={s.members.length} city={clubCities.data?.get(s.secte.id) ?? null} />
         <MemberBoard me={me} />
         <ClubFeed me={me} />
         {gourou ? (
@@ -340,6 +354,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
 
       </>) : null}
       {tab === 'actu' ? <Outings captain={gourou} /> : null}
+      {tab === 'actu' && here.away ? <CityOutings city={here.away} /> : null}
       {tab === 'chat' ? <SecteChat members={s.members} /> : null}
       {tab === 'classement' ? (
         <View style={{ marginTop: 16 }}>

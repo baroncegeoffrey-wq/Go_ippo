@@ -11,6 +11,7 @@ import { RaceProgress, Scoreboard, type TeamScore } from '../components/Scoreboa
 import { supabase } from '../lib/supabase';
 import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Serif } from '../components/ui';
 import { useAuth } from '../lib/auth';
+import { shortDate, useMyCity } from '../lib/city';
 import { getMyChallenges, getTeamScores, useLoad, useRunsRealtime, type Team } from '../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
 import { rpc } from '../lib/supabase';
@@ -40,6 +41,7 @@ export default function Home() {
   const { profile, session } = useAuth();
   const me = session?.user.id;
   const { width } = useWindowDimensions();
+  const here = useMyCity();
   const { data, loading, error, reload } = useLoad(async () => {
     const [mine, my] = await Promise.all([
       getMyChallenges(),
@@ -77,6 +79,11 @@ export default function Home() {
         </View>
       </View>
 
+      {here.away ? (
+        <Pressable accessibilityRole="button" onPress={() => router.navigate('/compte')} style={s.away}>
+          <Text style={s.awayText}>En déplacement à {here.away} jusqu'au {shortDate(here.awayUntil!)}. Tu vois ses clubs, sorties et courses ; tes km comptent toujours pour ton club.</Text>
+        </Pressable>
+      ) : null}
       {!loading && data ? (
         <StartSteps hasRuns={(data.my?.dashboard?.runs_count ?? 0) > 0} hasCourse={data.mine.length > 0} hasSecte={!!data.my?.secte} />
       ) : null}
@@ -168,6 +175,8 @@ const s = StyleSheet.create({
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   avatar: { width: 44, height: 44, borderRadius: R.round, backgroundColor: C.khaki, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: C.cream, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },
+  away: { backgroundColor: C.khaki, borderRadius: R.card, padding: 14, marginBottom: 16 },
+  awayText: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, lineHeight: 21, color: C.cream },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6 },
   big: { fontFamily: F.display, fontWeight: '900', color: C.text, ...wide(125) },
   bigUnit: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.text, ...wide(125) },

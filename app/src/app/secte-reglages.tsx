@@ -31,6 +31,11 @@ export function ClubSettings({ s, reload }: { s: MySecte; reload: () => void }) 
   const [desc, setDesc] = useState('');
   const [color, setColor] = useState('#B9A6FF');
   const [saved, setSaved] = useState(false);
+  // ville du club (colonne sectes.city, SQL à appliquer) : le champ n'apparaît que si la colonne existe
+  const row = useLoad(async () => ((await supabase.from('sectes').select('*').eq('id', s.secte.id).single()).data ?? null) as { city?: string | null } | null, [s.secte.id]);
+  const cityCol = !!row.data && 'city' in row.data;
+  const [cityTxt, setCityTxt] = useState('');
+  useEffect(() => { setCityTxt(row.data?.city ?? ''); }, [row.data]);
 
   useEffect(() => {
     if (!s) return;
@@ -38,14 +43,15 @@ export function ClubSettings({ s, reload }: { s: MySecte; reload: () => void }) 
   }, [s]);
 
   const gourou = s.my_role === 'gourou';
-  const changed = name.trim() !== s.secte.name || desc.trim() !== (s.secte.description ?? '') || color !== s.secte.color;
+  const changed = name.trim() !== s.secte.name || desc.trim() !== (s.secte.description ?? '') || color !== s.secte.color
+    || (cityCol && cityTxt.trim() !== (row.data?.city ?? ''));
 
   async function save() {
     if (name.trim().length < 2) throw new Error('Le nom doit faire au moins 2 caractères');
     const { error: e } = await supabase.from('sectes')
-      .update({ name: name.trim(), description: desc.trim() || null, color }).eq('id', s.secte.id);
+      .update({ name: name.trim(), description: desc.trim() || null, color, ...(cityCol ? { city: cityTxt.trim() || null } : {}) }).eq('id', s.secte.id);
     if (e) throw new Error(e.message.includes('duplicate') ? 'Ce nom de club est déjà pris' : e.message);
-    setSaved(true); reload();
+    setSaved(true); reload(); row.reload();
   }
 
   return (
@@ -55,6 +61,7 @@ export function ClubSettings({ s, reload }: { s: MySecte; reload: () => void }) 
           <H2>Nom et devise</H2>
           <Input label="Nom du club" value={name} onChangeText={(t) => { setName(t); setSaved(false); }} />
           <Input label="Devise" value={desc} onChangeText={(t) => { setDesc(t); setSaved(false); }} placeholder="Votre credo" />
+          {cityCol ? <Input label="La ville que représente le club" value={cityTxt} onChangeText={(t) => { setCityTxt(t); setSaved(false); }} placeholder="Ex : Gentilly" autoCapitalize="words" /> : null}
 
           <H2>Couleur</H2>
           <UniversePicker value={color} onChange={(c) => { setColor(c); setSaved(false); }} />
