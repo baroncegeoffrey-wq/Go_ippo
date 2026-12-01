@@ -345,3 +345,16 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Devises des clubs de démo adoucies (`seed/devises_douces.sql`).
 - Site rendu public par Geoffrey ; **PR #1 fusionnée, prod à jour** (https://go-ippo.netlify.app, questionnaire public vérifié).
 - Reste à Geoffrey : les secrets GitHub `TEST_EMAIL` / `TEST_PASSWORD` (le proxy de Claude ne peut pas écrire de secret), installer le dernier APK, se connecter une fois avec chaque compte jury.
+
+## 01/12, 3h45-5h : retours de Max (branche `retours-max`, pas fusionnée)
+
+Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`). Rien n'est poussé sur `dev` ni sur `main`, rien n'est appliqué dans Supabase. Détail et liste de tests : [`retours-max-01-12.md`](retours-max-01-12.md).
+
+- Bugs : texte blanc sur blanc en mode sombre (puces sélectionnées, cause unique `textOn`), touche Entrée sur la connexion, top 5 des villes qui changeait d'ordre au clic (Gentilly n°1 devenait Paris).
+- Club : onglets Actu (ex-Sorties), Membres, Chat, Défis, Classement, Réglages (la roue quitte la cartouche) ; une phrase en tête de chaque onglet ; stats du club et classement interne ; « Vous les défiez / Ils vous défient » au lieu de « Envoyé ».
+- Recherche de clubs par nom ou ville, filtres et stats sur chaque carte, une seule demande d'entrée à la fois.
+- Sorties : « Annuler » / « J'ai changé d'avis » ; mes prochaines sorties sur l'accueil et le profil ; cloche de notifications sur l'accueil.
+- Profil : nom d'abord, club en dessous. Réglages : ma ville, télécharger mes données, supprimer mon compte.
+- Courses : « Courses en cours » avec statut « En cours », noms d'équipe expliqués.
+- SQL **à appliquer** : [`supabase/a-appliquer/`](../../supabase/a-appliquer) (stats des membres, expiration des demandes à 7 jours, ville de rattachement, suppression de compte) + son test. L'appli marche sans : les blocs concernés se cachent.
+- Specs à trancher : [`docs/specs/`](../specs) (ton, localisation, chat).
