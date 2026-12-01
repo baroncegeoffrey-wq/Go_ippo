@@ -6,11 +6,12 @@
 
 | Rôle | Type | Où il est stocké | Ce qu'il permet |
 |---|---|---|---|
-| **Admin** | Global (toute l'appli) | `profiles.role = 'admin'` | Voir toutes les courses et tous les chats, lire les avis, démarrer ou terminer une course pour la démo, modifier toute secte |
-| **Gourou** | Sur une entité : **une secte** | `secte_members.role = 'gourou'` (jusqu'à 3 par secte) | Accepter ou refuser les entrées, retirer un membre, nommer un co-gourou, modifier ou dissoudre la secte, lancer une battle royale, défier une autre secte |
-| **Disciple** | Sur une entité : **une secte** | `secte_members.role = 'disciple'` | Lire le chat de sa secte, s'inscrire à ses battles royales, quitter |
+| **Admin** | Global (toute l'appli) | `profiles.role = 'admin'` | Voir toutes les courses et tous les chats, lire les avis et les réponses au questionnaire, démarrer ou terminer une course pour la démo, modifier tout club |
+| **Capitaine** (`gourou` dans le code) | Sur une entité : **un club** | `secte_members.role = 'gourou'` (jusqu'à 3 par club) | Accepter ou refuser les entrées, retirer un membre, nommer un co-capitaine, modifier ou dissoudre le club, **proposer et annuler des sorties**, fixer l'objectif du mois, défier un autre club |
+| **Membre** (`disciple` dans le code) | Sur une entité : **un club** | `secte_members.role = 'disciple'` | Lire le chat du club, répondre aux sorties, dire bravo aux runs des autres membres, quitter |
 | **Coureur d'une course** | Sur une entité : **une course** et **une équipe** | `participations` (`challenge_id`, `team_id`) | Lire le chat général de sa course et le chat de **son** équipe (jamais celui de l'équipe adverse), voir les runs de ses adversaires |
-| Joueur | Par défaut | `profiles.role = 'user'` | Son profil, ses runs, rejoindre ou créer une course ouverte, fonder une secte |
+| Joueur | Par défaut | `profiles.role = 'user'` | Son profil, ses runs, rejoindre ou créer une course ouverte, fonder un club |
+| Visiteur | Sans compte | aucun | La page d'entrée et le questionnaire (`submit_interview`), rien d'autre |
 
 Le rôle admin ne se donne que dans la base. Un joueur ne peut pas modifier son propre rôle.
 
