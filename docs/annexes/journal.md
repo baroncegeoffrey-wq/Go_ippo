@@ -409,3 +409,4 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - « Envie de courir ? » descend en bas de Courses (la compète d'abord). La pastille avec l'initiale d'un coureur ouvre son profil (classements, fil, membres, course, envies).
 - 01/12 16h46 : lot du jour mergé en prod (PR #2, 15 crédits Netlify), https://go-ippo.netlify.app à jour.
 - Tests : les secrets GitHub fonctionnent (jury.coureur se connecte). Le test « run écrit en direct » envoyait un run de 42 km en 60 s : le contrôle de vraisemblance le refusait avant la RLS (P0001). Il envoie maintenant un run crédible pour tester vraiment le refus d'accès (42501).
+- 01/12 18h : tous les tests au vert sur GitHub avec les secrets : unitaires 32/32, intégration 12/12 (vraie base, connecté en jury.coureur), end-to-end 6/6 (dont les 3 connectés). Tests e2e mis à jour avec les pages refaites.
