@@ -1,4 +1,4 @@
--- Test de 20261201_retours_max.sql, à lancer APRÈS l'avoir appliqué. Tout est annulé à la fin (erreur volontaire).
+-- Test de la migration retours_max. Résultat du 01/12 : 13/13 OK. Tout est annulé à la fin (erreur volontaire).
 -- Ne supprime aucun vrai compte : la suppression de compte est testée sur un compte créé pour l'occasion.
 do $t$
 declare r text[] := '{}'; n int; t_user uuid := gen_random_uuid(); v text;

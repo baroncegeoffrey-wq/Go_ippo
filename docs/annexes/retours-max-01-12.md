@@ -39,7 +39,7 @@ Lancer la branche en local (`cd app && npx expo start --web`) ou la pousser sur 
 
 ## Le SQL à appliquer (après relecture)
 
-Fichier [`supabase/a-appliquer/20261201_retours_max.sql`](../../supabase/a-appliquer/20261201_retours_max.sql), ajouts seulement :
+Fichier [`supabase/migrations/20261201084751_retours_max.sql`](../../supabase/migrations/20261201084751_retours_max.sql) (**appliqué le 01/12 à 9h47**), ajouts seulement :
 
 | Ajout | Débloque dans l'appli |
 |---|---|
@@ -52,7 +52,7 @@ Fichier [`supabase/a-appliquer/20261201_retours_max.sql`](../../supabase/a-appli
 | `outings.open_to_guests` + `set_outing_open()`, `city_outings()`, `answer_guest_outing()` | Sorties ouvertes aux coureurs de passage |
 | Trigger `messages_filter`, tables `chat_words` et `message_reports`, `report_message()`, policy `messages_admin_delete` | Chat V1 côté base (vaut aussi pour les chats de kill-km) |
 
-Ensuite : lancer [`19_retours_max_test.sql`](../../supabase/a-appliquer/19_retours_max_test.sql), ranger les deux fichiers dans `supabase/migrations/` et `supabase/tests/` avec la version donnée par Supabase.
+Ensuite : lancer [`19_retours_max.sql`](../../supabase/tests/19_retours_max.sql) (13/13), ranger les deux fichiers dans `supabase/migrations/` et `supabase/tests/` avec la version donnée par Supabase.
 
 ## Pas fait cette nuit, et pourquoi
 

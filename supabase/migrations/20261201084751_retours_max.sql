@@ -1,9 +1,5 @@
--- Retours de Max (01/12) : PAS ENCORE APPLIQUÉ dans Supabase.
--- Préparé de nuit par Claude, à relire par Geoffrey avant de l'appliquer (apply_migration ou SQL Editor),
--- puis à ranger dans supabase/migrations/ avec la version donnée par Supabase.
+-- Retours de Max (01/12) : appliqué le 01/12 à 9h47 (version 20261201084751). Test : supabase/tests/19_retours_max.sql (13/13).
 -- Ajouts seulement : aucune table ni fonction existante n'est supprimée ou renommée (base partagée avec kill-km).
--- L'appli fonctionne SANS ce fichier : les écrans qui s'en servent se cachent tout seuls tant qu'il n'est pas appliqué.
--- Test : supabase/a-appliquer/19_retours_max_test.sql
 
 -- =========================================================
 -- 1. Stats des membres de mon club (onglet Membres)
@@ -170,7 +166,6 @@ begin
   return new;
 end;
 $$;
-drop trigger if exists messages_filter on public.messages; -- trigger nouveau, aucun existant de ce nom
 create trigger messages_filter before insert on public.messages for each row execute function public.filter_message();
 
 create table if not exists public.message_reports (

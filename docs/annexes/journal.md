@@ -356,7 +356,7 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Sorties : « Annuler » / « J'ai changé d'avis » ; mes prochaines sorties sur l'accueil et le profil ; cloche de notifications sur l'accueil.
 - Profil : nom d'abord, club en dessous. Réglages : ma ville, télécharger mes données, supprimer mon compte.
 - Courses : « Courses en cours » avec statut « En cours », noms d'équipe expliqués.
-- SQL **à appliquer** : [`supabase/a-appliquer/`](../../supabase/a-appliquer) (stats des membres, expiration des demandes à 7 jours, ville de rattachement, suppression de compte) + son test. L'appli marche sans : les blocs concernés se cachent.
+- SQL **à appliquer** : `supabase/a-appliquer/` (rangé depuis dans `migrations/`) (stats des membres, expiration des demandes à 7 jours, ville de rattachement, suppression de compte) + son test. L'appli marche sans : les blocs concernés se cachent.
 - Specs à trancher : [`docs/specs/`](../specs) (ton, localisation, chat).
 
 ## 01/12, 4h15-5h : décisions de Geoffrey appliquées (branche `retours-max`)
@@ -370,3 +370,9 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 
 - Ton : « bienveillant, mais compétitif » (Geoffrey) : Quartiers garde la couronne et « détrôner », le chat invite à chambrer gentiment.
 - SQL `supabase/a-appliquer/20261201_retours_max.sql` : **pas encore appliqué** (Supabase a demandé une confirmation à 4h30, personne pour répondre). Les écrans qui en dépendent se cachent tant qu'il manque. À appliquer, tester (19), ranger dans `migrations/`, puis merger en prod.
+
+## 01/12, 9h50 : base et modèle à jour
+
+- Migration `retours_max` appliquée (version 20261201084751), test 19 : 13/13. Fichiers rangés dans `migrations/` et `tests/`, dossier `a-appliquer/` supprimé.
+- [`02-modele.md`](../02-modele.md) refait : 24 tables, nouvelles colonnes (villes, déplacement, public des sorties, sortie ouverte), schéma avec les nouvelles relations et les champs clés, calculs (série, effort, objectif, non-lus, couru ensemble).
+- Préprod rendue publique (plus de connexion Netlify sur les prévisualisations).
