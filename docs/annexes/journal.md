@@ -337,3 +337,11 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Sortie de démo ajoutée dans « Les Moines du Fractionné » ([`seed/sortie_demo.sql`](../../supabase/seed/sortie_demo.sql)).
 - En attente de Geoffrey : la migration `sorties_plus_objectif` (sorties « débutants » / « entre femmes », « couru ensemble », objectif du mois) demande une confirmation dans Supabase ; le code de l'écran est prêt mais pas poussé tant qu'elle n'est pas appliquée.
 - Trouvé au contrôle : **les 4 comptes jury n'ont pas de mot de passe** (impossible de se connecter) ; le site est privé sur Netlify ; la prod est restée sur la version du 30/11.
+
+## 01/12, 1h45 : tout en prod
+
+- Mots de passe des 4 comptes jury créés (note dans les Documents de Geoffrey, pas dans le repo). Vérifiés dans la base.
+- Migration `sorties_plus_objectif` appliquée et testée (18 : 13/13) ; écran poussé.
+- Devises des clubs de démo adoucies (`seed/devises_douces.sql`).
+- Site rendu public par Geoffrey ; **PR #1 fusionnée, prod à jour** (https://go-ippo.netlify.app, questionnaire public vérifié).
+- Reste à Geoffrey : les secrets GitHub `TEST_EMAIL` / `TEST_PASSWORD` (le proxy de Claude ne peut pas écrire de secret), installer le dernier APK, se connecter une fois avec chaque compte jury.

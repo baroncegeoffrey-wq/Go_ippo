@@ -8,11 +8,11 @@ Projet final du AI Builder Program (Alegria) de Geoffrey, démo day du mercredi 
 
 | | Lien |
 |---|---|
-| **Préprod** (branche `dev`) | https://deploy-preview-1--go-ippo.netlify.app (pull request [#1](https://github.com/baroncegeoffrey-wq/Go_ippo/pull/1) `dev` → `main`) |
-| **Prod** (branche `main`) | https://go-ippo.netlify.app (première version Go Ippo du 30/11 ; mise à jour au prochain merge) |
+| **Préprod** (branche `dev`) | Une prévisualisation Netlify par pull request `dev` → `main` (la n°1 a été fusionnée le 01/12 ; la prochaine s'ouvre avec le prochain lot). Réservée à l'équipe Netlify |
+| **Prod** (branche `main`) | https://go-ippo.netlify.app (public, à jour le 01/12 à 1h43 : version du démo day) |
 | Appli Android (APK) | Onglet Actions > « Android APK » > dernier run > Artifacts ([mode d'emploi](docs/annexes/test-android.md)) |
 | Repo | https://github.com/baroncegeoffrey-wq/Go_ippo |
-| **Questionnaire** (sans compte, à partager) | `/questionnaire` sur le site (préprod pour l'instant ; partageable une fois le site public et la prod à jour). Résultats : Réglages > « Réponses au questionnaire » (admin) |
+| **Questionnaire** (sans compte, à partager) | https://go-ippo.netlify.app/questionnaire (ajouter `?src=promo`, `?src=insta`… pour savoir d'où viennent les réponses). Résultats : Réglages > « Réponses au questionnaire » (admin) |
 | Première version (sectes) | Repo `kill-km`, branche `piste` : https://deploy-preview-2--kill-km.netlify.app |
 
 ### Comptes de test (un par type d'utilisateur)
@@ -24,7 +24,7 @@ Projet final du AI Builder Program (Alegria) de Geoffrey, démo day du mercredi 
 | Membre (rôle sur un club) | `jury.disciple@killkm.dev` | Club > Sorties : « Je viens » / « Pas cette fois » ; Chat ; aucun bouton de gestion. Accueil : prochaine sortie |
 | Coureur sans club | `jury.coureur@killkm.dev` | Club : chercher un club, demander à entrer ; Courses ; Quartiers |
 
-Mots de passe : donnés avec le rendu.
+Mots de passe : donnés avec le rendu (note de Geoffrey, hors du repo).
 
 ## Le minimum attendu, point par point
 
