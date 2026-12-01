@@ -192,7 +192,7 @@ const s = StyleSheet.create({
   past: { borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10 },
   pastTitle: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.text },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
-  goal: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginBottom: 16, gap: 6 },
+  goal: { padding: 16, gap: 6 },
   gBar: { height: 10, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden', marginVertical: 4 },
   gFill: { height: 10, borderRadius: R.pill, backgroundColor: C.accent },
   form: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginBottom: 18 },
@@ -288,8 +288,13 @@ export function ClubGoal({ captain }: { captain: boolean }) {
   const pct = Math.min(100, Math.round((data.done_m / data.target_m) * 100));
   const done = data.done_m >= data.target_m;
   return (
-    <View style={s.goal}>
-      <Text style={s.kicker}>Objectif du club ce mois-ci</Text>
+    <View style={s.card}>
+      {/* même bandeau orange que les sorties (retour Geoffrey 01/12) */}
+      <View style={s.date}>
+        <Text style={s.day}>OBJECTIF DU CLUB CE MOIS-CI</Text>
+        <Text style={s.hour}>{pct} %</Text>
+      </View>
+      <View style={s.goal}>
       <Text style={s.title}>{km(data.done_m, 0)} / {km(data.target_m, 0)} km ensemble</Text>
       <View style={s.gBar}><View style={[s.gFill, { width: `${pct}%` }]} /></View>
       <P dim>{done ? 'Objectif atteint, bravo à toute la bande !' : `Encore ${km(data.target_m - data.done_m, 0)} km, il reste ${data.days_left} jour${data.days_left > 1 ? 's' : ''}. Chaque km de chacun compte.`}
@@ -304,6 +309,7 @@ export function ClubGoal({ captain }: { captain: boolean }) {
           </View>
         </View>
       ) : null}
+      </View>
     </View>
   );
 }
