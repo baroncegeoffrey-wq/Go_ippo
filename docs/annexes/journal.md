@@ -417,3 +417,12 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Projet Supabase « Go Ippo preprod » créé, 28 migrations rejouées, schéma identique à la prod.
 - Données de démo copiées (comptes jury avec leurs mots de passe, clubs, courses dont « La course du jury », 550 runs). Vérifié : Jury_Coureur voit sa course et le chat de son équipe.
 - Netlify : les deploy previews pointent sur la préprod, la prod ne change pas.
+
+## 01/12 nuit : audit complet avant le démo day
+
+- Audit visuel automatique (`app/tests/audit/`, workflow `audit.yml`) : chaque page, les 4 comptes jury et un visiteur, téléphone et ordinateur, sur la base de préprod. 313 captures, relues une à une.
+- 7 problèmes corrigés (détail dans `docs/06-tests.md`) : droit de lecture manquant sur la ville des clubs (403), erreur de l'admin sur les chats, page publique d'un club (défis absents, nombre de membres), « 0:00 » sur le profil des autres, bandeaux et noms coupés sur téléphone.
+- Base : migration `20261201210000_club_ville_lisible` jouée sur la préprod, testée (`15_go_ippo_social.sql` 13/13), puis sur la prod.
+- Données : « Course test Claude » renommée « La course de décembre » (préprod et prod).
+- Second passage de l'audit : 0 erreur de console, 0 requête refusée, 0 débordement.
+- Briefs de chantier remis à jour. Reste pour Geoffrey (chantier Santé) : test terrain Health Connect, run du jour qui remonte, vidéo de secours.

@@ -8,9 +8,9 @@ Projet final du AI Builder Program (Alegria) de Geoffrey, démo day du mercredi 
 
 | | Lien |
 |---|---|
-| **Préprod** (branche `dev`) | Une prévisualisation Netlify par pull request `dev` → `main` (la n°1 a été fusionnée le 01/12 ; la prochaine s'ouvre avec le prochain lot). Réservée à l'équipe Netlify |
-| **Prod** (branche `main`) | https://go-ippo.netlify.app (public, à jour le 01/12 à 1h43 : version du démo day) |
-| Appli Android (APK) | Onglet Actions > « Android APK » > dernier run > Artifacts ([mode d'emploi](docs/annexes/test-android.md)) |
+| **Préprod** (branche `dev`, base Supabase de préprod) | https://deploy-preview-3--go-ippo.netlify.app (pull request n°3 `dev` → `main`). Réservée à l'équipe Netlify |
+| **Prod** (branche `main`, base de prod) | https://go-ippo.netlify.app (public) |
+| Appli Android (APK) | Onglet Actions > « APK Android » > dernier run sur `dev` > Artifacts ([mode d'emploi](docs/annexes/test-android.md)). Branchée sur la base de prod |
 | Repo | https://github.com/baroncegeoffrey-wq/Go_ippo |
 | **Questionnaire** (sans compte, à partager) | https://go-ippo.netlify.app/questionnaire (ajouter `?src=promo`, `?src=insta`… pour savoir d'où viennent les réponses). Résultats : Réglages > « Réponses au questionnaire » (admin) |
 | Première version (sectes) | Repo `kill-km`, branche `piste` : https://deploy-preview-2--kill-km.netlify.app |
@@ -31,7 +31,7 @@ Mots de passe : donnés avec le rendu (note de Geoffrey, hors du repo).
 | Exigence du brief | Où le voir |
 |---|---|
 | Une authentification | Entrée, connexion, inscription, mot de passe oublié : [`03-ecrans.md`](docs/03-ecrans.md#les-écrans) · [`login.tsx`](app/src/app/login.tsx) |
-| Un modèle de données (au moins 3 tables reliées) | 24 tables reliées, dont les sorties : [`02-modele.md`](docs/02-modele.md) · [migrations](supabase/migrations) |
+| Un modèle de données (au moins 3 tables reliées) | 26 tables reliées, dont les sorties et « Envie de courir ? » : [`02-modele.md`](docs/02-modele.md) · [migrations](supabase/migrations) |
 | Un design system | Couleurs, échelle de texte, arrondis, boutons, composants : [`04-design-system.md`](docs/04-design-system.md) |
 | Un prototype | Maquettes : [`03-ecrans.md` > Prototype](docs/03-ecrans.md#prototype) |
 | Des tests utilisateurs et ce qu'ils ont montré | Retours, ce qui a changé (dont le passage au run club) : [`03-ecrans.md` > Tests utilisateurs](docs/03-ecrans.md#tests-utilisateurs) |
@@ -45,11 +45,11 @@ Mots de passe : donnés avec le rendu (note de Geoffrey, hors du repo).
 | Fichier | Étape | Contenu |
 |---|---|---|
 | [`01-brief.md`](docs/01-brief.md) | Le besoin | Problème, pour qui, règles du jeu, ancien et nouveau vocabulaire, user stories |
-| [`02-modele.md`](docs/02-modele.md) | Les données | 24 tables, schéma, relations, ce qui se calcule |
+| [`02-modele.md`](docs/02-modele.md) | Les données | 26 tables, schéma, relations, ce qui se calcule |
 | [`03-ecrans.md`](docs/03-ecrans.md) | Écrans, prototype, tests utilisateurs | Les écrans, le parcours, les maquettes, les retours des testeurs |
 | [`04-design-system.md`](docs/04-design-system.md) | Le design | Jetons, typo, boutons, composants, règles |
 | [`05-securite.md`](docs/05-securite.md) | Les droits | Rôles, RLS table par table, fonctions, limites |
-| [`06-tests.md`](docs/06-tests.md) | Les tests | Unitaires, intégration, end-to-end, SQL |
+| [`06-tests.md`](docs/06-tests.md) | Les tests | Unitaires, intégration, end-to-end, SQL, audit visuel page par page |
 | [`07-mise-en-ligne.md`](docs/07-mise-en-ligne.md) | La mise en ligne | Migrations, préprod, prod |
 
 **Annexes** (l'historique) : [`annexes/`](docs/annexes) : cadrage, modèle de départ, architecture, contrat base / appli, rôles et modes, [journal](docs/annexes/journal.md) des sessions.
@@ -59,7 +59,7 @@ Mots de passe : donnés avec le rendu (note de Geoffrey, hors du repo).
 | Partie | Outil |
 |---|---|
 | Appli (Android + web) | Expo / React Native, TypeScript, Expo Router : [`app/`](app) |
-| Base, connexion, temps réel, fichiers, minuterie | Supabase (Postgres, RLS, Realtime, Storage, pg_cron) : [`supabase/`](supabase), base partagée avec la version `kill-km` |
+| Base, connexion, temps réel, fichiers, minuterie | Supabase (Postgres, RLS, Realtime, Storage, pg_cron) : [`supabase/`](supabase). Deux bases : prod (partagée avec la version `kill-km`) et préprod |
 | Runs | Health Connect (Android), lu sur le téléphone puis envoyé à la fonction `sync_runs` |
 | Hébergement | Netlify : préprod sur la pull request `dev` → `main`, prod sur `main` |
 | APK et tests automatiques | GitHub Actions : [`.github/workflows/`](.github/workflows) |

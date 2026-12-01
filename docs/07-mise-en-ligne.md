@@ -54,5 +54,5 @@ Règle : **toute nouvelle migration se joue d'abord en préprod**, on teste sur 
 | Prod | Publique depuis le 01/12. Premier lot fusionné le 01/12 à 1h43 (PR #1). Prévisualisations réservées à l'équipe Netlify |
 | Site Netlify `go-ippo` | Créé le 30/11 (réglages dans [`netlify.toml`](../netlify.toml), variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY`). Prod : https://go-ippo.netlify.app. Préprod : https://deploy-preview-3--go-ippo.netlify.app (base préprod) |
 | Bon à savoir | Netlify ne reconstruit la préprod que si le dossier `app/` a changé : un commit qui ne touche que les docs ne lance pas de build (gratuit, et normal) |
-| Migrations | 28 fichiers alignés sur la base (01/12) |
+| Migrations | 29 fichiers, jouées sur la préprod puis sur la prod (01/12) |
 | Version `kill-km` (sectes) | Intacte sur la branche `piste`, toujours en ligne |

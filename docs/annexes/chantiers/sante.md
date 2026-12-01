@@ -34,7 +34,7 @@ Un seul fichier d'entrée : `app/src/health/index.ts`
 ### J3
 - [x] Synchro à l'ouverture de l'app + bouton "Synchroniser"
 - [x] Gestion des erreurs : Health Connect absent, autorisation refusée, pas de réseau
-- [ ] `addManualRun` derrière un flag `DEMO_MANUAL_RUNS`
+- [x] Run de démo : bouton admin « Ajouter le run démo » (Réglages > Admin), à la place du flag `DEMO_MANUAL_RUNS`
 - [ ] Test réel : un run fait le jour même remonte dans le score de l'équipe
 
 ### J4
