@@ -406,3 +406,4 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Profil : rond avec l'initiale, et une phrase utile quand la période n'a pas de km (dernier run, série) au lieu d'un graphique vide.
 - **Envie de courir ?** (idée de Geoffrey, lancée la veille du démo day à sa demande) : en haut de Courses, tu dis où (lieu public) et quand tu cours dans les 48 h ; les coureurs de ta ville le voient et viennent d'un pouce. Tables run_invites et run_invite_joins (fermées, tout passe par 4 fonctions), test SQL 20 : 12/12 OK, test unitaire de l'heure de Paris (32 tests). Deux envies de démo (Nina demain midi à Montsouris, Karim demain soir aux Buttes-Chaumont).
 - Profil : graphique remis même vide (choix de Geoffrey).
+- « Envie de courir ? » descend en bas de Courses (la compète d'abord). La pastille avec l'initiale d'un coureur ouvre son profil (classements, fil, membres, course, envies).

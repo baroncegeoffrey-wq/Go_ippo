@@ -80,7 +80,7 @@ export default function CourseDetail() {
                 {list.map((m, i) => (
                   <View key={m.user_id} style={[rs.row, m.user_id === me && rs.rowMe]}>
                     <Text style={[rs.rk, i > 0 && { color: C.dim }]}>{i + 1}</Text>
-                    <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : universe(t.color).deep} ink={C.cream} />
+                    <Avatar userId={m.user_id} pseudo={m.pseudo} color={m.user_id === me ? C.accent : universe(t.color).deep} ink={C.cream} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
                         <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rs.name} />
@@ -144,7 +144,7 @@ export default function CourseDetail() {
               <View style={{ marginTop: 6 }}>
                 {members.map((m) => (
                   <View key={m.user_id} style={[rs.row, m.user_id === me && rs.rowMe]}>
-                    <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : C.panel2} ink={m.user_id === me ? C.cream : C.text} />
+                    <Avatar userId={m.user_id} pseudo={m.pseudo} color={m.user_id === me ? C.accent : C.panel2} ink={m.user_id === me ? C.cream : C.text} />
                     <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
                       <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rs.name} />
                       {m.user_id === me ? <Text style={rs.tag}>toi</Text> : null}

@@ -293,7 +293,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
           <Text style={st.sub}>{gourous.length > 1 ? `${gourous.length} capitaines gèrent le club` : 'Le capitaine gère le club'}{gourou && gourous.length < 3 ? ' (jusqu\'à 3 : nomme-les ici)' : ''}.</Text>
           <ScrollList key={dq} items={shownMembers} keyOf={(m) => m.user_id} rows={5} rowH={60} render={(m) => (
             <View style={rowSt.row}>
-              <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : m.role === 'gourou' ? C.dark : C.panel} ink={m.user_id === me || m.role === 'gourou' ? C.cream : C.text} />
+              <Avatar userId={m.user_id} pseudo={m.pseudo} color={m.user_id === me ? C.accent : m.role === 'gourou' ? C.dark : C.panel} ink={m.user_id === me || m.role === 'gourou' ? C.cream : C.text} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
                   <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rowSt.name} />

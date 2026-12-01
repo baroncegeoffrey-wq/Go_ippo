@@ -65,7 +65,7 @@ export function RunInvites() {
       {data && list.length === 0 && !open ? <P dim>Personne pour l'instant dans ta ville. Lance la première envie !</P> : null}
       {list.map((i) => (
         <View key={i.id} style={[rs.row, i.mine && rs.rowMe]}>
-          <Avatar pseudo={i.pseudo} color={i.mine ? C.accent : C.dark} ink={C.cream} />
+          <Avatar userId={i.user_id} pseudo={i.pseudo} color={i.mine ? C.accent : C.dark} ink={C.cream} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={rs.name} numberOfLines={1}>{whenLabel(i.starts_at)}</Text>
             <Text style={s.place} numberOfLines={2}>{i.meeting_place}</Text>

@@ -125,7 +125,6 @@ export default function Courses() {
       </Row>
 
       <Columns ratio={1.2} left={<>
-        <RunInvites />
         {creating ? (
           <Card>
             <Text style={s.cardTitle}>Nouvelle course ouverte</Text>
@@ -194,6 +193,8 @@ export default function Courses() {
             })}
           </View>
         ) : null}
+        {/* d'abord la compète ; en bas, pour qui veut juste courir (retour Geoffrey 01/12) */}
+        <RunInvites />
       </>} />
     </Screen>
   );

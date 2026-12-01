@@ -1,8 +1,9 @@
+import { router } from 'expo-router';
 // Onglet Membres (retour Max 01/12) : « la liste des membres, en tant que membre, ça ne me sert à rien ».
 // En haut, les stats du club et son rang ; puis le classement interne sur 30 jours avec la dernière activité.
 // Le classement interne vient de la fonction club_member_stats (fichier supabase/a-appliquer/) :
 // tant qu'elle n'est pas appliquée dans la base, ce bloc ne s'affiche pas (rien ne casse).
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLoad } from '../lib/data';
 import { km } from '../lib/format';
 import { rpc } from '../lib/supabase';
@@ -30,11 +31,19 @@ function rankOf(list: Line[], id: string) {
 }
 
 /** Rond avec l'initiale : donne un visage aux listes */
-export function Avatar({ pseudo, color = C.panel, ink = C.text }: { pseudo: string; color?: string; ink?: string }) {
-  return (
+export function Avatar({ pseudo, color = C.panel, ink = C.text, userId }: { pseudo: string; color?: string; ink?: string; userId?: string }) {
+  const circle = (
     <View style={[s.av, { backgroundColor: color }]}>
       <Text style={[s.avT, { color: ink }]}>{(pseudo.trim()[0] ?? '?').toUpperCase()}</Text>
     </View>
+  );
+  // la pastille d'un coureur ouvre son profil (retour Geoffrey 01/12)
+  if (!userId) return circle;
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`Profil de ${pseudo}`} hitSlop={6}
+      onPress={() => router.push(`/profil/${userId}`)} style={({ pressed }) => pressed && { opacity: 0.6 }}>
+      {circle}
+    </Pressable>
   );
 }
 
@@ -93,7 +102,7 @@ function BoardRow({ m, rank, me }: { m: MemberStat; rank: number; me: boolean })
   return (
     <View style={[s.row, me && s.rowMe]}>
       <Text style={[s.rk, !podium && { color: C.dim }]} numberOfLines={1}>{rank}</Text>
-      <Avatar pseudo={m.pseudo} color={me ? C.accent : podium ? C.dark : C.panel} ink={me || podium ? C.cream : C.text} />
+      <Avatar userId={m.user_id} pseudo={m.pseudo} color={me ? C.accent : podium ? C.dark : C.panel} ink={me || podium ? C.cream : C.text} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
           <RunnerLink id={m.user_id} pseudo={m.pseudo} style={s.name} />

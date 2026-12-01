@@ -64,7 +64,7 @@ export function ClubFeed({ me }: { me?: string }) {
       {/* mêmes lignes que les membres et le classement (retour Geoffrey 01/12 : tout harmoniser) */}
       <ScrollList items={data} keyOf={(r) => r.id} rows={5} rowH={60} render={(r) => (
         <View style={rs.row}>
-          <Avatar pseudo={r.pseudo} color={r.user_id === me ? C.accent : C.panel} ink={r.user_id === me ? C.cream : C.text} />
+          <Avatar userId={r.user_id} pseudo={r.pseudo} color={r.user_id === me ? C.accent : C.panel} ink={r.user_id === me ? C.cream : C.text} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={rs.name} numberOfLines={1}>{r.pseudo}<Text style={s.ran}>  {km(r.distance_m)} km</Text></Text>
             <Text style={rs.meta} numberOfLines={1}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'short' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
