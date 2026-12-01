@@ -1,6 +1,6 @@
 # Spec · Le ton de Go Ippo
 
-> Retour de Max (01/12) : le vocabulaire guerrier venait de la version « sectes ». Pour une app de run club, « on part à la guerre » ne colle plus. **À trancher par Geoffrey.** Rédigé de nuit par Claude, aucun texte de l'app n'a été changé sur ce point (sauf le tag « Envoyé » des défis, devenu « Vous les défiez » / « Ils vous défient »).
+> Retour de Max (01/12) : le vocabulaire guerrier venait de la version « sectes ». **Décision de Geoffrey (01/12, 4h) : ton bienveillant (direction A).** Appliqué sur la branche `retours-max` : Quartiers (« Tu mènes ici ce mois-ci, bravo », « Encore X km et tu passes devant Y », « à X km de la 1re place », « qui court le plus ici ? »), chat (« Dis bonjour, demande qui court ce week-end ! »), défis (« Vous les défiez », « Ce sera pour la prochaine ! »).
 
 ## Ce qui reste du vocabulaire de compétition
 
@@ -45,8 +45,6 @@
 | Le n°1 d'un quartier | légende | divinité, roi |
 | Victoire | défi gagné | conquête |
 
-## Questions pour Geoffrey
+## Reste à trancher
 
-1. Direction A, B, ou A + pointe de B dans les défis ?
-2. « Course ouverte » ou « course libre » ?
-3. On garde « couronne » et « détrôner » dans Quartiers ?
+1. « Course ouverte » ou « course libre » ? (gardé « course ouverte » pour l'instant, avec un statut « En cours » une fois partie)

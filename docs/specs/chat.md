@@ -1,6 +1,6 @@
 # Spec · Le chat
 
-> Retour de Max (01/12) : « soit tu fais un vrai chat, soit tu n'en fais pas ». C'est une feature à part entière, avec des risques (drague insistante, contenus déplacés). **À trancher par Geoffrey.** Rédigé de nuit par Claude, rien n'a été codé sur le chat cette nuit.
+> Retour de Max (01/12) : « soit tu fais un vrai chat, soit tu n'en fais pas ». C'est une feature à part entière, avec des risques (drague insistante, contenus déplacés). **V1 faite sur la branche `retours-max` (01/12, 4h)** : gros mots masqués à l'affichage, mentions `@pseudo` mises en valeur avec suggestions, bulle encadrée quand on te cite, bouton « Signaler », liste des messages signalés pour l'admin (Réglages > Admin). Côté base (SQL à appliquer) : filtre à l'envoi (numéros, emails et insultes refusés, gros mots masqués), table `message_reports`, suppression d'un message par l'admin. **Reste la V2** (messages privés, modération par le capitaine).
 
 ## Ce qui existe
 

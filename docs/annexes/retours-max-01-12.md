@@ -21,6 +21,21 @@ Lancer la branche en local (`cd app && npx expo start --web`) ou la pousser sur 
 | 11 | Accueil | Cloche en haut à droite (messages non lus, sorties à répondre, demandes, défis, bravos) ; « Mes prochaines sorties » | Le « Bravo » n'apparaissait nulle part |
 | 12 | Profil | Nom en gros d'abord, club en dessous ; « Mes prochaines sorties » à droite | Ordre inversé |
 | 13 | Réglages | « Mes données » : télécharger (fichier JSON) | RGPD |
+| 14 | Quartiers, chat, défis | Ton bienveillant : « Tu mènes ici ce mois-ci », « Encore X km et tu passes devant… », plus de « trash talk » | Décision de Geoffrey |
+| 15 | Un chat | Écrire « merde » : affiché « m**** » ; taper « @ » : suggestions de pseudos ; « Signaler » sous les messages des autres | Chat V1 |
+
+**Après avoir appliqué le SQL** (sinon ces blocs restent cachés) :
+
+| # | Où | Quoi vérifier |
+|---|---|---|
+| 16 | Accueil, « Ton premier pas » | Étape « La ville que tu représentes » |
+| 17 | Réglages | « La ville que tu représentes », « En déplacement » (Lyon, 7 jours), puis « Je rentre » |
+| 18 | En déplacement | Bandeau sur l'accueil ; Club : clubs de Lyon et « Sorties ouvertes à Lyon » ; Courses : « À Lyon / Partout » ; Quartiers ouvre sur Lyon |
+| 19 | Club (capitaine) > Réglages | « La ville que représente le club » ; elle s'affiche dans la cartouche |
+| 20 | Club (capitaine) > Actu > Proposer une sortie | Option « Ouvrir aux coureurs de passage » |
+| 21 | Club > Membres | Classement interne sur 30 jours et dernière activité |
+| 22 | Un chat | Un numéro de téléphone est refusé avec un message clair |
+| 23 | Réglages > Admin | « Messages signalés » |
 
 ## Le SQL à appliquer (après relecture)
 
@@ -32,6 +47,10 @@ Fichier [`supabase/a-appliquer/20261201_retours_max.sql`](../../supabase/a-appli
 | `expire_join_requests()` + tâche planifiée chaque jour à 4h | Les demandes d'entrée sans réponse tombent à 7 jours (vaut aussi pour kill-km, même table) |
 | `profiles.home_city`, `home_district`, `set_home_city()` | Étape « Ta ville » et champ « Ma ville » |
 | `delete_my_account()` | Bouton « Supprimer mon compte » (sans ça, il affiche « bientôt disponible ») |
+| `sectes.city`, `challenges.city` + `set_challenge_city()` | Ville du club, ville des courses ouvertes |
+| `away_city`, `away_until` + `set_away_city()` | Mode « En déplacement » |
+| `outings.open_to_guests` + `set_outing_open()`, `city_outings()`, `answer_guest_outing()` | Sorties ouvertes aux coureurs de passage |
+| Trigger `messages_filter`, tables `chat_words` et `message_reports`, `report_message()`, policy `messages_admin_delete` | Chat V1 côté base (vaut aussi pour les chats de kill-km) |
 
 Ensuite : lancer [`19_retours_max_test.sql`](../../supabase/a-appliquer/19_retours_max_test.sql), ranger les deux fichiers dans `supabase/migrations/` et `supabase/tests/` avec la version donnée par Supabase.
 
@@ -39,9 +58,9 @@ Ensuite : lancer [`19_retours_max_test.sql`](../../supabase/a-appliquer/19_retou
 
 | Sujet | Pourquoi |
 |---|---|
-| Ton de l'app (guerre / bienveillance) | Choix de positionnement : [`docs/specs/ton.md`](../specs/ton.md) |
-| Ville des clubs et des courses, mode « en déplacement », carte | Choix produit : [`docs/specs/localisation.md`](../specs/localisation.md) |
-| Messages privés, mentions, modération | Gros chantier + CGU : [`docs/specs/chat.md`](../specs/chat.md) |
+| Carte interactive façon Airbnb | V2, une fois que les clubs ont une ville : [`docs/specs/localisation.md`](../specs/localisation.md) |
+| Messages privés, modération par le capitaine | Chat V2 + CGU à faire relire : [`docs/specs/chat.md`](../specs/chat.md) |
+| « Course ouverte » ou « course libre » | À trancher : [`docs/specs/ton.md`](../specs/ton.md) |
 | Notifications push | Viendront avec l'appli mobile ; la cloche est dans l'appli |
 | Suppression des clubs inactifs | Règle à décider (combien de jours, qui est prévenu) |
 | Liste des membres visible avant d'entrer | Max hésitait : laissé tel quel |

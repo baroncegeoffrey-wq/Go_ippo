@@ -358,3 +358,10 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Courses : « Courses en cours » avec statut « En cours », noms d'équipe expliqués.
 - SQL **à appliquer** : [`supabase/a-appliquer/`](../../supabase/a-appliquer) (stats des membres, expiration des demandes à 7 jours, ville de rattachement, suppression de compte) + son test. L'appli marche sans : les blocs concernés se cachent.
 - Specs à trancher : [`docs/specs/`](../specs) (ton, localisation, chat).
+
+## 01/12, 4h15-5h : décisions de Geoffrey appliquées (branche `retours-max`)
+
+- **Ton bienveillant** partout (Quartiers, chat, défis) : [`docs/specs/ton.md`](../specs/ton.md).
+- **Ville représentée** par chaque coureur et chaque club, **mode En déplacement**, villes des courses ouvertes, sorties ouvertes aux coureurs de passage : [`docs/specs/localisation.md`](../specs/localisation.md).
+- **Chat V1** : mots masqués, mentions, signalement, vue admin : [`docs/specs/chat.md`](../specs/chat.md).
+- Tests unitaires 29/29 (5 nouveaux pour le chat). SQL complété dans `supabase/a-appliquer/` (sections 5 à 9 + policy admin), test SQL complété. Toujours rien d'appliqué ni de fusionné.
