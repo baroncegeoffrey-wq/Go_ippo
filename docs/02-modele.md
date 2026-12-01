@@ -68,46 +68,210 @@ erDiagram
   sectes ||--o{ club_goals : "objectif du mois"
   profiles ||--o{ follows : "suit"
   profiles ||--o{ feedback : "envoie"
-  profiles {
+  challenges {
     uuid id PK
+    text name
+    text mode "ouverte | mission_divine | battle_royale"
+    uuid secte_id FK
+    int team_size
+    int nb_teams
+    int duration_days
+    timestamptz starts_at
+    timestamptz ends_at
+    text status "inscriptions | en_cours | termine | annule"
+    uuid created_by FK
+    timestamptz created_at
+    text city
+  }
+  channel_reads {
+    uuid user_id PK, FK
+    uuid channel_id PK, FK
+    timestamptz last_read_at
+  }
+  channels {
+    uuid id PK
+    uuid challenge_id FK
+    uuid team_id FK
+    text type "general | team | secte"
+    uuid secte_id FK
+  }
+  chat_words {
+    text word PK
+    text level "masque | bloque"
+  }
+  club_goals {
+    uuid secte_id PK, FK
+    date month PK
+    int target_m "mètres"
+    uuid set_by FK
+  }
+  feedback {
+    uuid id PK
+    uuid user_id FK
+    text screen
+    text platform
+    text mood
+    text message
+    timestamptz created_at
+  }
+  follows {
+    uuid follower_id PK, FK
+    uuid followed_id PK, FK
+    text status "en_attente | accepte"
+    timestamptz created_at
+  }
+  interviews {
+    uuid id PK
+    jsonb answers
+    text contact
+    text source
+    timestamptz created_at
+  }
+  message_reports {
+    uuid id PK
+    uuid message_id FK
+    uuid reporter_id FK
+    text reason
+    text status
+    timestamptz created_at
+  }
+  messages {
+    uuid id PK
+    uuid channel_id FK
+    uuid user_id FK
+    text type "texte | photo | run"
+    text content
+    text media_url
+    timestamptz created_at
+  }
+  mission_duel_players {
+    uuid duel_id PK, FK
+    uuid secte_id FK
+    uuid user_id PK, FK
+  }
+  mission_duels {
+    uuid id PK
+    date week_start
+    uuid challenger_secte_id FK
+    uuid defender_secte_id FK
+    int team_size
+    text status
+    uuid challenge_id FK
+    timestamptz created_at
+  }
+  mission_entries {
+    uuid id PK
+    uuid secte_id FK
+    date week_start
+    text status
+    uuid challenge_id FK
+    timestamptz created_at
+  }
+  mission_entry_players {
+    uuid entry_id PK, FK
+    uuid user_id PK, FK
+  }
+  outing_rsvps {
+    uuid outing_id PK, FK
+    uuid user_id PK, FK
+    text answer "oui | non"
+    timestamptz answered_at
+  }
+  outings {
+    uuid id PK
+    uuid secte_id FK
+    uuid created_by FK
+    text title
+    timestamptz starts_at
+    text meeting_place
+    text city
+    int distance_m
+    text pace "tranquille | modere | soutenu"
+    bool family
+    text notes
+    text status "prevue | annulee"
+    timestamptz created_at
+    text audience "tous | debutants | femmes"
+    bool open_to_guests
+  }
+  participations {
+    uuid id PK
+    uuid user_id FK
+    uuid challenge_id FK
+    uuid team_id FK
+    timestamptz joined_at
+  }
+  profiles {
+    uuid id PK, FK
     text pseudo
+    text avatar_url
     text role "user | admin"
+    text health_source
+    timestamptz created_at
     text visibility "public | secret"
     text home_city "ville de rattachement"
+    text home_district
     text away_city "en déplacement"
     timestamptz away_until
+  }
+  run_cheers {
+    uuid run_id PK, FK
+    uuid user_id PK, FK
+    timestamptz created_at
+  }
+  runs {
+    uuid id PK
+    uuid user_id FK
+    text source
+    text external_id
+    text data_origin
+    text recording_method
+    timestamptz started_at
+    timestamptz ended_at
+    int duration_s "secondes, jamais montrée aux autres"
+    int distance_m "mètres"
+    timestamptz created_at
+    text proof_url
+    text city
+    text district
+    float start_lat "reste dans la base"
+    float start_lng "reste dans la base"
+  }
+  secte_join_requests {
+    uuid id PK
+    uuid secte_id FK
+    uuid user_id FK
+    text message
+    text status "en_attente | acceptee | refusee"
+    timestamptz created_at
+    timestamptz answered_at
+  }
+  secte_members {
+    uuid secte_id PK, FK
+    uuid user_id PK, FK
+    text role "gourou = capitaine | disciple = membre"
+    timestamptz joined_at
   }
   sectes {
     uuid id PK
     text name
     text description "devise"
+    text logo_url
     text color
+    uuid created_by FK
+    timestamptz created_at
     text city "ville représentée"
   }
-  outings {
+  teams {
     uuid id PK
+    uuid challenge_id FK
     uuid secte_id FK
-    timestamptz starts_at
-    text meeting_place
-    int distance_m
-    text pace
-    text audience "tous | debutants | femmes"
-    bool family
-    bool open_to_guests
-    text status "prevue | annulee"
-  }
-  runs {
-    uuid id PK
-    uuid user_id FK
-    timestamptz started_at
-    int distance_m "mètres"
-    int duration_s "secondes, jamais montrée aux autres"
-    text city
-    text district
+    text name
+    text color
   }
 ```
 
-Tables à part, sans lien vers les autres : `interviews` (réponses anonymes au questionnaire) et `chat_words` (liste des mots filtrés).
+Le schéma donne **toutes les colonnes de toutes les tables**, relevées dans la base le 01/12 (PK = clé primaire, FK = clé vers une autre table). Tables à part, sans lien vers les autres : `interviews` (réponses anonymes au questionnaire) et `chat_words` (liste des mots filtrés).
 
 ## Les relations clés
 
