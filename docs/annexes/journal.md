@@ -376,3 +376,9 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Migration `retours_max` appliquée (version 20261201084751), test 19 : 13/13. Fichiers rangés dans `migrations/` et `tests/`, dossier `a-appliquer/` supprimé.
 - [`02-modele.md`](../02-modele.md) refait : 24 tables, nouvelles colonnes (villes, déplacement, public des sorties, sortie ouverte), schéma avec les nouvelles relations et les champs clés, calculs (série, effort, objectif, non-lus, couru ensemble).
 - Préprod rendue publique (plus de connexion Netlify sur les prévisualisations).
+
+## 01/12 : page de connexion
+
+- Onglets « J'ai un compte / Je crée mon compte » en haut de la carte (un testeur jury était sur « Créer » et a eu « User already registered »).
+- Si l'email existe déjà à l'inscription : connexion automatique avec le mot de passe tapé, sinon message en français et bascule sur « J'ai un compte ».
+- « Je me lance » remonte bien au formulaire. Test e2e mis à jour (textes des 3 étapes).
