@@ -8,6 +8,11 @@ export type Profile = {
   avatar_url: string | null;
   role: 'user' | 'admin';
   health_source: string | null;
+  /** ville de rattachement (colonne ajoutée par supabase/a-appliquer/ : absente tant que le fichier n'est pas appliqué) */
+  home_city?: string | null;
+  /** mode « En déplacement » (même fichier SQL) */
+  away_city?: string | null;
+  away_until?: string | null;
 };
 
 type AuthCtx = {

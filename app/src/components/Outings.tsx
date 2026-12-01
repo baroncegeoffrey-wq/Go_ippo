@@ -1,7 +1,8 @@
 // Sorties en vrai d'un run club : le capitaine propose une date et un lieu, chaque membre répond « Je viens » ou
 // « Pas cette fois ». Rien d'obligatoire : on peut jouer toute l'année sans jamais venir (c'est le principe du club).
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLoad } from '../lib/data';
 import { km, parisMidnightIn } from '../lib/format';
 import { errMsg, rpc } from '../lib/supabase';
@@ -31,7 +32,7 @@ export function Outings({ captain }: { captain: boolean }) {
   return (
     <View style={{ marginTop: 16 }}>
       <Serif color={C.dim} size={17} style={{ marginBottom: 12 }}>
-        Courir ensemble pour de vrai, quand tu en as envie. Pas obligé : les km comptent aussi quand chacun court de son côté.
+        L'actu du club : l'objectif du mois et les sorties proposées par le capitaine pour courir ensemble en vrai. Pas obligé : les km comptent aussi quand chacun court de son côté.
       </Serif>
       <ClubGoal captain={captain} />
       {captain && !open ? <Button label="+ Proposer une sortie" color={C.accent} style={{ alignSelf: 'flex-start', marginBottom: 16 }} onPress={() => setOpen(true)} /> : null}
@@ -58,7 +59,7 @@ export function Outings({ captain }: { captain: boolean }) {
   );
 }
 
-function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reload: () => void }) {
+function OutingCard({ o, captain, reload, compact }: { o: Outing; captain: boolean; reload: () => void; compact?: boolean }) {
   const [err, setErr] = useState<string | null>(null);
   const answer = async (a: 'oui' | 'non') => { setErr(null); try { await rpc('answer_outing', { p_outing_id: o.id, p_answer: a }); reload(); } catch (e) { setErr(errMsg(e)); } };
   return (
@@ -70,23 +71,43 @@ function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reloa
       <View style={{ padding: 16, gap: 8 }}>
         <Text style={s.title}>{o.title}</Text>
         <P>Rendez-vous : {o.meeting_place}{o.city ? `, ${o.city}` : ''}</P>
-        <Row style={{ gap: 6 }}>
+        {/* version accueil : l'essentiel (distance, allure, « personne ne reste derrière ») ; le reste dans l'onglet Actu */}
+        {compact ? (
+          <Row style={{ gap: 6 }}>
+            {o.distance_m || o.pace ? <Badge label={`${o.distance_m ? `${km(o.distance_m, 0)} km, ` : ''}${PACE[o.pace].toLowerCase()}`} /> : null}
+            {o.audience && o.audience !== 'tous' ? <Badge label={AUDIENCE[o.audience]} color={C.accent} /> : null}
+            {o.pace === 'tranquille' ? <Badge label="Personne ne reste derrière" color={C.khaki} /> : null}
+          </Row>
+        ) : <Row style={{ gap: 6 }}>
           {o.distance_m ? <Badge label={`${km(o.distance_m, 0)} km`} /> : null}
           <Badge label={PACE[o.pace]} />
           {o.audience && o.audience !== 'tous' ? <Badge label={AUDIENCE[o.audience]} color={C.accent} /> : null}
           {o.family ? <Badge label="Familles et poussettes bienvenues" color={C.khaki} /> : null}
           {o.pace === 'tranquille' ? <Badge label="Personne ne reste derrière" color={C.khaki} /> : null}
-        </Row>
-        {o.notes ? <Serif size={17}>« {o.notes} »</Serif> : null}
+        </Row>}
+        {o.notes && !compact ? <Serif size={17}>« {o.notes} »</Serif> : null}
         <P dim>
-          {o.yes.length === 0 ? 'Personne pour l\'instant.' : `${o.yes.length} vien${o.yes.length > 1 ? 'nent' : 't'} : ${o.yes.map((y) => y.pseudo).join(', ')}`}
+          {o.yes.length === 0 ? 'Personne pour l\'instant.' : `${o.yes.length} vien${o.yes.length > 1 ? 'nent' : 't'} : ${(compact && o.yes.length > 4 ? o.yes.slice(0, 3) : o.yes).map((y) => y.pseudo).join(', ')}${compact && o.yes.length > 4 ? ` et ${o.yes.length - 3} autres` : ''}`}
           {o.no_count ? `. ${o.no_count} pas cette fois.` : ''}
         </P>
         {/* répondre : en bas de la carte, à portée de pouce ; la réponse choisie est pleine */}
-        <View style={s.two}>
-          <Button label="Pas cette fois" variant={o.my_answer === 'non' ? 'solid' : 'ghost'} style={{ flex: 1 }} onPress={() => answer('non')} />
-          <Button label={o.my_answer === 'oui' ? 'Je viens ✓' : 'Je viens'} color={C.accent} variant={o.my_answer === 'oui' || !o.my_answer ? 'solid' : 'ghost'} style={{ flex: 1 }} onPress={() => answer('oui')} />
-        </View>
+        {/* retour Max 01/12 : une fois répondu, on ne voit plus que l'action utile (annuler ou changer d'avis) */}
+        {o.my_answer === 'oui' ? (
+          <View style={s.answered}>
+            <Badge label="Tu viens" color={C.khaki} />
+            <Button label="Annuler" variant="ghost" small onPress={() => answer('non')} />
+          </View>
+        ) : o.my_answer === 'non' ? (
+          <View style={s.answered}>
+            <Badge label="Pas cette fois" />
+            <Button label="J'ai changé d'avis, je viens" color={C.accent} small onPress={() => answer('oui')} />
+          </View>
+        ) : (
+          <View style={s.two}>
+            <Button label="Pas cette fois" variant="ghost" style={{ flex: 1 }} onPress={() => answer('non')} />
+            <Button label="Je viens" color={C.accent} style={{ flex: 1 }} onPress={() => answer('oui')} />
+          </View>
+        )}
         {err ? <ErrorText>{err}</ErrorText> : null}
         {captain ? <Button label="Annuler la sortie" confirm="Annuler ?" small variant="ghost" color={C.danger} style={{ alignSelf: 'flex-start' }}
           onPress={async () => { await rpc('cancel_outing', { p_outing_id: o.id }); reload(); }} /> : null}
@@ -106,6 +127,7 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   const [family, setFamily] = useState(false);
   const [audience, setAudience] = useState<'tous' | 'debutants' | 'femmes'>('tous');
   const [notes, setNotes] = useState('');
+  const [guests, setGuests] = useState(false);
   const days = Array.from({ length: 10 }, (_, i) => i + 1);
   const startsAt = () => {
     const [h, m] = hour.split(':').map(Number);
@@ -143,15 +165,21 @@ function OutingForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
       <Row style={{ marginBottom: 12 }}>
         <Chip label={family ? 'Familles bienvenues ✓' : 'Ouverte aux familles et poussettes ?'} active={family} onPress={() => setFamily(!family)} />
       </Row>
+      <Row style={{ marginBottom: 12 }}>
+        <Chip label={guests ? 'Ouverte aux coureurs de passage ✓' : 'Ouvrir aux coureurs de passage ?'} active={guests} onPress={() => setGuests(!guests)} />
+      </Row>
+      {guests ? <P dim style={{ marginTop: -6, marginBottom: 12 }}>Les coureurs en déplacement dans ta ville la verront et pourront venir, sans entrer dans le club.</P> : null}
       <Input label="Un mot (facultatif)" value={notes} onChangeText={setNotes} placeholder="On finit par un café, débutants bienvenus" maxLength={500} multiline />
       <View style={s.two}>
         <Button label="Fermer" variant="ghost" style={{ flex: 1 }} onPress={onClose} />
         <Button label="Proposer" color={C.accent} style={{ flex: 1 }} disabled={title.trim().length < 3 || place.trim().length < 2}
           onPress={async () => {
-            await rpc('create_outing', {
+            const id = await rpc<string>('create_outing', {
               p_title: title.trim(), p_starts_at: startsAt(), p_meeting_place: place.trim(), p_city: city.trim() || null,
               p_distance_m: dist, p_pace: pace, p_family: family, p_notes: notes.trim() || null, p_audience: audience,
             });
+            // ouverture aux coureurs de passage (SQL à appliquer) : sans effet tant que la fonction n'existe pas
+            if (guests && id) await rpc('set_outing_open', { p_outing_id: id, p_open: true }).catch(() => {});
             onDone();
           }} />
       </View>
@@ -166,10 +194,12 @@ const s = StyleSheet.create({
   hour: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.cream, ...wide(120) },
   title: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(115) },
   two: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  answered: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6 },
+  mineRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10, minHeight: 56 },
   past: { borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10 },
   pastTitle: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.text },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
-  goal: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginBottom: 16, gap: 6 },
+  goal: { padding: 16, gap: 6 },
   gBar: { height: 10, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden', marginVertical: 4 },
   gFill: { height: 10, borderRadius: R.pill, backgroundColor: C.accent },
   form: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginBottom: 18 },
@@ -182,9 +212,75 @@ export function NextOuting() {
   const next = (data ?? []).filter((o) => o.upcoming && o.status === 'prevue').sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
   if (!next) return null;
   return (
-    <View style={{ marginTop: 28 }}>
-      <Text style={s.kicker}>Prochaine sortie du club</Text>
-      <OutingCard o={next} captain={false} reload={reload} />
+    <View style={{ marginBottom: 6 }}>
+      <H2 style={{ marginTop: 0, marginBottom: 4 }}>Prochaine sortie du club</H2>
+      <P dim style={{ marginBottom: 10 }}>Pour courir ensemble en vrai, à ton rythme. Les détails sont dans l'onglet Actu du club.</P>
+      <OutingCard o={next} captain={false} reload={reload} compact />
+    </View>
+  );
+}
+
+/** Accueil : les sorties où j'ai dit « Je viens », sauf la toute prochaine (déjà montrée en grand) */
+export function MyNextOutings() {
+  const { data } = useLoad(() => rpc<Outing[]>('my_club_outings'));
+  const up = (data ?? []).filter((o) => o.upcoming && o.status === 'prevue').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const mine = up.filter((o) => o.my_answer === 'oui' && o.id !== up[0]?.id);
+  if (mine.length === 0) return null;
+  return (
+    <View style={{ marginBottom: 8 }}>
+      <H2>Mes prochaines sorties</H2>
+      {mine.map((o) => (
+        <Pressable key={o.id} accessibilityRole="button" onPress={() => router.navigate('/secte?onglet=actu' as never)} style={s.mineRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.pastTitle}>{o.title}</Text>
+            <P dim>{dayLabel(o.starts_at)}, {hourLabel(o.starts_at)}, {o.meeting_place}</P>
+          </View>
+          <Badge label="Tu viens" color={C.khaki} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+type GuestOuting = { id: string; title: string; starts_at: string; meeting_place: string; city: string | null; distance_m: number | null;
+  pace: Outing['pace']; club_id: string; club_name: string; yes_count: number; i_come: boolean };
+
+/** En déplacement : les sorties que les clubs de la ville ouvrent aux coureurs de passage */
+export function CityOutings({ city }: { city: string }) {
+  const { data, error, reload } = useLoad(() => rpc<GuestOuting[]>('city_outings', { p_city: city }), [city]);
+  const [err, setErr] = useState<string | null>(null);
+  if (error) return null; // fonction pas encore appliquée
+  return (
+    <View style={{ marginTop: 22 }}>
+      <H2 style={{ marginTop: 0 }}>Sorties ouvertes à {city}</H2>
+      <P dim style={{ marginBottom: 10 }}>Des clubs du coin accueillent les coureurs de passage. Viens courir avec eux, sans changer de club.</P>
+      {data && data.length === 0 ? <Empty>Pas de sortie ouverte à {city} pour l'instant.</Empty> : null}
+      {(data ?? []).map((o) => (
+        <View key={o.id} style={s.card}>
+          <View style={s.date}>
+            <Text style={s.day}>{dayLabel(o.starts_at).toUpperCase()}</Text>
+            <Text style={s.hour}>{hourLabel(o.starts_at)}</Text>
+          </View>
+          <View style={{ padding: 16, gap: 8 }}>
+            <Text style={s.title}>{o.title}</Text>
+            <P>Avec <Text style={{ fontWeight: '800' }} onPress={() => router.push(`/secte/${o.club_id}`)}>{o.club_name}</Text>. Rendez-vous : {o.meeting_place}</P>
+            <Row style={{ gap: 6 }}>
+              {o.distance_m ? <Badge label={`${km(o.distance_m, 0)} km`} /> : null}
+              <Badge label={PACE[o.pace]} />
+              <Badge label={`${o.yes_count} inscrit${o.yes_count > 1 ? 's' : ''}`} />
+            </Row>
+            {o.i_come ? (
+              <View style={s.answered}>
+                <Badge label="Tu viens" color={C.khaki} />
+                <Button label="Annuler" variant="ghost" small onPress={async () => { setErr(null); try { await rpc('answer_guest_outing', { p_outing_id: o.id, p_answer: 'non' }); reload(); } catch (e) { setErr(errMsg(e)); } }} />
+              </View>
+            ) : (
+              <Button label="Je viens" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={async () => { setErr(null); try { await rpc('answer_guest_outing', { p_outing_id: o.id, p_answer: 'oui' }); reload(); } catch (e) { setErr(errMsg(e)); } }} />
+            )}
+          </View>
+        </View>
+      ))}
+      {err ? <ErrorText>{err}</ErrorText> : null}
     </View>
   );
 }
@@ -200,8 +296,13 @@ export function ClubGoal({ captain }: { captain: boolean }) {
   const pct = Math.min(100, Math.round((data.done_m / data.target_m) * 100));
   const done = data.done_m >= data.target_m;
   return (
-    <View style={s.goal}>
-      <Text style={s.kicker}>Objectif du club ce mois-ci</Text>
+    <View style={s.card}>
+      {/* même bandeau orange que les sorties (retour Geoffrey 01/12) */}
+      <View style={s.date}>
+        <Text style={s.day}>OBJECTIF DU CLUB CE MOIS-CI</Text>
+        <Text style={s.hour}>{pct} %</Text>
+      </View>
+      <View style={s.goal}>
       <Text style={s.title}>{km(data.done_m, 0)} / {km(data.target_m, 0)} km ensemble</Text>
       <View style={s.gBar}><View style={[s.gFill, { width: `${pct}%` }]} /></View>
       <P dim>{done ? 'Objectif atteint, bravo à toute la bande !' : `Encore ${km(data.target_m - data.done_m, 0)} km, il reste ${data.days_left} jour${data.days_left > 1 ? 's' : ''}. Chaque km de chacun compte.`}
@@ -216,6 +317,7 @@ export function ClubGoal({ captain }: { captain: boolean }) {
           </View>
         </View>
       ) : null}
+      </View>
     </View>
   );
 }

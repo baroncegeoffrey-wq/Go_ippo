@@ -1,13 +1,16 @@
-// Courses ouvertes, DA Piste : onglets soulignés, une carte par course avec ses dossards.
+// Courses : ta course, celles ouvertes aux inscriptions (cartes à bandeau orange), et celles en cours à suivre.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Avatar, rowStyles as rs } from '../components/ClubStats';
 import { StartPicker, useStart } from '../components/StartPicker';
-import { Badge, Button, Card, Chip, Columns, Empty, ErrorText, H2, Input, Loading, Mono, P, Row, RoundButton, Screen, Serif, Tabs, Title } from '../components/ui';
+import { RunInvites } from '../components/RunInvites';
+import { Button, Card, Chip, Columns, Empty, ErrorText, H2, Input, Loading, Mono, P, Row, RoundButton, Screen, Serif, StatusBadge, Tabs, Title } from '../components/ui';
 import { type Challenge, getMyChallenges, getTeamScores, useLoad } from '../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
 import { rpc, supabase } from '../lib/supabase';
 import { universe } from '../lib/universes';
+import { sameCity, useMyCity } from '../lib/city';
 import { C, F, FS, R, wide } from '../lib/theme';
 
 type Open = { id: string; name: string; team_size: number; duration_days: number; starts_at: string; players: number; places_left: number };
@@ -15,32 +18,33 @@ type Open = { id: string; name: string; team_size: number; duration_days: number
 const SIZES = [3, 4, 5];
 const DAYS = [3, 4, 5, 6, 7];
 
-/** Étiquette en haut à droite : "3 PLACES", "DERNIÈRE PLACE"… */
-function placesTag(left: number) {
-  if (left <= 0) return { label: 'COMPLET', hot: false };
-  if (left === 1) return { label: 'DERNIÈRE PLACE', hot: true };
-  return { label: `${left} PLACES`, hot: false };
-}
-
 /**
- * Dossards : une ligne par couloir (équipe), une case par coureur.
- * Les équipes sont faites au départ (tirage équilibré) : on remplit simplement les places dans l'ordre.
+ * Carte d'une course à venir (refonte 01/12, validée par Geoffrey) : même bandeau orange que les sorties,
+ * une jauge des inscrits à la place des cases de dossards, un seul bouton.
  */
-function Bibs({ size, players, places }: { size: number; players: number; places: number }) {
-  const lanes = Math.max(2, Math.round(places / size));
-  let filled = players;
+function RaceCard({ name, startsAt, size, days, players, places, city, foot, action }: {
+  name: string; startsAt: string; size: number; days: number; players: number; places: number; city?: string | null;
+  foot: string; action: React.ReactNode;
+}) {
+  const d = new Date(startsAt);
+  const left = places - players;
+  const pct = Math.min(100, Math.round((players / Math.max(1, places)) * 100));
   return (
-    <View style={{ gap: 6 }} accessibilityLabel={`${players} coureurs inscrits sur ${places}`}>
-      {Array.from({ length: lanes }, (_, i) => (
-        <View key={i} style={s.lane}>
-          <Text style={s.laneN}>{i + 1}</Text>
-          {Array.from({ length: size }, (_, j) => {
-            const taken = filled > 0;
-            filled -= 1;
-            return <View key={j} style={taken ? s.bibOn : s.bibOff} />;
-          })}
+    <View style={s.card}>
+      <View style={s.band}>
+        <Text style={s.bandDay} numberOfLines={1}>DÉPART {d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase()}</Text>
+        {left > 0 && left <= 2 ? <Text style={s.hot}>{left === 1 ? 'DERNIÈRE PLACE' : '2 PLACES'}</Text> : null}
+        <Text style={s.bandHour}>{d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })}</Text>
+      </View>
+      <View style={{ padding: 16, gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+          <Text style={[s.cardTitle, { flexShrink: 1 }]}>{name}</Text>
+          <Text style={s.meta}>{city ? `${city}, ` : ''}{size} v {size}, {days} jours</Text>
         </View>
-      ))}
+        <View style={s.gauge}><View style={[s.gaugeFill, { width: `${pct}%` }]} /></View>
+        <Text style={s.meta}>{players} coureur{players > 1 ? 's' : ''} sur {places}. {foot}</Text>
+        <View style={{ marginTop: 6 }}>{action}</View>
+      </View>
     </View>
   );
 }
@@ -65,6 +69,18 @@ export default function Courses() {
     const cs = (list ?? []) as Challenge[];
     return { list: cs, scores: await getTeamScores(cs.map((c) => c.id)) };
   });
+  // ville de chaque course (colonne challenges.city, SQL à appliquer) : vide tant qu'elle n'existe pas
+  const here = useMyCity();
+  const [scope, setScope] = useState<'ville' | 'partout'>('ville');
+  const cityMap = useLoad(async () => {
+    const ids = (data ?? []).map((c) => c.id);
+    if (!ids.length) return new Map<string, string>();
+    const { data: rows } = await supabase.from('challenges').select('*').in('id', ids);
+    return new Map(((rows ?? []) as { id: string; city?: string | null }[]).filter((r) => r.city).map((r) => [r.id, r.city!]));
+  }, [data]);
+  const cityOf = (id: string) => cityMap.data?.get(id) ?? null;
+  const filterCity = !!here.active && scope === 'ville' && (cityMap.data?.size ?? 0) > 0;
+  const shownOpen = (data ?? []).filter((c) => !filterCity || !cityOf(c.id) || sameCity(cityOf(c.id), here.active));
   const mine = useLoad(async () => (await getMyChallenges()).filter((m) => m.challenge.status === 'inscriptions' && m.challenge.mode === 'ouverte'));
 
   async function join(id: string) {
@@ -80,6 +96,8 @@ export default function Courses() {
       p_name: name.trim() || `Course ${s} contre ${s}, ${d} jours`,
       p_team_size: s, p_duration_days: d, p_starts_at: iso(),
     });
+    // la course prend ta ville (là où tu es) : pour que les coureurs du coin la trouvent et puissent se retrouver
+    if (here.active) await rpc('set_challenge_city', { p_challenge_id: id, p_city: here.active }).catch(() => {});
     router.push(`/course/${id}`);
   }
 
@@ -88,21 +106,19 @@ export default function Courses() {
       <View style={s.head}>
         <View style={{ flex: 1 }}>
           <Title reserve={60}>Courses</Title>
-          <Serif color={C.accent} style={{ marginTop: 8 }}>Pour le fun : des équipes équilibrées cumulent des km pendant 3 à 7 jours. Avec ou sans club, à ton rythme.</Serif>
+          <Serif color={C.accent} style={{ marginTop: 8 }}>Des équipes équilibrées cumulent leurs km pendant 3 à 7 jours. Avec ou sans club, à ton rythme.</Serif>
         </View>
         <RoundButton label="Créer une course" onPress={() => setCreating(!creating)} icon={creating ? 'close' : 'plus'} />
       </View>
 
-      <Tabs
-        items={[{ id: null, label: 'Toutes' }, ...SIZES.map((n) => ({ id: n as number | null, label: `${n} v ${n}` }))]}
-        value={size} onChange={setSize}
-      />
-      {/* Durée : une seule puce repliée (audit 30/11 : 3 lignes de puces cachaient les courses sur téléphone) */}
-      <Row style={{ marginTop: 12, marginBottom: 18 }}>
-        <Chip label={days ? `Durée : ${days} jours` : 'Durée : toutes'} active={!!days || pickDays} onPress={() => setPickDays(!pickDays)} />
+      {/* filtres : formats et durée dans la même rangée de puces */}
+      <Row style={{ marginBottom: 18 }}>
+        <Chip label="Toutes" active={size === null} onPress={() => setSize(null)} />
+        {SIZES.map((n) => <Chip key={n} label={`${n} v ${n}`} active={size === n} onPress={() => setSize(size === n ? null : n)} />)}
+        <Chip label={days ? `${days} jours` : 'Durée'} active={!!days || pickDays} onPress={() => setPickDays(!pickDays)} />
         {pickDays ? (
           <>
-            <Chip label="Toutes" active={days === null} onPress={() => { setDays(null); setPickDays(false); }} />
+            <Chip label="Toutes durées" active={days === null} onPress={() => { setDays(null); setPickDays(false); }} />
             {DAYS.map((n) => <Chip key={n} label={`${n} j`} active={days === n} onPress={() => { setDays(n); setPickDays(false); }} />)}
           </>
         ) : null}
@@ -113,90 +129,72 @@ export default function Courses() {
           <Card>
             <Text style={s.cardTitle}>Nouvelle course ouverte</Text>
             <P dim style={{ marginVertical: 8 }}>Format : {size ?? 3} contre {size ?? 3}, {days ?? 7} jours. Change la taille avec les onglets, la durée juste en dessous.</P>
-            <Input label="Nom (facultatif)" value={name} onChangeText={setName} placeholder="Ex : Les fous du dimanche" />
+            <Input label="Nom de la course (facultatif)" value={name} onChangeText={setName} placeholder="Ex : Les fous du dimanche" />
+            <P dim style={{ marginBottom: 12 }}>Les noms des équipes (Les Fusées, Les Météores…) sont tirés au sort au départ, en même temps que les équipes : pas de nom moqueur possible.</P>
             <StartPicker value={start} onChange={setStart} />
             <Button label="Créer et prendre un dossard" color={C.accent} onPress={create} />
           </Card>
         ) : null}
 
         {(mine.data?.length ?? 0) > 0 ? (
-          <View style={{ marginBottom: 18 }}>
-            <H2 style={{ marginTop: 0 }}>Tes courses en attente</H2>
+          <View style={{ marginBottom: 10 }}>
+            <H2 style={{ marginTop: 0, marginBottom: 4 }}>{mine.data!.length > 1 ? 'Tes courses' : 'Ta course'}</H2>
+            <P dim style={{ marginBottom: 10 }}>Tu as ton dossard. Fais-la tourner : il faut 6 coureurs pour partir.</P>
             {mine.data!.map(({ challenge: c, players, places }) => (
-              <View key={c.id} style={s.race}>
-                <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.cardTitle}>{courseName(c)}</Text>
-                    <Mono style={{ marginTop: 4, fontWeight: '500', fontSize: FS.sm }}>{c.team_size} contre {c.team_size}, {c.duration_days} jours, départ {dateTime(c.starts_at)}</Mono>
-                  </View>
-                  <View style={s.tag}><Text style={s.tagText}>{players}/{places}</Text></View>
-                </Row>
-                <Bibs size={c.team_size} players={players} places={places} />
-                <P dim>{players < 6 ? `Encore ${6 - players} coureur${6 - players > 1 ? 's' : ''} minimum avant le départ, sinon elle sera annulée. Partage-la !` : 'Assez de monde : la course partira à l\'heure.'}</P>
-                <Button label="Voir la course" variant="ghost" onPress={() => router.push(`/course/${c.id}`)} />
-              </View>
+              <RaceCard key={c.id} name={courseName(c)} startsAt={c.starts_at} size={c.team_size} days={c.duration_days} players={players} places={places}
+                foot={players < 6 ? `Encore ${6 - players} pour partir, sinon elle est annulée.` : 'Assez de monde, départ à l\'heure.'}
+                action={<Button label="Voir et partager" variant="ghost" onPress={() => router.push(`/course/${c.id}`)} />} />
             ))}
           </View>
         ) : null}
+        <H2 style={{ marginTop: (mine.data?.length ?? 0) > 0 ? 18 : 0, marginBottom: 4 }}>Ouvertes aux inscriptions</H2>
+        <P dim style={{ marginBottom: 10 }}>Prends un dossard : au départ, on fait des équipes équilibrées selon les km de chacun.</P>
         {loading ? <Loading /> : null}
         {error ? <ErrorText>{error}</ErrorText> : null}
-        {data?.length === 0 ? (
+        {here.active && (cityMap.data?.size ?? 0) > 0 ? (
+          <Row style={{ marginBottom: 12 }}>
+            <Chip label={`À ${here.active}`} active={scope === 'ville'} onPress={() => setScope('ville')} />
+            <Chip label="Partout" active={scope === 'partout'} onPress={() => setScope('partout')} />
+          </Row>
+        ) : null}
+        {data && shownOpen.length === 0 ? (
           <View style={s.empty}>
             <Serif size={28}>Pas d'autre course ouverte{size ? ` en ${size} contre ${size}` : ''}{days ? ` sur ${days} jours` : ''} à rejoindre pour l'instant.</Serif>
             <P dim style={{ marginBottom: 10 }}>Lance la tienne : il faut 6 coureurs pour partir, partage-la à tes potes.</P>
             <Button label="Lancer la tienne" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={() => setCreating(true)} />
           </View>
         ) : null}
-        {data?.map((c) => {
-          const tag = placesTag(c.places_left);
-          const places = c.players + c.places_left;
-          return (
-            <View key={c.id} style={s.race}>
-              <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.cardTitle}>{courseName(c)}</Text>
-                  <Mono style={{ marginTop: 4, fontWeight: '500', fontSize: FS.sm }}>{c.team_size} contre {c.team_size}, {c.duration_days} jours, départ {dateTime(c.starts_at)}</Mono>
-                </View>
-                <View style={[s.tag, tag.hot && { backgroundColor: C.accent }]}>
-                  <Text style={[s.tagText, tag.hot && { color: C.white }]}>{tag.label}</Text>
-                </View>
-              </Row>
-              <Bibs size={c.team_size} players={c.players} places={places} />
-              <Button label="Prendre un dossard" disabled={c.places_left <= 0} onPress={() => join(c.id)} />
-            </View>
-          );
-        })}
-        {data && data.length > 0 ? <Button label="Actualiser" variant="ghost" color={C.dim} small style={{ alignSelf: 'flex-start' }} onPress={reload} /> : null}
+        {shownOpen.map((c) => (
+          <RaceCard key={c.id} name={courseName(c)} startsAt={c.starts_at} size={c.team_size} days={c.duration_days} city={cityOf(c.id)}
+            players={c.players} places={c.players + c.places_left}
+            foot={c.places_left <= 0 ? 'Complet.' : `${c.places_left} place${c.places_left > 1 ? 's' : ''} libre${c.places_left > 1 ? 's' : ''}.`}
+            action={<Button label="Prendre un dossard" color={C.accent} disabled={c.places_left <= 0} onPress={() => join(c.id)} />} />
+        ))}
       </>} right={<>
         {/* Courses en cours, à suivre en spectateur (retour de Geoffrey 30/11) */}
         {(live.data?.list.length ?? 0) > 0 ? (
           <View style={{ marginBottom: 18 }}>
-            <H2 style={{ marginTop: 0 }}>En ce moment</H2>
-            <Serif color={C.dim} size={17} style={{ marginBottom: 10 }}>Les courses qui tournent. Touche pour suivre le score en direct.</Serif>
+            <H2 style={{ marginTop: 0, marginBottom: 4 }}>En ce moment</H2>
+            <P dim style={{ marginBottom: 10 }}>Déjà parties : touche une course pour suivre le score en direct.</P>
             {live.data!.list.map((c) => {
               const teams = live.data!.scores.filter((t) => t.challenge_id === c.id).sort((a, b) => a.rank - b.rank);
+              const lead = teams[0];
               return (
-                <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
-                  <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-                    <Text style={[s.cardTitle, { flex: 1 }]} numberOfLines={2}>{courseName(c)}</Text>
-                    <Badge label={MODE_LABEL[c.mode]} />
-                  </Row>
-                  <View style={{ marginTop: 10, gap: 6 }}>
-                    {teams.slice(0, 3).map((t, i) => (
-                      <Row key={t.team_id} style={{ flexWrap: 'nowrap', gap: 10 }}>
-                        <View style={{ width: 10, height: 10, backgroundColor: universe(t.team_color).deep }} />
-                        <Text style={[s.liveTeam, i === 0 && { fontWeight: '800' }]} numberOfLines={1}>{t.team_name}</Text>
-                        <Text style={s.liveKm}>{km(t.total_m)} km</Text>
-                      </Row>
-                    ))}
+                <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Suivre ${courseName(c)}`} onPress={() => router.push(`/course/${c.id}`)}
+                  style={({ pressed }) => [rs.row, pressed && { opacity: 0.6 }]}>
+                  <Avatar pseudo={courseName(c)} color={lead ? universe(lead.team_color).deep : C.dark} ink={C.cream} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={rs.name} numberOfLines={1}>{courseName(c)}</Text>
+                    <Text style={rs.meta} numberOfLines={1}>{teams.slice(0, 2).map((t) => `${t.team_name} ${km(t.total_m)}`).join(' · ')}{teams.length ? ' km · ' : ''}fin dans {timeLeft(c.ends_at)}</Text>
                   </View>
-                  <Mono style={{ marginTop: 10, fontWeight: '500' }}>Fin dans {timeLeft(c.ends_at)}</Mono>
-                </Card>
+                  <Text style={[rs.kmU, { fontSize: FS.lg }]}>›</Text>
+                </Pressable>
               );
             })}
           </View>
         ) : null}
-        <Empty>Au départ, on fait des équipes équilibrées (forts et débutants mélangés) selon les km de chacun. Tu ne choisis pas tes coéquipiers : tu cours.</Empty>
+        {/* d'abord la compète ; en bas, pour qui veut juste courir (retour Geoffrey 01/12) */}
+        <RunInvites />
       </>} />
     </Screen>
   );
@@ -205,14 +203,13 @@ export default function Courses() {
 const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingTop: 24, marginBottom: 22 },
   cardTitle: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(120) },
-  race: { backgroundColor: C.panel, borderRadius: R.card, padding: 18, gap: 16, marginBottom: 14 },
-  tag: { backgroundColor: C.panel2, paddingHorizontal: 8, paddingVertical: 6 },
-  tagText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.text, ...wide(115) },
-  lane: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  laneN: { width: 22, fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.accent, ...wide(125) },
-  bibOn: { width: 40, height: 30, backgroundColor: C.dark },
-  bibOff: { width: 40, height: 30, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.dim },
-  liveTeam: { flex: 1, fontFamily: F.body, fontWeight: '600', fontSize: FS.sm, color: C.text },
-  liveKm: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.text },
+  card: { backgroundColor: C.panel, borderRadius: R.card, overflow: 'hidden', marginBottom: 14 },
+  band: { backgroundColor: C.accent, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  bandDay: { flex: 1, fontFamily: F.display, fontWeight: '900', fontSize: FS.btn, color: C.cream, letterSpacing: 0.4, ...wide(115) },
+  bandHour: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.cream, ...wide(120) },
+  hot: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.cream, backgroundColor: C.dark, paddingHorizontal: 6, paddingVertical: 3, overflow: 'hidden' },
+  meta: { fontFamily: F.body, fontSize: FS.sm, color: C.dim },
+  gauge: { height: 8, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden', marginTop: 4 },
+  gaugeFill: { height: 8, borderRadius: R.pill, backgroundColor: C.accent },
   empty: { paddingVertical: 28, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.line, gap: 12, marginBottom: 14 },
 });

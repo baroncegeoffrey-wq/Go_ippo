@@ -9,7 +9,9 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Chip, Columns, DataPanel, Empty, ErrorText, H2, Icon, Loading, Mono, Row, Screen, Serif, Title } from '../components/ui';
 import { useNavHeight } from '../components/NavBar';
+import { Avatar, rowStyles as rs } from '../components/ClubStats';
 import { useAuth } from '../lib/auth';
+import { sameCity, useMyCity } from '../lib/city';
 import { useLoad } from '../lib/data';
 import { km } from '../lib/format';
 import { rpc } from '../lib/supabase';
@@ -57,7 +59,10 @@ export default function Secteurs() {
   const mine = [...(data?.mine ?? [])].sort((a, b) => a.rank - b.rank);
   // Retour de Geoffrey (30/11) : la page « toutes les villes » était vide. On ouvre directement sur ta ville
   // (là où tu es le mieux classé), sinon la plus chaude. La barre du bas sert à changer de ville.
-  const myCity = mine.find((m) => totals.has(m.city))?.city;
+  // d'abord la ville que tu représentes (ou celle où tu es en déplacement), sinon celle où tu es le mieux classé
+  const here = useMyCity();
+  const activeCity = here.active ? cities.find((c) => sameCity(c, here.active)) : undefined;
+  const myCity = activeCity ?? mine.find((m) => totals.has(m.city))?.city;
   const city = picked && totals.has(picked) ? picked : myCity ?? cities[0] ?? null;
   const matches = q.trim() ? cities.filter((c) => norm(c).includes(norm(q))).slice(0, 6) : [];
 
@@ -69,8 +74,10 @@ export default function Secteurs() {
   // classement complet du secteur affiché (la ville entière ou un arrondissement), tous les coureurs
   const full = useLoad(async () => (city ? rpc<Runner[]>('zone_full_ranking', { p_city: city, p_district: zoneName }) : []), [city, zoneName]);
 
-  const top5 = cities.filter((c) => c !== city).slice(0, 5);
-  const maxCity = totals.get(top5[0]) ?? 0;
+  // Top 5 fixe (retour Max 01/12) : avant, la ville affichée sortait de la liste et les rangs bougeaient au clic
+  // (Gentilly n°1 cliqué => Paris devenait n°1). Maintenant le classement ne bouge pas, la ville affichée est surlignée.
+  const top5 = cities.slice(0, 5);
+  const maxCity = totals.get(cities[0]) ?? 0;
   const gods = new Map((data?.cities ?? []).map((c) => [c.city, c]));
 
   function pickCity(c: string | null) { setPicked(c); setSel(null); setQ(''); setRq(''); }
@@ -79,8 +86,9 @@ export default function Secteurs() {
   const list = full.data ?? [];
   const god = list[0];
   const meRow = list.find((r) => r.user_id === me);
-  const gap = !god ? null : !meRow ? 'Cours ici pour entrer au classement.'
-    : meRow.rank === 1 ? 'Tu règnes ici. Tiens la couronne.'
+  // ton : bienveillant mais compétitif (décision de Geoffrey, 01/12 à 4h) ; on garde la couronne et « détrôner »
+  const gap = !god ? null : !meRow ? `Lance un run qui démarre à ${zoneName ?? city} pour entrer dans ce classement.`
+    : meRow.rank === 1 ? 'Tu règnes ici. Tiens la couronne !'
     : `Il te manque ${km(god.total_m - meRow.total_m + 1)} km pour détrôner ${god.pseudo}.`;
   const shown = rq.trim() ? list.filter((r) => norm(r.pseudo).includes(norm(rq))) : list.slice(1);
   /** pour « Mes positions » : écart avec la couronne d'un secteur où je suis classé */
@@ -177,25 +185,31 @@ export default function Secteurs() {
   const hotCities = top5.length > 0 ? (
     <>
       <H2 style={{ marginTop: width < 980 ? 28 : 0 }}>Les autres villes</H2>
-      <Serif color={C.accent} style={{ marginBottom: 10 }}>Les plus en feu ces 30 jours. Touche une ville pour y aller.</Serif>
+      <Serif color={C.accent} style={{ marginBottom: 10 }}>Le top 5 des villes sur 30 jours. Touche une ville pour voir son classement.</Serif>
+      {myCity && city !== myCity ? (
+        <Row style={{ marginBottom: 10 }}><Chip label={`Revenir à ${myCity}`} onPress={() => pickCity(myCity)} /></Row>
+      ) : null}
       {top5.map((c, i) => {
         const total = totals.get(c) ?? 0;
         const [bg, ink] = heat(total, maxCity);
         const god = gods.get(c);
         const on = c === city;
         return (
-          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`Voir ${c}`} onPress={() => pickCity(c)} style={[s.cityRow, on && { backgroundColor: C.panel }]}>
-            <View style={[s.cityHeat, { backgroundColor: bg }]}>
-              <Text style={[s.cityHeatN, { color: ink }]}>{i + 1}</Text>
-            </View>
+          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`Voir ${c}`} onPress={() => pickCity(c)} accessibilityState={{ selected: on }} style={({ pressed }) => [rs.row, on && rs.rowMe, pressed && { opacity: 0.6 }]}>
+            {/* même ligne que les classements du club (retour Geoffrey 01/12 : tout harmoniser) */}
+            <Text style={[rs.rk, i >= 3 && { color: C.dim }]}>{i + 1}</Text>
+            <Avatar pseudo={c} color={bg} ink={ink} />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.cityName} numberOfLines={1}>{c}</Text>
-              <Text style={s.cityMeta}>{String(Math.round(total / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} km au total</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                <Text style={rs.name} numberOfLines={1}>{c}</Text>
+                {on ? <Text style={rs.tag}>affichée</Text> : null}
+              </View>
+              <Text style={rs.meta}>{String(Math.round(total / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} km au total</Text>
             </View>
             {god ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`Profil de ${god.pseudo}`} onPress={() => open(god.user_id)} style={{ alignItems: 'flex-end' }}>
-                <Text style={s.cityGod}>{god.pseudo.toUpperCase()}</Text>
-                <Text style={s.cityMeta}>{km(god.total_m)} km</Text>
+                <Text style={rs.km}>{god.pseudo}</Text>
+                <Text style={rs.meta}>légende, {km(god.total_m)} km</Text>
               </Pressable>
             ) : null}
           </Pressable>

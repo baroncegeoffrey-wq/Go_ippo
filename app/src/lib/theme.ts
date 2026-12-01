@@ -136,14 +136,15 @@ export const COLOR_NAMES: Record<string, string> = {
 
 /** Texte lisible (noir ou blanc) sur une couleur donnée */
 export function textOn(hex: string | null | undefined): string {
-  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return C.text;
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return C.text; // pas de fond connu : couleur du texte courant
   const n = parseInt(hex.slice(1), 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return L > 0.22 ? C.text : '#FFFFFF';
+  // Fond clair : toujours l'encre (en mode sombre, C.text est clair : on aurait du blanc sur blanc, retour Max 01/12)
+  return L > 0.22 ? C.ink : '#FFFFFF';
 }
 
 /** Motif "tartan" : bandes en biais comme le revêtement d'une piste (web) */

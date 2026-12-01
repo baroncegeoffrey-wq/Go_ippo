@@ -4,12 +4,15 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { Bars } from '../components/Charts';
 import { HealthCard } from '../components/HealthSync';
 import { StartSteps } from '../components/StartSteps';
-import { NextOuting } from '../components/Outings';
+import { MyNextOutings, NextOuting } from '../components/Outings';
+import { Notifs } from '../components/Notifs';
 import { Inbox, Streak } from '../components/Social';
+import { Avatar, rowStyles as rs } from '../components/ClubStats';
 import { RaceProgress, Scoreboard, type TeamScore } from '../components/Scoreboard';
 import { supabase } from '../lib/supabase';
 import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Serif } from '../components/ui';
 import { useAuth } from '../lib/auth';
+import { shortDate, useMyCity } from '../lib/city';
 import { getMyChallenges, getTeamScores, useLoad, useRunsRealtime, type Team } from '../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
 import { rpc } from '../lib/supabase';
@@ -39,6 +42,7 @@ export default function Home() {
   const { profile, session } = useAuth();
   const me = session?.user.id;
   const { width } = useWindowDimensions();
+  const here = useMyCity();
   const { data, loading, error, reload } = useLoad(async () => {
     const [mine, my] = await Promise.all([
       getMyChallenges(),
@@ -68,11 +72,19 @@ export default function Home() {
     <Screen>
       <View style={s.header}>
         <Text style={s.logo}>GO IPPO</Text>
-        <Pressable accessibilityLabel="Mon profil" onPress={() => me && router.push(`/profil/${me}`)} style={s.avatar}>
-          <Text style={s.avatarText}>{pseudo.charAt(0).toUpperCase() || '?'}</Text>
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', zIndex: 20 }}>
+          <Notifs />
+          <Pressable accessibilityLabel="Mon profil" onPress={() => me && router.push(`/profil/${me}`)} style={s.avatar}>
+            <Text style={s.avatarText}>{pseudo.charAt(0).toUpperCase() || '?'}</Text>
+          </Pressable>
+        </View>
       </View>
 
+      {here.away ? (
+        <Pressable accessibilityRole="button" onPress={() => router.navigate('/compte')} style={s.away}>
+          <Text style={s.awayText}>En déplacement à {here.away} jusqu'au {shortDate(here.awayUntil!)}. Tu vois ses clubs, sorties et courses ; tes km comptent toujours pour ton club.</Text>
+        </Pressable>
+      ) : null}
       {!loading && data ? (
         <StartSteps hasRuns={(data.my?.dashboard?.runs_count ?? 0) > 0} hasCourse={data.mine.length > 0} hasSecte={!!data.my?.secte} />
       ) : null}
@@ -91,61 +103,65 @@ export default function Home() {
           <Bars values={week.map((m) => m / 1000)} labels={['L', 'M', 'M', 'J', 'V', 'S', 'D']} highlight={today} height={64} track />
         </View>
 
-        {/* Prochaine sortie du club : la rencontre en vrai, mise en avant dès l'accueil */}
-        {data?.my?.secte ? <NextOuting /> : null}
-
         {loading ? <Loading /> : null}
         {error ? <ErrorText>{error}</ErrorText> : null}
 
-        {/* Courses en cours : une piste par course */}
+        {/* Ta course (harmonisé 01/12) : même carte à bandeau orange que la page course, toutes les infos gardées */}
         {live.map(({ challenge: c, team }) => {
           const teams = data!.scores.filter((x) => x.challenge_id === c.id);
+          const mine = teams.find((t) => t.team_id === team?.id);
+          const mates = data!.mates.filter((m) => m.challenge_id === c.id && m.team_id === team?.id && m.user_id !== me).sort((a, b) => b.total_m - a.total_m);
           return (
-            // @ts-expect-error dataSet existe sur le web
-            <Pressable key={c.id} dataSet={{ kk: 'card' }} onPress={() => router.push(`/course/${c.id}`)} style={{ marginTop: 28 }}>
-              <View style={s.raceHead}>
-                <Text style={[s.h2, { flex: 1 }]}>{MODE_LABEL[c.mode]}</Text>
-                <Mono style={{ fontSize: FS.btn, fontWeight: '500' }}>fin dans {timeLeft(c.ends_at)}</Mono>
-              </View>
-              <Mono style={{ marginBottom: 12, color: C.text }}>{courseName(c)}{team ? `, ${team.name}` : ''}</Mono>
-              <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={teams} myTeamId={team?.id} />
-              <View style={bleed}><Scoreboard teams={teams} myTeamId={team?.id} /></View>
-              {team ? (
-                <P dim style={{ marginTop: 12 }}>
-                  Avec toi : {data!.mates.filter((m) => m.challenge_id === c.id && m.team_id === team.id && m.user_id !== me)
-                    .sort((a, b) => b.total_m - a.total_m).map((m) => `${m.pseudo} (${km(m.total_m)} km)`).join(', ') || 'personne pour l\'instant'}.
-                  {' '}Cours quand tu veux : chaque km s'ajoute à ton équipe.
-                </P>
-              ) : null}
-            </Pressable>
+            <View key={c.id} style={{ marginTop: 28 }}>
+              <H2 style={{ marginTop: 0, marginBottom: 4 }}>{MODE_LABEL[c.mode]}</H2>
+              <P dim style={{ marginBottom: 10 }}>{courseName(c)}. Chaque km de chacun s'ajoute à ton équipe, cours quand tu veux.</P>
+              {/* @ts-expect-error dataSet existe sur le web */}
+              <Pressable dataSet={{ kk: 'card' }} accessibilityRole="button" accessibilityLabel={`Ouvrir ${courseName(c)}`} onPress={() => router.push(`/course/${c.id}`)} style={s.card}>
+                <View style={s.band}>
+                  <Text style={s.bandDay} numberOfLines={1}>{team ? team.name.toUpperCase() : 'EN COURS'}, FIN DANS {timeLeft(c.ends_at).toUpperCase()}</Text>
+                  {mine ? <Text style={s.bandKm}>{km(mine.total_m)} km</Text> : null}
+                </View>
+                <View style={{ padding: 16 }}>
+                  <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={teams} myTeamId={team?.id} />
+                  <Scoreboard teams={teams} myTeamId={team?.id} />
+                  {team ? (
+                    <P dim style={{ marginTop: 12 }}>
+                      Avec toi : {mates.map((m) => `${m.pseudo} (${km(m.total_m)} km)`).join(', ') || 'personne pour l\'instant'}.
+                    </P>
+                  ) : null}
+                  <Text style={s.more}>Voir la course et le chat ›</Text>
+                </View>
+              </Pressable>
+            </View>
           );
         })}
         {!loading && live.length === 0 ? (
           <View style={{ marginTop: 28 }}>
-            <Text style={s.h2}>En cours</Text>
-            <Empty>Aucune course en cours. Une course, c'est des équipes équilibrées qui cumulent des km pendant 3 à 7 jours. Avec ou sans club.</Empty>
-            <Button label="Trouver une course" onPress={() => router.navigate('/courses')} />
+            <H2 style={{ marginTop: 0, marginBottom: 4 }}>En cours</H2>
+            <P dim style={{ marginBottom: 10 }}>Une course, c'est des équipes équilibrées qui cumulent des km pendant 3 à 7 jours. Avec ou sans club.</P>
+            <Button label="Trouver une course" color={C.accent} onPress={() => router.navigate('/courses')} />
           </View>
         ) : null}
       </>} right={<>
         <View style={{ height: width < 980 ? 28 : 0 }} />
         <HealthCard onSynced={reload} />
+        {data?.my?.secte ? <NextOuting /> : null}
         <Inbox />
 
-        {waiting.length > 0 ? <H2>En attente de départ</H2> : null}
+        {/* mes sorties acceptées à côté des courses en attente (retour Max 01/12) ; un clic ouvre l'onglet Actu du club */}
+        {data?.my?.secte ? <MyNextOutings /> : null}
+        {waiting.length > 0 ? <H2 style={{ marginBottom: 4 }}>En attente de départ</H2> : null}
         {waiting.length > 0 ? <P dim style={{ marginBottom: 10 }}>Tu es inscrit : au départ, on fait des équipes équilibrées, forts et débutants mélangés.</P> : null}
         {waiting.map(({ challenge: c, players, places }) => (
-          <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
-            <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.cardTitle}>{courseName(c)}</Text>
-                <Mono style={{ marginTop: 4, fontWeight: '500', fontSize: FS.sm }}>{MODE_LABEL[c.mode]}, {c.team_size} contre {c.team_size}, départ {dateTime(c.starts_at)}</Mono>
-              </View>
-              <Badge label={`${players}/${places}`} />
-            </Row>
-          </Card>
+          <Pressable key={c.id} accessibilityRole="button" onPress={() => router.push(`/course/${c.id}`)} style={({ pressed }) => [rs.row, pressed && { opacity: 0.6 }]}>
+            <Avatar pseudo={courseName(c)} color={C.panel2} ink={C.text} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={rs.name} numberOfLines={1}>{courseName(c)}</Text>
+              <Text style={rs.meta} numberOfLines={1}>{players}/{places} inscrits, {c.team_size} v {c.team_size}, départ {dateTime(c.starts_at)}</Text>
+            </View>
+            <Text style={[rs.kmU, { fontSize: FS.lg }]}>›</Text>
+          </Pressable>
         ))}
-
 
         <Pressable accessibilityRole="button" onPress={() => router.push('/avis?from=accueil')} style={[s.missing, { marginTop: 28 }]}>
           <View style={[s.dot, { backgroundColor: C.accent }]} />
@@ -158,10 +174,12 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 22 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 22, zIndex: 20 },
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   avatar: { width: 44, height: 44, borderRadius: R.round, backgroundColor: C.khaki, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: C.cream, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },
+  away: { backgroundColor: C.khaki, borderRadius: R.card, padding: 14, marginBottom: 16 },
+  awayText: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, lineHeight: 21, color: C.cream },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6 },
   big: { fontFamily: F.display, fontWeight: '900', color: C.text, ...wide(125) },
   bigUnit: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.text, ...wide(125) },
@@ -171,5 +189,10 @@ const s = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: R.sq, backgroundColor: C.khaki },
   missingText: { flex: 1, fontFamily: F.body, fontSize: FS.sm, color: C.text },
   missingLink: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.accent },
+  card: { backgroundColor: C.panel, borderRadius: R.card, overflow: 'hidden' },
+  band: { backgroundColor: C.accent, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  bandDay: { flex: 1, fontFamily: F.display, fontWeight: '900', fontSize: FS.btn, color: C.cream, letterSpacing: 0.4, ...wide(115) },
+  bandKm: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.cream, ...wide(120) },
+  more: { fontFamily: F.body, fontWeight: '800', fontSize: FS.sm, color: C.accent, marginTop: 12 },
   cardTitle: { fontFamily: F.display, fontWeight: '800', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(120) },
 });

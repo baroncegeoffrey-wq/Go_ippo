@@ -28,10 +28,11 @@ Les mots de passe sont donnés avec le rendu, pas dans le repo. Comptes créés 
 
 ## RLS : table par table
 
-RLS est **activée sur les 22 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
+RLS est **activée sur les 26 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
 
 | Table | Lecture | Écriture directe |
 |---|---|---|
+| `run_invites`, `run_invite_joins` | Aucune lecture directe : seulement `run_invites_near()` (ta ville, 48 h) | Aucune : `create_run_invite`, `toggle_run_invite`, `cancel_run_invite` |
 | `profiles` | Tout le monde connecté (pseudo, photo) ; les perfs d'un profil secret passent par `get_profile()`, qui les masque | Sa propre ligne seulement, et pas la colonne `role` |
 | `sectes`, `secte_members` | Tout le monde connecté (vitrine des sectes) | `sectes` : un gourou de la secte ou l'admin. Le reste par fonctions |
 | `secte_join_requests` | Le demandeur, les gourous de la secte, l'admin | Par fonctions (`request_join_secte`, `answer_join_request`) |
@@ -41,6 +42,8 @@ RLS est **activée sur les 22 tables**. Règle générale : **lecture** par des 
 | `mission_duels`, `mission_duel_players`, `mission_entries`, `mission_entry_players` | Les deux sectes concernées et l'admin | Par fonctions (`challenge_secte`, `register_mission`…) |
 | `follows` | Les deux personnes concernées | Par fonctions (`follow_user`, `answer_follow`…) |
 | `feedback` | Son propre avis ; tous pour l'admin | Son propre avis |
+| `message_reports` | L'admin seulement | **Aucune** directe. Par `report_message` (seulement un message qu'on peut lire) ; l'admin le marque traité |
+| `chat_words` | L'admin seulement | L'admin seulement. Sert au filtre `filter_message` (déclencheur sur `messages` : gros mots masqués ou refusés, numéros et emails refusés) |
 | `club_goals` | Les membres du club, l'admin | **Aucune**. Par `set_club_goal` (capitaine, 10 à 10 000 km) |
 | `interviews` | L'admin seulement | **Aucune**. Par `submit_interview`, ouverte aux visiteurs sans compte : réponses non vides, 6 000 caractères au plus, 30 réponses par minute au plus pour tout le site |
 | `channel_reads`, `run_cheers` | Ses propres lignes seulement | **Aucune**. Par fonctions (`mark_channel_read`, `toggle_cheer`) |
@@ -52,10 +55,13 @@ RLS est **activée sur les 22 tables**. Règle générale : **lecture** par des 
 
 ## Les fonctions qui écrivent
 
-Les 73 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
+Les 83 fonctions sensibles tournent avec les droits de la base (`security definer`), toutes avec un `search_path` fixé (vérifié le 30/11 : 0 sans). Chacune commence par vérifier **qui appelle** (`auth.uid()`, `is_admin()`, `is_gourou_of()`, `my_secte_id()`). Les nouvelles sont fermées aux visiteurs non connectés. Exemples :
 
 | Fonction | Ce qu'elle vérifie |
 |---|---|
+| `create_run_invite` | Connecté, ville connue, départ dans les 48 h, 3 envies à venir maximum, pas de numéro ni d'email dans le lieu ou le mot |
+| `toggle_run_invite` | Envie pas passée ni annulée, pas la tienne, et dans ta ville (sinon refus) |
+| `cancel_run_invite` | Seul l'auteur annule |
 | `sync_runs` | Seul chemin pour créer un run : connecté et en son nom, pas de doublon (même séance), deux séances qui se chevauchent = on garde la plus longue, 100 km max, pas dans le futur, saisie manuelle dans Health Connect refusée. Une contrainte en base refuse aussi plus de 24 km/h de moyenne et les distances ou durées nulles |
 | `answer_join_request` | L'appelant est gourou de cette secte (ou admin) ; le demandeur n'a pas déjà rejoint une autre secte |
 | `remove_secte_member`, `set_gourou` | L'appelant est gourou de la même secte ; un gourou ne se retire pas ; il reste toujours au moins un gourou ; 3 gourous maximum (contrainte en base) |
@@ -65,12 +71,18 @@ Les 73 fonctions sensibles tournent avec les droits de la base (`security define
 | `create_outing` | Capitaine du club ; date au moins 1 h dans le futur et au plus 60 jours ; distance entre 1 et 42,195 km. Inscrit le capitaine d'office et poste un message dans le chat du club |
 | `answer_outing` | Membre du club de la sortie ; sortie prévue (pas annulée) et pas encore passée |
 | `cancel_outing` | Capitaine du club ou admin |
+| `delete_my_account` | Soi-même seulement ; un capitaine seul d'un club avec des membres doit d'abord nommer un autre capitaine |
+| `set_home_city`, `set_away_city` | Soi-même ; ville tapée à la main, jamais de GPS ; déplacement 14 jours max |
+| `city_outings`, `answer_guest_outing`, `set_outing_open` | Une sortie n'est visible des coureurs de passage que si son capitaine l'a ouverte ; ils voient le lieu et le nombre d'inscrits, jamais les noms |
+| `club_member_stats` | Les membres de **son** club : km sur 30 jours et dernier run, jamais l'allure ni le lieu |
 | `my_inbox`, `mark_channel_read` | Seulement les chats qu'on a le droit de lire (`can_read_channel`) |
 | `toggle_cheer`, `club_recent_runs` | Bravo seulement sur le run d'un autre membre de **son** club ; le fil du club ne renvoie ni durée ni allure |
 | `challenge_efforts` | Seulement pour une course qu'on a le droit de voir (`can_see_challenge`) ; renvoie des km et un rapport, pas de run |
 | `launch_challenge` (tirage) | Lancée par la minuterie ou l'admin. Depuis le 30/11, tirage équilibré (voir [`01-brief.md`](01-brief.md)) |
 
 ## Tests de sécurité
+
+- `supabase/tests/20_envie_de_courir.sql` (01/12) : 12/12 OK (48 h, numéro refusé, autre ville invisible, table fermée, refus sans compte).
 
 Lancés sur la base de prod dans une transaction **annulée à la fin** (rien n'est modifié). Détail et commandes : [`06-tests.md`](06-tests.md).
 

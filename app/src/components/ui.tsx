@@ -142,6 +142,8 @@ type BtnProps = {
   disabled?: boolean;
   small?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Permet de déclencher le bouton d'ailleurs (ex. touche Entrée dans un champ), avec le même chargement et la même erreur */
+  fireRef?: { current: (() => void) | null };
 };
 
 export type Tone = 'primary' | 'accent' | 'secondary' | 'danger' | 'onDark';
@@ -161,7 +163,7 @@ const TONES: Record<Tone, { solid: boolean; bg: string; fg: string }> = {
 };
 
 /** Bouton pilule qui gère seul le chargement et affiche l'erreur */
-export function Button({ label, onPress, color, variant = 'solid', tone, disabled, small, style, confirm }: BtnProps) {
+export function Button({ label, onPress, color, variant = 'solid', tone, disabled, small, style, confirm, fireRef }: BtnProps) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [arming, setArming] = useState(false);
@@ -177,6 +179,12 @@ export function Button({ label, onPress, color, variant = 'solid', tone, disable
   const bg = arming ? C.danger : t.bg;
   const fg = arming ? C.cream : ghostOnDark ? C.cream : t.fg;
   const text = arming ? (confirm ?? 'Sûr ? Appuie encore') : label;
+  const press = async () => {
+    if (confirm && !arming) { setArming(true); return; }
+    setArming(false); setErr(null); setBusy(true);
+    try { await onPress(); } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
+  };
+  if (fireRef) fireRef.current = () => { if (!disabled && !busy) void press(); };
   return (
     <View style={[{ maxWidth: '100%' }, style]}>
       <Pressable
@@ -185,11 +193,7 @@ export function Button({ label, onPress, color, variant = 'solid', tone, disable
         accessibilityRole="button"
         accessibilityLabel={text}
         disabled={disabled || busy}
-        onPress={async () => {
-          if (confirm && !arming) { setArming(true); return; }
-          setArming(false); setErr(null); setBusy(true);
-          try { await onPress(); } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
-        }}
+        onPress={press}
         style={({ pressed }) => [
           s.btn, small && s.btnSmall, // même hauteur, juste un peu moins large
           solid ? { backgroundColor: bg } : { borderColor: fg, borderWidth: 1.5 },
@@ -206,7 +210,7 @@ export function Button({ label, onPress, color, variant = 'solid', tone, disable
 
 /** Bouton rond (ex : + pour créer) */
 /** Icônes de l'appli : un seul jeu, trait de 2.2, taille fixe. Jamais de caractère (← ⚙ +) à la place. */
-export type IconName = 'back' | 'settings' | 'plus' | 'close' | 'chevron-down' | 'send' | 'share' | 'check' | 'chevron-right';
+export type IconName = 'back' | 'settings' | 'plus' | 'close' | 'chevron-down' | 'send' | 'share' | 'check' | 'chevron-right' | 'bell';
 export function Icon({ name, size = 20, color = C.text }: { name: IconName; size?: number; color?: string }) {
   const p = { stroke: color, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   return (
@@ -218,6 +222,7 @@ export function Icon({ name, size = 20, color = C.text }: { name: IconName; size
       {name === 'check' ? <Path d="M5 12.5l4.5 4.5L19 7.5" {...p} /> : null}
       {name === 'chevron-right' ? <Path d="M9 6l6 6-6 6" {...p} /> : null}
       {name === 'send' ? <Path d="M5 12h14M13 6l6 6-6 6" {...p} /> : null}
+      {name === 'bell' ? <Path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15L6 16zM10 20.5a2.2 2.2 0 004 0" {...p} /> : null}
       {name === 'share' ? <Path d="M12 15V4M7 9l5-5 5 5M5 14v5h14v-5" {...p} /> : null}
       {name === 'settings' ? (
         <>

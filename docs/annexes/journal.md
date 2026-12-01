@@ -337,3 +337,73 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Sortie de démo ajoutée dans « Les Moines du Fractionné » ([`seed/sortie_demo.sql`](../../supabase/seed/sortie_demo.sql)).
 - En attente de Geoffrey : la migration `sorties_plus_objectif` (sorties « débutants » / « entre femmes », « couru ensemble », objectif du mois) demande une confirmation dans Supabase ; le code de l'écran est prêt mais pas poussé tant qu'elle n'est pas appliquée.
 - Trouvé au contrôle : **les 4 comptes jury n'ont pas de mot de passe** (impossible de se connecter) ; le site est privé sur Netlify ; la prod est restée sur la version du 30/11.
+
+## 01/12, 1h45 : tout en prod
+
+- Mots de passe des 4 comptes jury créés (note dans les Documents de Geoffrey, pas dans le repo). Vérifiés dans la base.
+- Migration `sorties_plus_objectif` appliquée et testée (18 : 13/13) ; écran poussé.
+- Devises des clubs de démo adoucies (`seed/devises_douces.sql`).
+- Site rendu public par Geoffrey ; **PR #1 fusionnée, prod à jour** (https://go-ippo.netlify.app, questionnaire public vérifié).
+- Reste à Geoffrey : les secrets GitHub `TEST_EMAIL` / `TEST_PASSWORD` (le proxy de Claude ne peut pas écrire de secret), installer le dernier APK, se connecter une fois avec chaque compte jury.
+
+## 01/12, 3h45-5h : retours de Max (branche `retours-max`, pas fusionnée)
+
+Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`). Rien n'est poussé sur `dev` ni sur `main`, rien n'est appliqué dans Supabase. Détail et liste de tests : [`retours-max-01-12.md`](retours-max-01-12.md).
+
+- Bugs : texte blanc sur blanc en mode sombre (puces sélectionnées, cause unique `textOn`), touche Entrée sur la connexion, top 5 des villes qui changeait d'ordre au clic (Gentilly n°1 devenait Paris).
+- Club : onglets Actu (ex-Sorties), Membres, Chat, Défis, Classement, Réglages (la roue quitte la cartouche) ; une phrase en tête de chaque onglet ; stats du club et classement interne ; « Vous les défiez / Ils vous défient » au lieu de « Envoyé ».
+- Recherche de clubs par nom ou ville, filtres et stats sur chaque carte, une seule demande d'entrée à la fois.
+- Sorties : « Annuler » / « J'ai changé d'avis » ; mes prochaines sorties sur l'accueil et le profil ; cloche de notifications sur l'accueil.
+- Profil : nom d'abord, club en dessous. Réglages : ma ville, télécharger mes données, supprimer mon compte.
+- Courses : « Courses en cours » avec statut « En cours », noms d'équipe expliqués.
+- SQL **à appliquer** : `supabase/a-appliquer/` (rangé depuis dans `migrations/`) (stats des membres, expiration des demandes à 7 jours, ville de rattachement, suppression de compte) + son test. L'appli marche sans : les blocs concernés se cachent.
+- Specs à trancher : [`docs/specs/`](../specs) (ton, localisation, chat).
+
+## 01/12, 4h15-5h : décisions de Geoffrey appliquées (branche `retours-max`)
+
+- **Ton bienveillant** partout (Quartiers, chat, défis) : [`docs/specs/ton.md`](../specs/ton.md). Corrigé ensuite : « bienveillant, mais compétitif » (couronne et « détrôner » gardés).
+- **Ville représentée** par chaque coureur et chaque club, **mode En déplacement**, villes des courses ouvertes, sorties ouvertes aux coureurs de passage : [`docs/specs/localisation.md`](../specs/localisation.md).
+- **Chat V1** : mots masqués, mentions, signalement, vue admin : [`docs/specs/chat.md`](../specs/chat.md).
+- Tests unitaires 29/29 (5 nouveaux pour le chat). SQL complété dans `supabase/a-appliquer/` (sections 5 à 9 + policy admin), test SQL complété. Toujours rien d'appliqué ni de fusionné.
+
+## 01/12, 4h30 : branche `retours-max` fusionnée dans `dev`
+
+- Ton : « bienveillant, mais compétitif » (Geoffrey) : Quartiers garde la couronne et « détrôner », le chat invite à chambrer gentiment.
+- SQL `supabase/a-appliquer/20261201_retours_max.sql` : **pas encore appliqué** (Supabase a demandé une confirmation à 4h30, personne pour répondre). Les écrans qui en dépendent se cachent tant qu'il manque. À appliquer, tester (19), ranger dans `migrations/`, puis merger en prod.
+
+## 01/12, 9h50 : base et modèle à jour
+
+- Migration `retours_max` appliquée (version 20261201084751), test 19 : 13/13. Fichiers rangés dans `migrations/` et `tests/`, dossier `a-appliquer/` supprimé.
+- [`02-modele.md`](../02-modele.md) refait : 24 tables, nouvelles colonnes (villes, déplacement, public des sorties, sortie ouverte), schéma avec les nouvelles relations et les champs clés, calculs (série, effort, objectif, non-lus, couru ensemble).
+- Préprod rendue publique (plus de connexion Netlify sur les prévisualisations).
+
+## 01/12 : page de connexion
+
+- Onglets « J'ai un compte / Je crée mon compte » en haut de la carte (un testeur jury était sur « Créer » et a eu « User already registered »).
+- Si l'email existe déjà à l'inscription : connexion automatique avec le mot de passe tapé, sinon message en français et bascule sur « J'ai un compte ».
+- « Je me lance » remonte bien au formulaire. Test e2e mis à jour (textes des 3 étapes).
+- Ville déjà remplie pour les comptes existants (migration villes_par_defaut : ville où on court le plus, sinon celle du club). Un membre de club n'a plus l'étape « ta ville » à l'accueil.
+- Club : les bravos deviennent un pouce + le nombre (façon Strava), le rang 10 ne se coupe plus en deux lignes.
+- Onglet Membres refait comme la page profil : chiffres en grille (km 30 j, km au total, membres, rang), défis gagnés/perdus, puis listes de 5 qui défilent (classement, fil, membres). Capitaines et membres dans une seule liste. Nouvelle fonction club_alltime_km (le « km depuis la création » était plus petit que les km sur 30 jours).
+- Actu : l'objectif du club a le même bandeau orange que les sorties (avec le % atteint).
+- Classement interne déplacé dans l'onglet Classement (sous-onglet « Dans le club », par défaut), classement des clubs au même design (rond coloré, km à droite, ton club surligné). Onglet Membres réorganisé : demandes en haut, chiffres, puis fil et membres côte à côte. Textes d'explication revus.
+- Membres : fil et liste des membres harmonisés (mêmes lignes avec rond et initiale que le classement), les deux listes démarrent à la même hauteur (recherche sous la liste).
+
+## 01/12 midi : audit et harmonisation
+
+- Une seule ligne de liste partout (rang, rond avec initiale, nom en gras, petite ligne grise, valeur à droite) : classement du club, classement des clubs, fil du club, membres, autres villes (Quartiers), derniers runs (Profil).
+- Un seul style de titre de section (celui de H2) : accueil (Mes messages, Prochaine sortie du club), club, profil.
+- Plus aucun lien souligné : club sur le profil (« Capitaine de … ›»), adversaire dans les défis.
+- Défis du club dans le même ordre que le profil : joués en noir, victoires en orange.
+- Actions du capitaine en petits liens sous le nom (Nommer capitaine, Retirer avec confirmation) : plus de boutons qui se chevauchent sur téléphone.
+- Audit fait en local avec les vraies données du compte jury gourou (lues en base), écran ordi et téléphone. À noter : aucun compte jury n'est inscrit à une course en cours, donc la page d'une course est vide pour le jury.
+- Démo : « La course du jury » (3 contre 3, semaine du 30/11) avec jury.coureur dans Les Comètes, 2 runs par coureur depuis lundi et quelques messages (supabase/seed/course_jury.sql). Page course : coureurs au même format de lignes, fin affichée « dim. 6 déc., 23:59 ».
+- Page d'une course en inscriptions refaite : carte à bandeau orange (jour et heure de départ), jauge des inscrits, liste au format commun, chats annoncés à droite. Avant, la carte prenait toute la largeur et le texte des chats flottait dessous.
+- Page d'une course en cours refaite : « Classement » dans une carte à bandeau orange (fin dans…, km de ton équipe), chats à droite pour les coureurs ; pour un spectateur, les coureurs à droite et une carte « Envie d'en être ? » à la place du chat. Plus de ligne « Fin dans » isolée.
+- Page Courses refaite (maquette validée) : filtres en une rangée de puces, « Ta course », « Ouvertes aux inscriptions » en cartes à bandeau orange avec jauge (plus de cases de dossards), « En ce moment » en lignes communes. Plus de badge EN COURS répété, plus de bouton Actualiser.
+- Accueil harmonisé (à l'essai, à retirer si Geoffrey n'aime pas : git revert de ce commit) : course en carte à bandeau (équipe, fin, km), sortie en version courte en haut à droite, courses en attente en lignes communes. Toutes les infos et phrases d'explication gardées.
+- Club : bandeau compact (initiale, nom, devise, membres, ton rôle) à la place du grand bandeau. Onglet Défis refait : défi en cours en carte à bandeau avec le score des deux clubs, « Lancer un défi » clair, historique en lignes.
+- Profil : rond avec l'initiale, et une phrase utile quand la période n'a pas de km (dernier run, série) au lieu d'un graphique vide.
+- **Envie de courir ?** (idée de Geoffrey, lancée la veille du démo day à sa demande) : en haut de Courses, tu dis où (lieu public) et quand tu cours dans les 48 h ; les coureurs de ta ville le voient et viennent d'un pouce. Tables run_invites et run_invite_joins (fermées, tout passe par 4 fonctions), test SQL 20 : 12/12 OK, test unitaire de l'heure de Paris (32 tests). Deux envies de démo (Nina demain midi à Montsouris, Karim demain soir aux Buttes-Chaumont).
+- Profil : graphique remis même vide (choix de Geoffrey).
+- « Envie de courir ? » descend en bas de Courses (la compète d'abord). La pastille avec l'initiale d'un coureur ouvre son profil (classements, fil, membres, course, envies).

@@ -8,11 +8,11 @@ Projet final du AI Builder Program (Alegria) de Geoffrey, démo day du mercredi 
 
 | | Lien |
 |---|---|
-| **Préprod** (branche `dev`) | https://deploy-preview-1--go-ippo.netlify.app (pull request [#1](https://github.com/baroncegeoffrey-wq/Go_ippo/pull/1) `dev` → `main`) |
-| **Prod** (branche `main`) | https://go-ippo.netlify.app (première version Go Ippo du 30/11 ; mise à jour au prochain merge) |
+| **Préprod** (branche `dev`) | Une prévisualisation Netlify par pull request `dev` → `main` (la n°1 a été fusionnée le 01/12 ; la prochaine s'ouvre avec le prochain lot). Réservée à l'équipe Netlify |
+| **Prod** (branche `main`) | https://go-ippo.netlify.app (public, à jour le 01/12 à 1h43 : version du démo day) |
 | Appli Android (APK) | Onglet Actions > « Android APK » > dernier run > Artifacts ([mode d'emploi](docs/annexes/test-android.md)) |
 | Repo | https://github.com/baroncegeoffrey-wq/Go_ippo |
-| **Questionnaire** (sans compte, à partager) | `/questionnaire` sur le site (préprod pour l'instant ; partageable une fois le site public et la prod à jour). Résultats : Réglages > « Réponses au questionnaire » (admin) |
+| **Questionnaire** (sans compte, à partager) | https://go-ippo.netlify.app/questionnaire (ajouter `?src=promo`, `?src=insta`… pour savoir d'où viennent les réponses). Résultats : Réglages > « Réponses au questionnaire » (admin) |
 | Première version (sectes) | Repo `kill-km`, branche `piste` : https://deploy-preview-2--kill-km.netlify.app |
 
 ### Comptes de test (un par type d'utilisateur)
@@ -24,14 +24,14 @@ Projet final du AI Builder Program (Alegria) de Geoffrey, démo day du mercredi 
 | Membre (rôle sur un club) | `jury.disciple@killkm.dev` | Club > Sorties : « Je viens » / « Pas cette fois » ; Chat ; aucun bouton de gestion. Accueil : prochaine sortie |
 | Coureur sans club | `jury.coureur@killkm.dev` | Club : chercher un club, demander à entrer ; Courses ; Quartiers |
 
-Mots de passe : donnés avec le rendu.
+Mots de passe : donnés avec le rendu (note de Geoffrey, hors du repo).
 
 ## Le minimum attendu, point par point
 
 | Exigence du brief | Où le voir |
 |---|---|
 | Une authentification | Entrée, connexion, inscription, mot de passe oublié : [`03-ecrans.md`](docs/03-ecrans.md#les-écrans) · [`login.tsx`](app/src/app/login.tsx) |
-| Un modèle de données (au moins 3 tables reliées) | 22 tables reliées, dont les sorties : [`02-modele.md`](docs/02-modele.md) · [migrations](supabase/migrations) |
+| Un modèle de données (au moins 3 tables reliées) | 24 tables reliées, dont les sorties : [`02-modele.md`](docs/02-modele.md) · [migrations](supabase/migrations) |
 | Un design system | Couleurs, échelle de texte, arrondis, boutons, composants : [`04-design-system.md`](docs/04-design-system.md) |
 | Un prototype | Maquettes : [`03-ecrans.md` > Prototype](docs/03-ecrans.md#prototype) |
 | Des tests utilisateurs et ce qu'ils ont montré | Retours, ce qui a changé (dont le passage au run club) : [`03-ecrans.md` > Tests utilisateurs](docs/03-ecrans.md#tests-utilisateurs) |
@@ -45,7 +45,7 @@ Mots de passe : donnés avec le rendu.
 | Fichier | Étape | Contenu |
 |---|---|---|
 | [`01-brief.md`](docs/01-brief.md) | Le besoin | Problème, pour qui, règles du jeu, ancien et nouveau vocabulaire, user stories |
-| [`02-modele.md`](docs/02-modele.md) | Les données | 22 tables, schéma, relations, ce qui se calcule |
+| [`02-modele.md`](docs/02-modele.md) | Les données | 24 tables, schéma, relations, ce qui se calcule |
 | [`03-ecrans.md`](docs/03-ecrans.md) | Écrans, prototype, tests utilisateurs | Les écrans, le parcours, les maquettes, les retours des testeurs |
 | [`04-design-system.md`](docs/04-design-system.md) | Le design | Jetons, typo, boutons, composants, règles |
 | [`05-securite.md`](docs/05-securite.md) | Les droits | Rôles, RLS table par table, fonctions, limites |
