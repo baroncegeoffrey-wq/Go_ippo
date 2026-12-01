@@ -68,7 +68,13 @@ async function shoot(page: Page, dir: string, name: string, ctx: { account: stri
     const w = window.innerWidth;
     const wide = [...document.querySelectorAll('body *')].filter((el) => {
       const r = (el as HTMLElement).getBoundingClientRect();
-      return r.width > 0 && r.right > w + 2;
+      if (!(r.width > 0 && r.right > w + 2)) return false;
+      // une rangée qui défile en largeur (onglets, puces) a le droit de dépasser
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        const ox = getComputedStyle(p).overflowX;
+        if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') return false;
+      }
+      return true;
     });
     return { scroll: document.documentElement.scrollWidth, w, n: wide.length,
       sample: wide.slice(0, 3).map((el) => (el.textContent ?? '').trim().slice(0, 60)) };
@@ -78,7 +84,24 @@ async function shoot(page: Page, dir: string, name: string, ctx: { account: stri
   const want = ctx.page.split('#')[0];
   if (now !== want) notes.push({ ...ctx, kind: 'redirigé', detail: `→ ${now}` });
   fs.mkdirSync(dir, { recursive: true });
-  await page.screenshot({ path: path.join(dir, `${name}.jpg`), fullPage: true, type: 'jpeg', quality: 55 });
+  await page.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 55 });
+  // la page défile dans un conteneur (pas la fenêtre) : on descend et on reprend une capture, jusqu'à 4 fois
+  for (let k = 2; k <= 5; k++) {
+    const moved = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('div')].filter((d) => {
+        const st = getComputedStyle(d);
+        return (st.overflowY === 'auto' || st.overflowY === 'scroll') && d.scrollHeight > d.clientHeight + 40 && d.clientHeight > 300;
+      }).sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth);
+      const d = els[0];
+      if (!d) return false;
+      const before = d.scrollTop;
+      d.scrollTop = before + d.clientHeight * 0.9;
+      return d.scrollTop > before + 20;
+    });
+    if (!moved) break;
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(dir, `${name}-${k}.jpg`), type: 'jpeg', quality: 55 });
+  }
 }
 
 async function login(page: Page, email: string) {
@@ -124,7 +147,7 @@ for (const acc of ACCOUNTS) {
         await shoot(page, dir, name, cur);
         if (url === '/secte') {
           for (const [i, t] of CLUB_TABS.entries()) {
-            const tab = page.getByText(new RegExp(`^${t}( \\d+)?$`)).first();
+            const tab = page.getByRole('button', { name: new RegExp(`^${t}( \\d+)?$`) }).first();
             if (!(await tab.isVisible().catch(() => false))) continue;
             cur = { ...cur, page: `/secte#${t}` };
             await tab.click();

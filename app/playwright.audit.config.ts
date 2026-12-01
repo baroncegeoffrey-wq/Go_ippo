@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: process.env.BASE_URL ?? 'http://localhost:4321' },
   projects: [
-    { name: 'telephone', use: { ...devices['Pixel 7'] } },
+    { name: 'telephone', use: { ...devices['Pixel 7'], deviceScaleFactor: 1.5 } },
     { name: 'ordinateur', use: { viewport: { width: 1440, height: 900 } } },
   ],
 });
