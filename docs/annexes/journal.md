@@ -426,3 +426,4 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Données : « Course test Claude » renommée « La course de décembre » (préprod et prod).
 - Second passage de l'audit : 0 erreur de console, 0 requête refusée, 0 débordement.
 - Briefs de chantier remis à jour. Reste pour Geoffrey (chantier Santé) : test terrain Health Connect, run du jour qui remonte, vidéo de secours.
+- Merge dans `main` (PR #3) le 01/12 à 22h33 : prod à jour avec l'audit, toujours sur la base de prod. Tests au vert sur le commit fusionné.
