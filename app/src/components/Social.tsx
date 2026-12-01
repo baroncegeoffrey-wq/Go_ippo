@@ -10,6 +10,7 @@ import { km } from '../lib/format';
 import { rpc } from '../lib/supabase';
 import { C, F, FS, R, wide } from '../lib/theme';
 import { Icon, P } from './ui';
+import Svg, { Path } from 'react-native-svg';
 
 type InboxItem = { id: string; kind: 'club' | 'equipe' | 'general'; title: string; challenge_id: string | null; last_text: string | null; last_pseudo: string | null; last_at: string | null; unread: number };
 const KIND: Record<InboxItem['kind'], string> = { club: 'Club', equipe: 'Équipe', general: 'Course' };
@@ -64,12 +65,17 @@ export function ClubFeed({ me }: { me?: string }) {
             <Text style={s.last}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
           </View>
           {r.user_id === me ? (
-            <Text style={s.time}>{r.cheers ? `${r.cheers} bravo${r.cheers > 1 ? 's' : ''}` : ''}</Text>
+            r.cheers ? (
+              <View style={s.cheer} accessibilityLabel={`${r.cheers} bravo${r.cheers > 1 ? 's' : ''}`}>
+                <Thumb on size={20} /><Text style={[s.cheerN, { color: C.dim }]}>{r.cheers}</Text>
+              </View>
+            ) : null
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel={r.i_cheered ? 'Retirer mon bravo' : `Dire bravo à ${r.pseudo}`} disabled={busy === r.id}
               onPress={async () => { setBusy(r.id); try { await rpc('toggle_cheer', { p_run: r.id }); reload(); } finally { setBusy(null); } }}
-              style={({ pressed }) => [s.cheer, r.i_cheered && s.cheerOn, pressed && { opacity: 0.6 }]}>
-              <Text style={[s.cheerText, r.i_cheered && { color: C.cream }]}>BRAVO{r.cheers ? ` ${r.cheers}` : ''}</Text>
+              hitSlop={8} style={({ pressed }) => [s.cheer, pressed && { opacity: 0.5, transform: [{ scale: 0.9 }] }]}>
+              <Thumb on={r.i_cheered} size={24} />
+              <Text style={[s.cheerN, { color: r.i_cheered ? C.accent : C.dim }]}>{r.cheers || ''}</Text>
             </Pressable>
           )}
         </View>
@@ -107,9 +113,9 @@ const s = StyleSheet.create({
   time: { fontFamily: F.body, fontSize: FS.xs, color: C.dim },
   badge: { minWidth: 22, height: 22, borderRadius: R.pill, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   badgeText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.cream },
-  cheer: { minHeight: 40, paddingHorizontal: 14, borderRadius: R.pill, borderWidth: 1.5, borderColor: C.accent, alignItems: 'center', justifyContent: 'center' },
-  cheerOn: { backgroundColor: C.accent },
-  cheerText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.accent, letterSpacing: 0.4, ...wide(115) },
+  // bravo façon Strava : un pouce et le nombre, pas de gros bouton (retour Geoffrey 01/12)
+  cheer: { minHeight: 44, minWidth: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
+  cheerN: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, minWidth: 14 },
   effort: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, marginTop: 14, gap: 4 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 18, padding: 14, borderRadius: R.card, backgroundColor: C.panel },
   streakN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.accent, minWidth: 34, textAlign: 'center', ...wide(125) },
@@ -139,3 +145,14 @@ export function EffortOfWeek({ challengeId }: { challengeId: string }) {
     </View>
   );
 }
+
+/** Pouce levé : contour quand on n'a pas encore dit bravo, plein (couleur du club) quand c'est fait */
+function Thumb({ on, size }: { on?: boolean; size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm2 11h8.3a2 2 0 0 0 2-1.7l1.2-7A2 2 0 0 0 18.5 10H14V5.5A2.5 2.5 0 0 0 11.5 3L9 10v11z"
+        fill={on ? C.accent : 'none'} stroke={on ? C.accent : C.dim} strokeWidth={1.8} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+

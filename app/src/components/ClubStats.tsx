@@ -90,7 +90,7 @@ export function MemberBoard({ me }: { me?: string }) {
 function BoardRow({ m, rank, me }: { m: MemberStat; rank: number; me: boolean }) {
   return (
     <View style={[s.row, me && s.rowMe]}>
-      <Text style={s.rk}>{rank}</Text>
+      <Text style={s.rk} numberOfLines={1}>{rank}</Text>
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
           <RunnerLink id={m.user_id} pseudo={m.pseudo} style={s.name} />
@@ -113,7 +113,7 @@ const s = StyleSheet.create({
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 6 },
   rowMe: { backgroundColor: C.panel, paddingHorizontal: 8, borderRadius: R.sq },
-  rk: { width: 28, fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.accent, ...wide(125) },
+  rk: { width: 44, fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.accent, ...wide(110) },
   name: { fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text },
   tag: { fontFamily: F.serif, fontSize: FS.md, color: C.accent },
   cap: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.khaki },
