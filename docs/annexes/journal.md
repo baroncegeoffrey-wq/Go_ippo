@@ -382,3 +382,4 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Onglets « J'ai un compte / Je crée mon compte » en haut de la carte (un testeur jury était sur « Créer » et a eu « User already registered »).
 - Si l'email existe déjà à l'inscription : connexion automatique avec le mot de passe tapé, sinon message en français et bascule sur « J'ai un compte ».
 - « Je me lance » remonte bien au formulaire. Test e2e mis à jour (textes des 3 étapes).
+- Ville déjà remplie pour les comptes existants (migration villes_par_defaut : ville où on court le plus, sinon celle du club). Un membre de club n'a plus l'étape « ta ville » à l'accueil.
