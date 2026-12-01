@@ -31,7 +31,7 @@ export function Outings({ captain }: { captain: boolean }) {
   return (
     <View style={{ marginTop: 16 }}>
       <Serif color={C.dim} size={17} style={{ marginBottom: 12 }}>
-        Courir ensemble pour de vrai, quand tu en as envie. Pas obligé : les km comptent aussi quand chacun court de son côté.
+        L'actu du club : l'objectif du mois et les sorties proposées par le capitaine pour courir ensemble en vrai. Pas obligé : les km comptent aussi quand chacun court de son côté.
       </Serif>
       <ClubGoal captain={captain} />
       {captain && !open ? <Button label="+ Proposer une sortie" color={C.accent} style={{ alignSelf: 'flex-start', marginBottom: 16 }} onPress={() => setOpen(true)} /> : null}

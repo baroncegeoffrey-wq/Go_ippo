@@ -12,6 +12,8 @@ import { Chat } from '../components/Chat';
 import { Outings } from '../components/Outings';
 import { ClubFeed } from '../components/Social';
 import { SecteRanking } from '../components/SecteRanking';
+import { ClubStatsHeader, MemberBoard } from '../components/ClubStats';
+import { ClubSettings } from './secte-reglages';
 import { StartPicker, useStart } from '../components/StartPicker';
 import {
   Badge, Button, Card, Chip, Columns, Empty, ErrorText, H2, Icon, IconButton, Input, Loading, P, Row, Screen, Serif,
@@ -36,6 +38,8 @@ export type MySecte = {
   mission_entry: { week_start: string; status: string; players: string[] } | null;
 };
 type MissionSecte = { id: string; name: string; color: string; members_count: number; city: string | null; km_30d: number; same_city: boolean };
+type RankLine = { id: string; name: string; color: string; city: string | null; members_count: number; km_30d: number; wins: number; missions: number; is_mine: boolean; my_city: string | null };
+type ClubRow = SecteRow & { st: RankLine | null };
 type SecteRow = { id: string; name: string; description: string | null; color: string; members_count: number; gourou_pseudo: string; my_request: string | null };
 
 /** Battle royale : 2 équipes de 3 au minimum */
@@ -58,8 +62,32 @@ function NoSecte({ reload }: { reload: () => void }) {
   const [desc, setDesc] = useState('');
   const [color, setColor] = useState('#B9A6FF');
   const [founding, setFounding] = useState(false);
-  const list = useLoad(() => rpc<SecteRow[]>('search_sectes', { p_query: q }), [q]);
-  const { visible, more } = useShowMore(list.data ?? [], 5);
+  const [sort, setSort] = useState<'km' | 'wins' | 'members' | 'az'>('km');
+  const [scope, setScope] = useState<'ville' | 'partout' | null>(null);
+  // recherche par nom (search_sectes) + stats et ville de chaque club (secte_ranking) : une seule liste (retour Max 01/12)
+  const list = useLoad(() => rpc<SecteRow[]>('search_sectes', { p_query: '' }));
+  const stats = useLoad(() => rpc<RankLine[]>('secte_ranking'));
+  const myCity = stats.data?.[0]?.my_city ?? null;
+  const where = scope ?? (myCity ? 'ville' : 'partout');
+  const byId = new Map((stats.data ?? []).map((l) => [l.id, l]));
+  const rows: ClubRow[] = [
+    ...(list.data ?? []).map((r) => ({ ...r, st: byId.get(r.id) ?? null })),
+    // clubs absents des 30 premiers noms renvoyés par search_sectes : on les reprend depuis le classement
+    ...(stats.data ?? []).filter((l) => !(list.data ?? []).some((r) => r.id === l.id))
+      .map((l) => ({ id: l.id, name: l.name, description: null, color: l.color, members_count: l.members_count, gourou_pseudo: '', my_request: null, st: l })),
+  ];
+  const needle = norm(q);
+  const filtered = rows
+    .filter((r) => !needle || norm(r.name).includes(needle) || norm(r.st?.city ?? '').includes(needle))
+    .filter((r) => needle || where === 'partout' || !myCity || r.st?.city === myCity);
+  const sorted = [...filtered].sort((a, b) =>
+    sort === 'az' ? a.name.localeCompare(b.name, 'fr')
+    : sort === 'members' ? b.members_count - a.members_count
+    : sort === 'wins' ? (b.st?.wins ?? 0) - (a.st?.wins ?? 0) || (b.st?.km_30d ?? 0) - (a.st?.km_30d ?? 0)
+    : (b.st?.km_30d ?? 0) - (a.st?.km_30d ?? 0));
+  const firstOfCity = (r: ClubRow) => !!r.st?.city && r.st.km_30d > 0 && !rows.some((o) => o.st?.city === r.st!.city && (o.st?.km_30d ?? 0) > r.st!.km_30d);
+  const pendingAt = rows.find((r) => r.my_request === 'en_attente');
+  const { visible, more } = useShowMore(sorted, 6);
 
   return (
     <Screen>
@@ -71,20 +99,50 @@ function NoSecte({ reload }: { reload: () => void }) {
         <Text style={{ color: C.accent, fontWeight: '700' }} accessibilityRole="link" onPress={() => router.navigate('/courses')}>Prends une course ouverte</Text>, sans club.</P>
 
       <H2>Rejoindre un club</H2>
-      <Input value={q} onChangeText={setQ} placeholder="Rechercher un club…" />
+      {pendingAt ? (
+        <View style={st.pending}>
+          <P>Ta demande pour <Text style={{ fontWeight: '800' }}>{pendingAt.name}</Text> est en attente. Une seule demande à la fois : annule-la pour en faire une ailleurs.</P>
+          <Row>
+            <Button label="Voir le club" small variant="ghost" onPress={() => openSecte(pendingAt.id)} />
+            <Button label="Annuler ma demande" small variant="ghost" color={C.danger} onPress={async () => { await rpc('cancel_join_request', { p_secte_id: pendingAt.id }); list.reload(); }} />
+          </Row>
+        </View>
+      ) : null}
+      {/* recherche + filtres au même endroit (retour Max 01/12) */}
+      <SearchField value={q} onChangeText={setQ} placeholder="Nom du club ou ville…" />
+      <Row style={{ marginBottom: 6 }}>
+        {myCity ? <Chip label={myCity} active={!needle && where === 'ville'} onPress={() => { setQ(''); setScope('ville'); }} /> : null}
+        <Chip label="Partout" active={!needle && where === 'partout'} onPress={() => { setQ(''); setScope('partout'); }} />
+      </Row>
+      <Tabs items={[
+        { id: 'km' as const, label: 'Km 30 jours' }, { id: 'wins' as const, label: 'Victoires' },
+        { id: 'members' as const, label: 'Membres' }, { id: 'az' as const, label: 'A à Z' },
+      ]} value={sort} onChange={setSort} />
       {list.loading ? <Loading /> : null}
-      {list.data?.length === 0 ? <Empty>Aucun club trouvé. Crée le premier !</Empty> : null}
+      {!list.loading && sorted.length === 0 ? <Empty>{needle ? 'Aucun club à ce nom ou dans cette ville. Crée le premier !' : 'Pas encore de club dans ta ville. Regarde « Partout », ou crée le premier !'}</Empty> : null}
       {visible.map((s) => (
-        // carte compacte : on la touche pour voir la secte, « Demander à entrer » est sur sa page (audit 30/11)
+        // carte compacte : on la touche pour voir le club, « Demander à entrer » est sur sa page (audit 30/11)
         <Card key={s.id} onPress={() => openSecte(s.id)}>
-          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'center', gap: 12 }}>
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start', gap: 12 }}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={st.secteName} numberOfLines={2}>{s.name}</Text>
-              <P dim style={{ marginTop: 2 }}>{s.members_count} membre{s.members_count > 1 ? 's' : ''}, capitaine {s.gourou_pseudo}</P>
+              <P dim style={{ marginTop: 2 }}>
+                {s.st?.city ? `${s.st.city}, ` : ''}{s.members_count} membre{s.members_count > 1 ? 's' : ''}{s.gourou_pseudo ? `, capitaine ${s.gourou_pseudo}` : ''}
+              </P>
               {s.description ? <Serif size={17} style={{ marginTop: 4 }}>{s.description}</Serif> : null}
             </View>
-            {s.my_request === 'en_attente' ? <Badge label="Demande envoyée" color={C.accent} /> : <Icon name="chevron-right" color={C.dim} />}
+            <View style={{ alignItems: 'flex-end', gap: 6 }}>
+              {s.my_request === 'en_attente' ? <Badge label="Demande envoyée" color={C.accent} /> : null}
+              {firstOfCity(s) ? <Badge label={`N°1 de ${s.st!.city}`} color={C.khaki} /> : null}
+            </View>
           </Row>
+          {s.st ? (
+            <View style={st.clubStats}>
+              <Text style={st.clubStat}><Text style={st.clubStatN}>{s.st.km_30d}</Text> km en 30 j</Text>
+              <Text style={st.clubStat}><Text style={st.clubStatN}>{s.st.wins}</Text> victoire{s.st.wins > 1 ? 's' : ''}</Text>
+              <Text style={st.clubStat}><Text style={st.clubStatN}>{Math.max(0, s.st.missions - s.st.wins)}</Text> défaite{s.st.missions - s.st.wins > 1 ? 's' : ''}</Text>
+            </View>
+          ) : null}
           {s.my_request === 'refusee' ? <P dim style={{ marginTop: 6 }}>Ta dernière demande a été refusée.</P> : null}
         </Card>
       ))}
@@ -109,10 +167,13 @@ function NoSecte({ reload }: { reload: () => void }) {
         </Card>
       )}
 
-      <H2>Classement des clubs</H2>
-      <SecteRanking />
     </Screen>
   );
+}
+
+/** Une phrase en haut de chaque onglet du club : à quoi il sert (retour Max 01/12, même format partout) */
+function TabIntro({ children }: { children: string }) {
+  return <Serif color={C.dim} size={17} style={{ marginTop: 16, marginBottom: 12 }}>{children}</Serif>;
 }
 
 /* ---------- Chat de la secte ---------- */
@@ -140,7 +201,9 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
   const [missionOpen, setMissionOpen] = useState(false);
   const [brOpen, setBrOpen] = useState(false);
   const { onglet } = useLocalSearchParams<{ onglet?: string }>();
-  const [tab, setTab] = useState<'membres' | 'sorties' | 'chat' | 'courses' | 'classement'>(onglet === 'chat' ? 'chat' : 'sorties');
+  type Tab = 'actu' | 'membres' | 'chat' | 'courses' | 'classement' | 'reglages';
+  const start: Tab = onglet === 'chat' || onglet === 'membres' || onglet === 'courses' || onglet === 'classement' || onglet === 'reglages' ? onglet : 'actu';
+  const [tab, setTab] = useState<Tab>(start);
 
   const courses = useLoad(async () => {
     const { data } = await supabase.from('challenges').select('*').eq('secte_id', s.secte.id)
@@ -171,20 +234,25 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
     <Screen>
       <View style={{ height: 20 }} />
       <SecteBanner name={s.secte.name} color={s.secte.color} description={s.secte.description}
-        right={`${s.members.length} membre${s.members.length > 1 ? 's' : ''}. ${gourou ? 'Tu es capitaine.' : 'Tu es membre.'}`}
-        action={<IconButton light icon="settings" label={gourou ? 'Réglages du club' : 'Quitter ou réglages'} onPress={() => router.push('/secte-reglages')} />} />
+        right={`${s.members.length} membre${s.members.length > 1 ? 's' : ''}. ${gourou ? 'Tu es capitaine.' : 'Tu es membre.'}`} />
+      {/* plus de roue dans la cartouche (retour Max 01/12 : un membre croyait gérer le club) : les réglages sont un onglet */}
 
       {/* Onglets (retour de Geoffrey 30/11) : plus de long défilement, chaque partie de la secte a son onglet */}
       <View style={{ marginTop: 18, marginBottom: 6 }}>
-        <Tabs items={[
-          { id: 'membres' as const, label: pending.length ? `Membres ${pending.length}` : 'Membres' },
-          { id: 'sorties' as const, label: 'Sorties' },
-          { id: 'chat' as const, label: 'Chat' },
-          { id: 'courses' as const, label: toAnswer.length ? `Défis ${toAnswer.length}` : 'Défis' },
-          { id: 'classement' as const, label: 'Classement' },
+        {/* ordre (retour Max 01/12) : Actu (objectif + sorties), Membres, Chat, Défis, Classement, Réglages */}
+        <Tabs<Tab> items={[
+          { id: 'actu', label: 'Actu' },
+          { id: 'membres', label: pending.length ? `Membres ${pending.length}` : 'Membres' },
+          { id: 'chat', label: 'Chat' },
+          { id: 'courses', label: toAnswer.length ? `Défis ${toAnswer.length}` : 'Défis' },
+          { id: 'classement', label: 'Classement' },
+          { id: 'reglages', label: 'Réglages' },
         ]} value={tab} onChange={setTab} />
       </View>
       {tab === 'membres' ? (<>
+        <TabIntro>Qui court dans le club, qui est en forme ce mois-ci, et le rang du club face aux autres.</TabIntro>
+        <ClubStatsHeader secteId={s.secte.id} members={s.members.length} />
+        <MemberBoard me={me} />
         <ClubFeed me={me} />
         {gourou ? (
           <>
@@ -244,6 +312,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         )} />
       </>) : null}
       {tab === 'courses' ? (<>
+        <TabIntro>Les défis entre clubs : ton club contre un autre sur une semaine, le plus de km cumulés gagne.</TabIntro>
 
         {/* ---- Mission divine ---- */}
         <Cartouche bg={C.accent} title={'Défi\nentre clubs'}
@@ -270,9 +339,20 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         ) : null}
 
       </>) : null}
-      {tab === 'sorties' ? <Outings captain={gourou} /> : null}
+      {tab === 'actu' ? <Outings captain={gourou} /> : null}
       {tab === 'chat' ? <SecteChat members={s.members} /> : null}
-      {tab === 'classement' ? <View style={{ marginTop: 16 }}><SecteRanking /></View> : null}
+      {tab === 'classement' ? (
+        <View style={{ marginTop: 16 }}>
+          <TabIntro>Les clubs classés sur leurs km des 30 derniers jours (ou leurs défis gagnés), dans ta ville ou en France. Chaque km de chaque membre compte, l'allure jamais.</TabIntro>
+          <SecteRanking />
+        </View>
+      ) : null}
+      {tab === 'reglages' ? (
+        <View style={{ marginTop: 16 }}>
+          <TabIntro>{gourou ? 'Nom, devise et couleur du club. Les demandes d\'entrée sont dans l\'onglet Membres.' : 'Quitter le club, c\'est ici. Le nom et la couleur, c\'est le capitaine qui les gère.'}</TabIntro>
+          <ClubSettings s={s} reload={reload} />
+        </View>
+      ) : null}
     </Screen>
   );
 }
@@ -354,7 +434,8 @@ function DuelCard({ d, gourou, members, reload }: { d: Duel; gourou: boolean; me
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
         <Text style={[st.cardTitle, st.secteLink, { flex: 1 }]} accessibilityRole="link" onPress={() => openSecte(d.opponent.id)}>{d.opponent.name}</Text>
         <Row style={{ gap: 6 }}>
-          <Badge label={isReceived ? 'Reçu' : 'Envoyé'} color={isReceived ? C.cream : C.panel2} textColor={C.text} />
+          {/* « Envoyé » ne voulait rien dire (retour Max 01/12) : on dit qui a proposé */}
+          <Badge label={isReceived ? 'Ils vous défient' : 'Vous les défiez'} color={isReceived ? C.cream : C.panel2} textColor={isReceived ? C.ink : C.text} />
           <StatusBadge status={d.status} />
         </Row>
       </Row>
@@ -458,6 +539,10 @@ const st = StyleSheet.create({
   explainTitle: { flex: 1, fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, lineHeight: 26, letterSpacing: -0.8, color: C.white, textTransform: 'uppercase', ...wide(125) },
   subHead: { fontFamily: F.display, fontWeight: '800', fontSize: FS.md, color: C.text, marginTop: 12, marginBottom: 8, ...wide(115) },
   cardTitle: { fontFamily: F.display, fontWeight: '800', fontSize: FS.md, color: C.text, ...wide(115) },
+  pending: { backgroundColor: C.panel, borderRadius: R.card, padding: 14, gap: 8, marginBottom: 14, borderLeftWidth: 4, borderLeftColor: C.accent },
+  clubStats: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line },
+  clubStat: { fontFamily: F.body, fontSize: FS.sm, color: C.dim },
+  clubStatN: { fontFamily: F.body, fontWeight: '800', color: C.text },
   secteName: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(120) },
   secteLink: { textDecorationLine: 'underline' },
   label: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.text, marginBottom: 8 },

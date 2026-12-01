@@ -26,18 +26,22 @@ export default function SectePublique() {
     const me = (await supabase.auth.getUser()).data.user?.id;
     const req = me ? await supabase.from('secte_join_requests').select('status').eq('secte_id', id).eq('user_id', me)
       .order('created_at', { ascending: false }).limit(1).maybeSingle() : null;
+    // une seule demande à la fois (retour Max 01/12) : ma demande en attente dans un AUTRE club
+    const other = me ? await supabase.from('secte_join_requests').select('secte_id, sectes(name)').eq('user_id', me)
+      .eq('status', 'en_attente').neq('secte_id', id).limit(1).maybeSingle() : null;
+    const otherPending = other?.data ? { id: (other.data as { secte_id: string }).secte_id, name: ((other.data as unknown as { sectes: { name: string } | null }).sectes?.name) ?? 'un autre club' } : null;
     if (s.error) throw new Error('Club introuvable');
     const members = ((m.data ?? []) as unknown as Row_[])
       .map((r) => ({ user_id: r.user_id, role: r.role, pseudo: r.profiles?.pseudo ?? '?' }))
       .sort((a, b) => (a.role === 'gourou' ? -1 : b.role === 'gourou' ? 1 : a.pseudo.localeCompare(b.pseudo)));
-    return { s: s.data as { id: string; name: string; description: string | null; color: string }, members, courses: (c.data ?? []) as Challenge[], mySecte: mine, myRequest: (req?.data?.status ?? null) as string | null };
+    return { s: s.data as { id: string; name: string; description: string | null; color: string }, members, courses: (c.data ?? []) as Challenge[], mySecte: mine, myRequest: (req?.data?.status ?? null) as string | null, otherPending };
   }, [id]);
 
   const [dq, setDq] = useState('');
   const [msg, setMsg] = useState('');
   if (loading) return <Screen><Loading /></Screen>;
   if (error || !data) return <Screen><BackButton /><ErrorText>{error}</ErrorText></Screen>;
-  const { s, members, courses, mySecte, myRequest } = data;
+  const { s, members, courses, mySecte, myRequest, otherPending } = data;
   // Ta propre secte : la vraie page, c'est l'onglet Secte
   if (mySecte === s.id) return <Redirect href="/secte" />;
   const gourous = members.filter((x) => x.role === 'gourou').map((x) => x.pseudo);
@@ -54,6 +58,15 @@ export default function SectePublique() {
           <Badge label="Demande envoyée" color={C.accent} />
           <Button label="Annuler" small variant="ghost" onPress={async () => { await rpc('cancel_join_request', { p_secte_id: s.id }); reload(); }} />
         </Row>
+      ) : !mySecte && session && otherPending ? (
+        <View style={{ marginTop: 14, gap: 8 }}>
+          <Button label="Demander à entrer" disabled style={{ alignSelf: 'flex-start' }} onPress={() => undefined} />
+          <P dim>Tu as déjà une demande en attente chez {otherPending.name}. Une seule demande à la fois : annule-la pour demander ici.</P>
+          <Row>
+            <Button label={`Voir ${otherPending.name}`} small variant="ghost" onPress={() => router.push(`/secte/${otherPending.id}`)} />
+            <Button label="Annuler cette demande" small variant="ghost" color={C.danger} onPress={async () => { await rpc('cancel_join_request', { p_secte_id: otherPending.id }); reload(); }} />
+          </Row>
+        </View>
       ) : !mySecte && session ? (
         <>
           {/* un mot pour le gourou, facultatif (la base le gardait déjà, l'écran ne le proposait pas) */}
