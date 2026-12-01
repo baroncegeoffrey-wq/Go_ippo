@@ -63,6 +63,40 @@ export default function CourseDetail() {
   const ended = c.status === 'termine';
   const winner = ended ? [...scores].sort((a, b) => a.rank - b.rank)[0] : null;
 
+  const runnersList = (
+        <>
+          {/* mêmes lignes que les classements du club (retour Geoffrey 01/12 : tout harmoniser) */}
+          {teams.map((t) => {
+            const list = members.filter((m) => m.team_id === t.id).sort((a, b) => b.total_m - a.total_m);
+            const sum = list.reduce((x, m) => x + m.total_m, 0);
+            return (
+              <View key={t.id} style={{ marginBottom: 18 }}>
+                <Row style={{ alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: universe(t.color).deep }} />
+                  <Text style={rs.name}>{t.name}</Text>
+                  {t.id === myTeam?.id ? <Text style={rs.tag}>ton équipe</Text> : null}
+                  <Text style={[rs.meta, { marginLeft: 'auto', marginTop: 0 }]}>{km(sum)} km</Text>
+                </Row>
+                {list.map((m, i) => (
+                  <View key={m.user_id} style={[rs.row, m.user_id === me && rs.rowMe]}>
+                    <Text style={[rs.rk, i > 0 && { color: C.dim }]}>{i + 1}</Text>
+                    <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : universe(t.color).deep} ink={C.cream} />
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                        <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rs.name} />
+                        {m.user_id === me ? <Text style={rs.tag}>toi</Text> : null}
+                      </View>
+                      <Text style={rs.meta}>{m.runs_count} run{m.runs_count > 1 ? 's' : ''} pendant la course</Text>
+                    </View>
+                    <Text style={rs.km}>{km(m.total_m)}<Text style={rs.kmU}> km</Text></Text>
+                  </View>
+                ))}
+              </View>
+            );
+          })}
+        </>
+  );
+
   return (
     <Screen>
       <BackButton />
@@ -76,7 +110,6 @@ export default function CourseDetail() {
         {c.team_size} contre {c.team_size}{c.nb_teams > 2 ? `, ${c.nb_teams} équipes` : ''}, {c.duration_days} jours. Du {dateTime(c.starts_at)} au {dateTime(new Date(new Date(c.ends_at).getTime() - 60000).toISOString())}.
       </P>
 
-      {c.status === 'en_cours' ? <Stripe color={myTeam?.color} label={`Fin dans ${timeLeft(c.ends_at)}`} /> : null}
 
       {ended && winner ? (
         <Card color={winner.team_color} style={{ alignItems: 'center' }}>
@@ -133,15 +166,19 @@ export default function CourseDetail() {
       })() : null}
       {c.status !== 'inscriptions' && scores.length > 0 ? (
         <>
-          {myScore ? (
-            <View style={{ marginVertical: 8 }}>
-              <P dim>{myTeam?.name}</P>
-              <BigNumber value={km(myScore.total_m)} unit="km" color={myTeam?.color} size={64} />
+          {/* refonte (retour Geoffrey 01/12) : une carte à bandeau orange comme les sorties, le score de ton équipe dedans */}
+          <H2 style={{ marginTop: 0 }}>Classement</H2>
+          <View style={st.card}>
+            <View style={st.band}>
+              <Text style={st.bandDay}>{ended ? 'COURSE TERMINÉE' : `FIN DANS ${timeLeft(c.ends_at).toUpperCase()}`}</Text>
+              {myScore ? <Text style={st.bandHour}>{km(myScore.total_m)} km</Text> : null}
             </View>
-          ) : null}
-          <H2>Classement</H2>
-          {!ended ? <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={scores} myTeamId={myTeam?.id} /> : null}
-          <Scoreboard teams={scores} myTeamId={myTeam?.id} />
+            <View style={{ padding: 16 }}>
+              {myScore ? <P dim style={{ marginBottom: 10 }}>{myTeam?.name}, ton équipe : chaque km de chacun s'ajoute.</P> : null}
+              {!ended ? <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={scores} myTeamId={myTeam?.id} /> : null}
+              <Scoreboard teams={scores} myTeamId={myTeam?.id} />
+            </View>
+          </View>
           <EffortOfWeek challengeId={c.id} />
           <ShareCardButton label={ended ? 'Partager le résultat' : 'Partager le score'} data={{
             courseName: courseName(c), modeLabel: MODE_LABEL[c.mode], ended, timeLeft: timeLeft(c.ends_at),
@@ -149,46 +186,13 @@ export default function CourseDetail() {
           }} />
         </>
       ) : null}
-
-      {c.status !== 'inscriptions' && teams.length > 0 ? (
-        <>
-          <H2>Les coureurs</H2>
-          {/* mêmes lignes que les classements du club (retour Geoffrey 01/12 : tout harmoniser) */}
-          {teams.map((t) => {
-            const list = members.filter((m) => m.team_id === t.id).sort((a, b) => b.total_m - a.total_m);
-            const sum = list.reduce((x, m) => x + m.total_m, 0);
-            return (
-              <View key={t.id} style={{ marginBottom: 18 }}>
-                <Row style={{ alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: universe(t.color).deep }} />
-                  <Text style={rs.name}>{t.name}</Text>
-                  {t.id === myTeam?.id ? <Text style={rs.tag}>ton équipe</Text> : null}
-                  <Text style={[rs.meta, { marginLeft: 'auto', marginTop: 0 }]}>{km(sum)} km</Text>
-                </Row>
-                {list.map((m, i) => (
-                  <View key={m.user_id} style={[rs.row, m.user_id === me && rs.rowMe]}>
-                    <Text style={[rs.rk, i > 0 && { color: C.dim }]}>{i + 1}</Text>
-                    <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : universe(t.color).deep} ink={C.cream} />
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-                        <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rs.name} />
-                        {m.user_id === me ? <Text style={rs.tag}>toi</Text> : null}
-                      </View>
-                      <Text style={rs.meta}>{m.runs_count} run{m.runs_count > 1 ? 's' : ''} pendant la course</Text>
-                    </View>
-                    <Text style={rs.km}>{km(m.total_m)}<Text style={rs.kmU}> km</Text></Text>
-                  </View>
-                ))}
-              </View>
-            );
-          })}
-        </>
-      ) : null}
+      {/* coureur de la course : les coureurs à gauche, le chat à droite */}
+      {meMember && c.status !== 'inscriptions' && teams.length > 0 ? <><H2>Les coureurs</H2>{runnersList}</> : null}
 
       </>} right={<>
       {(teamChannel || generalChannel) ? (
         <>
-          <H2>Chats</H2>
+          <H2 style={{ marginTop: 0 }}>Chats</H2>
           <Row style={{ marginBottom: 10 }}>
             {teamChannel ? <Chip label={`Équipe ${myTeam?.name ?? ''}`} active={tab === 'team'} onPress={() => setTab('team')} color={myTeam?.color} /> : null}
             {generalChannel ? <Chip label="Général (tout le monde)" active={tab === 'general' || !teamChannel} onPress={() => setTab('general')} /> : null}
@@ -196,8 +200,20 @@ export default function CourseDetail() {
           {tab === 'team' && teamChannel ? <Chat key={teamChannel.id} channelId={teamChannel.id} pseudos={pseudos} /> : null}
           {(tab === 'general' || !teamChannel) && generalChannel ? <Chat key={generalChannel.id} channelId={generalChannel.id} pseudos={pseudos} /> : null}
         </>
-      ) : !meMember ? (c.status !== 'inscriptions' ? <Empty>Les chats sont réservés aux coureurs de la course.</Empty> : null)
-        : c.status === 'inscriptions' ? (
+      ) : !meMember && c.status !== 'inscriptions' ? (
+        <>
+          {/* spectateur : les coureurs à droite, et une invitation à jouer à la place du chat */}
+          <H2 style={{ marginTop: 0 }}>Les coureurs</H2>
+          {runnersList}
+          {!ended ? (
+            <View style={st.soon}>
+              <Text style={rs.name}>Envie d'en être ?</Text>
+              <P dim style={{ marginTop: 4, marginBottom: 10 }}>Tu regardes cette course en spectateur : son chat est réservé à ses coureurs. Prends un dossard dans une course ouverte, les équipes sont tirées au départ.</P>
+              <Button label="Trouver une course" color={C.accent} onPress={() => router.navigate('/courses')} />
+            </View>
+          ) : null}
+        </>
+      ) : c.status === 'inscriptions' && meMember ? (
           <View style={{ marginTop: 0 }}>
             <H2 style={{ marginTop: 0 }}>Chats</H2>
             <View style={st.soon}><P dim>Le chat de ton équipe et le chat général s'ouvrent au départ, quand les équipes sont tirées. En attendant, fais tourner la course : plus on est, plus c'est drôle.</P></View>
