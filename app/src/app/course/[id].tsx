@@ -12,7 +12,7 @@ import { useAuth } from '../../lib/auth';
 import { type Challenge, type Team, useLoad, useRunsRealtime } from '../../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, STATUS_LABEL, timeLeft } from '../../lib/format';
 import { rpc, supabase } from '../../lib/supabase';
-import { C, F, FS, wide } from '../../lib/theme';
+import { C, F, FS, R, wide } from '../../lib/theme';
 import { universe } from '../../lib/universes';
 
 type Member = { challenge_id: string; team_id: string | null; user_id: string; pseudo: string; avatar_url: string | null; total_m: number; runs_count: number };
@@ -72,7 +72,7 @@ export default function CourseDetail() {
         <Badge label={STATUS_LABEL[c.status]} color={c.status === 'en_cours' ? C.khaki : c.status === 'inscriptions' ? C.khaki : C.panel2} />
       </Row>
       <Title>{courseName(c)}</Title>
-      <P dim>
+      <P dim style={{ marginBottom: 18 }}>
         {c.team_size} contre {c.team_size}{c.nb_teams > 2 ? `, ${c.nb_teams} équipes` : ''}, {c.duration_days} jours. Du {dateTime(c.starts_at)} au {dateTime(new Date(new Date(c.ends_at).getTime() - 60000).toISOString())}.
       </P>
 
@@ -87,24 +87,50 @@ export default function CourseDetail() {
         </Card>
       ) : null}
 
-      {c.status === 'inscriptions' ? (
-        <Card color={C.khaki}>
-          <BigNumber value={`${members.length}/${c.team_size * c.nb_teams}`} unit="joueurs" size={50} />
-          <P dim>Départ {dateTime(c.starts_at)}. Tirage au sort des équipes au départ. 6 joueurs minimum (2 équipes de 3), sinon la course est annulée.</P>
-          <View style={{ marginTop: 10, gap: 4 }}>
-            {members.map((m) => <Row key={m.user_id}><RunnerLink id={m.user_id} pseudo={m.pseudo} />{m.user_id === me ? <P dim> (toi)</P> : null}</Row>)}
-          </View>
-          {meMember && c.mode !== 'mission_divine' ? (
-            <Button label="Quitter la course" confirm="Quitter ? Appuie encore" variant="ghost" color={C.dim} small style={{ marginTop: 12, alignSelf: 'flex-start' }}
-              onPress={async () => { await rpc('leave_challenge', { p_challenge_id: c.id }); router.navigate('/'); }} />
-          ) : null}
-          {!meMember && c.mode !== 'mission_divine' ? (
-            <Button label="Rejoindre" style={{ marginTop: 12 }} onPress={async () => { await rpc('join_challenge', { p_challenge_id: c.id }); reload(); }} />
-          ) : null}
-        </Card>
-      ) : null}
-
       <Columns left={<>
+      {/* inscriptions (retour Geoffrey 01/12 : la page était bancale) : même carte à bandeau orange que les sorties */}
+      {c.status === 'inscriptions' ? (() => {
+        const places = c.team_size * c.nb_teams;
+        const min = c.team_size * 2;
+        const pct = Math.min(100, Math.round((members.length / places) * 100));
+        const d = new Date(c.starts_at);
+        return (
+          <View>
+          <H2 style={{ marginTop: 0 }}>Les inscriptions</H2>
+          <View style={st.card}>
+            <View style={st.band}>
+              <Text style={st.bandDay}>DÉPART {d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}</Text>
+              <Text style={st.bandHour}>{d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })}</Text>
+            </View>
+            <View style={{ padding: 16, gap: 6 }}>
+              <BigNumber value={`${members.length}/${places}`} unit="coureurs inscrits" size={50} />
+              <View style={st.gauge}><View style={[st.gaugeFill, { width: `${pct}%` }]} /></View>
+              <P dim>{members.length >= min
+                ? 'Assez de monde pour partir. Les équipes sont tirées au départ, équilibrées selon les km de chacun.'
+                : `Encore ${min - members.length} coureur${min - members.length > 1 ? 's' : ''} pour lancer la course (${min} minimum), sinon elle est annulée. Les équipes sont tirées au départ, équilibrées selon les km de chacun.`}</P>
+              <View style={{ marginTop: 6 }}>
+                {members.map((m) => (
+                  <View key={m.user_id} style={[rs.row, m.user_id === me && rs.rowMe]}>
+                    <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : C.panel2} ink={m.user_id === me ? C.cream : C.text} />
+                    <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                      <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rs.name} />
+                      {m.user_id === me ? <Text style={rs.tag}>toi</Text> : null}
+                    </View>
+                  </View>
+                ))}
+              </View>
+              {meMember && c.mode !== 'mission_divine' ? (
+                <Button label="Quitter la course" confirm="Quitter ? Appuie encore" variant="ghost" color={C.dim} small style={{ marginTop: 8, alignSelf: 'flex-start' }}
+                  onPress={async () => { await rpc('leave_challenge', { p_challenge_id: c.id }); router.navigate('/'); }} />
+              ) : null}
+              {!meMember && c.mode !== 'mission_divine' ? (
+                <Button label="Prendre un dossard" color={C.accent} style={{ marginTop: 8 }} onPress={async () => { await rpc('join_challenge', { p_challenge_id: c.id }); reload(); }} />
+              ) : null}
+            </View>
+          </View>
+          </View>
+        );
+      })() : null}
       {c.status !== 'inscriptions' && scores.length > 0 ? (
         <>
           {myScore ? (
@@ -171,7 +197,12 @@ export default function CourseDetail() {
           {(tab === 'general' || !teamChannel) && generalChannel ? <Chat key={generalChannel.id} channelId={generalChannel.id} pseudos={pseudos} /> : null}
         </>
       ) : !meMember ? (c.status !== 'inscriptions' ? <Empty>Les chats sont réservés aux coureurs de la course.</Empty> : null)
-        : c.status === 'inscriptions' ? <Empty>Les chats s'ouvrent au départ de la course.</Empty> : null}
+        : c.status === 'inscriptions' ? (
+          <View style={{ marginTop: 0 }}>
+            <H2 style={{ marginTop: 0 }}>Chats</H2>
+            <View style={st.soon}><P dim>Le chat de ton équipe et le chat général s'ouvrent au départ, quand les équipes sont tirées. En attendant, fais tourner la course : plus on est, plus c'est drôle.</P></View>
+          </View>
+        ) : null}
       </>} />
 
       {isAdmin ? (
@@ -193,6 +224,13 @@ export default function CourseDetail() {
 }
 
 const st = StyleSheet.create({
+  card: { backgroundColor: C.panel, borderRadius: R.card, overflow: 'hidden', marginBottom: 14 },
+  band: { backgroundColor: C.accent, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
+  bandDay: { flex: 1, fontFamily: F.display, fontWeight: '900', fontSize: FS.btn, color: C.cream, letterSpacing: 0.4, ...wide(115) },
+  bandHour: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.cream, ...wide(120) },
+  gauge: { height: 10, borderRadius: R.pill, backgroundColor: C.line, overflow: 'hidden', marginVertical: 4 },
+  gaugeFill: { height: 10, borderRadius: R.pill, backgroundColor: C.accent },
+  soon: { backgroundColor: C.panel, borderRadius: R.card, padding: 16 },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line },
   memberKm: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.text, ...wide(115) },
 });

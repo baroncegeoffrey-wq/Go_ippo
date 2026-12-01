@@ -398,3 +398,4 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Actions du capitaine en petits liens sous le nom (Nommer capitaine, Retirer avec confirmation) : plus de boutons qui se chevauchent sur téléphone.
 - Audit fait en local avec les vraies données du compte jury gourou (lues en base), écran ordi et téléphone. À noter : aucun compte jury n'est inscrit à une course en cours, donc la page d'une course est vide pour le jury.
 - Démo : « La course du jury » (3 contre 3, semaine du 30/11) avec jury.coureur dans Les Comètes, 2 runs par coureur depuis lundi et quelques messages (supabase/seed/course_jury.sql). Page course : coureurs au même format de lignes, fin affichée « dim. 6 déc., 23:59 ».
+- Page d'une course en inscriptions refaite : carte à bandeau orange (jour et heure de départ), jauge des inscrits, liste au format commun, chats annoncés à droite. Avant, la carte prenait toute la largeur et le texte des chats flottait dessous.
