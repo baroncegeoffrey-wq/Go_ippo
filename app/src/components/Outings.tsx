@@ -59,7 +59,7 @@ export function Outings({ captain }: { captain: boolean }) {
   );
 }
 
-function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reload: () => void }) {
+function OutingCard({ o, captain, reload, compact }: { o: Outing; captain: boolean; reload: () => void; compact?: boolean }) {
   const [err, setErr] = useState<string | null>(null);
   const answer = async (a: 'oui' | 'non') => { setErr(null); try { await rpc('answer_outing', { p_outing_id: o.id, p_answer: a }); reload(); } catch (e) { setErr(errMsg(e)); } };
   return (
@@ -71,16 +71,23 @@ function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reloa
       <View style={{ padding: 16, gap: 8 }}>
         <Text style={s.title}>{o.title}</Text>
         <P>Rendez-vous : {o.meeting_place}{o.city ? `, ${o.city}` : ''}</P>
-        <Row style={{ gap: 6 }}>
+        {/* version accueil : l'essentiel (distance, allure, « personne ne reste derrière ») ; le reste dans l'onglet Actu */}
+        {compact ? (
+          <Row style={{ gap: 6 }}>
+            {o.distance_m || o.pace ? <Badge label={`${o.distance_m ? `${km(o.distance_m, 0)} km, ` : ''}${PACE[o.pace].toLowerCase()}`} /> : null}
+            {o.audience && o.audience !== 'tous' ? <Badge label={AUDIENCE[o.audience]} color={C.accent} /> : null}
+            {o.pace === 'tranquille' ? <Badge label="Personne ne reste derrière" color={C.khaki} /> : null}
+          </Row>
+        ) : <Row style={{ gap: 6 }}>
           {o.distance_m ? <Badge label={`${km(o.distance_m, 0)} km`} /> : null}
           <Badge label={PACE[o.pace]} />
           {o.audience && o.audience !== 'tous' ? <Badge label={AUDIENCE[o.audience]} color={C.accent} /> : null}
           {o.family ? <Badge label="Familles et poussettes bienvenues" color={C.khaki} /> : null}
           {o.pace === 'tranquille' ? <Badge label="Personne ne reste derrière" color={C.khaki} /> : null}
-        </Row>
-        {o.notes ? <Serif size={17}>« {o.notes} »</Serif> : null}
+        </Row>}
+        {o.notes && !compact ? <Serif size={17}>« {o.notes} »</Serif> : null}
         <P dim>
-          {o.yes.length === 0 ? 'Personne pour l\'instant.' : `${o.yes.length} vien${o.yes.length > 1 ? 'nent' : 't'} : ${o.yes.map((y) => y.pseudo).join(', ')}`}
+          {o.yes.length === 0 ? 'Personne pour l\'instant.' : `${o.yes.length} vien${o.yes.length > 1 ? 'nent' : 't'} : ${(compact && o.yes.length > 4 ? o.yes.slice(0, 3) : o.yes).map((y) => y.pseudo).join(', ')}${compact && o.yes.length > 4 ? ` et ${o.yes.length - 3} autres` : ''}`}
           {o.no_count ? `. ${o.no_count} pas cette fois.` : ''}
         </P>
         {/* répondre : en bas de la carte, à portée de pouce ; la réponse choisie est pleine */}
@@ -205,10 +212,10 @@ export function NextOuting() {
   const next = (data ?? []).filter((o) => o.upcoming && o.status === 'prevue').sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
   if (!next) return null;
   return (
-    <View style={{ marginTop: 28 }}>
+    <View style={{ marginBottom: 6 }}>
       <H2 style={{ marginTop: 0, marginBottom: 4 }}>Prochaine sortie du club</H2>
-      <P dim style={{ marginBottom: 10 }}>Pour courir ensemble en vrai. Tu viens ?</P>
-      <OutingCard o={next} captain={false} reload={reload} />
+      <P dim style={{ marginBottom: 10 }}>Pour courir ensemble en vrai, à ton rythme. Les détails sont dans l'onglet Actu du club.</P>
+      <OutingCard o={next} captain={false} reload={reload} compact />
     </View>
   );
 }
