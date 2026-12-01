@@ -9,7 +9,7 @@ import { useLoad } from '../lib/data';
 import { km } from '../lib/format';
 import { rpc } from '../lib/supabase';
 import { C, F, FS, R, wide } from '../lib/theme';
-import { Icon, P } from './ui';
+import { Icon, P, ScrollList } from './ui';
 import Svg, { Path } from 'react-native-svg';
 
 type InboxItem = { id: string; kind: 'club' | 'equipe' | 'general'; title: string; challenge_id: string | null; last_text: string | null; last_pseudo: string | null; last_at: string | null; unread: number };
@@ -55,11 +55,12 @@ export function ClubFeed({ me }: { me?: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   if (!data) return null;
   return (
-    <View style={{ marginBottom: 22 }}>
-      <Text style={s.kicker}>Ça court dans le club</Text>
+    <View style={{ marginBottom: 26 }}>
+      <Text style={s.h}>Ça court dans le club</Text>
+      <Text style={s.sub}>Les runs des 14 derniers jours. Un pouce pour dire bravo.</Text>
       {data.length === 0 ? <P dim>Personne n'a couru ces 14 derniers jours. Montre l'exemple !</P> : null}
-      {data.slice(0, 8).map((r) => (
-        <View key={r.id} style={s.row}>
+      <ScrollList items={data} keyOf={(r) => r.id} rows={5} rowH={68} render={(r) => (
+        <View style={s.row}>
           <View style={{ flex: 1 }}>
             <Text style={s.title}><Text style={{ fontWeight: '800' }}>{r.pseudo}</Text> a couru {km(r.distance_m)} km</Text>
             <Text style={s.last}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
@@ -79,7 +80,7 @@ export function ClubFeed({ me }: { me?: string }) {
             </Pressable>
           )}
         </View>
-      ))}
+      )} />
     </View>
   );
 }
@@ -105,8 +106,10 @@ export function Streak() {
 }
 
 const s = StyleSheet.create({
+  h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(110) },
+  sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.line, minHeight: 56 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingRight: 6, borderTopWidth: 1, borderTopColor: C.line, minHeight: 68 },
   tag: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.accent, textTransform: 'uppercase', letterSpacing: 0.4 },
   title: { fontFamily: F.body, fontWeight: '600', fontSize: FS.md, color: C.text },
   last: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 2 },

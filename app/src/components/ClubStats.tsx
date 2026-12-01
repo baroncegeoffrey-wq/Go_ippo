@@ -8,7 +8,7 @@ import { km } from '../lib/format';
 import { rpc } from '../lib/supabase';
 import { C, F, FS, R, wide } from '../lib/theme';
 import { RunnerLink } from './SocialSettings';
-import { Mono } from './ui';
+import { ScrollList } from './ui';
 
 type Line = { id: string; city: string | null; members_count: number; km_30d: number; wins: number; missions: number; is_mine: boolean; my_city: string | null };
 type MemberStat = { user_id: string; pseudo: string; role: 'gourou' | 'disciple'; km30_m: number; runs30: number; last_run_at: string | null };
@@ -29,9 +29,21 @@ function rankOf(list: Line[], id: string) {
   return me ? list.filter((l) => l.km_30d > me.km_30d).length + 1 : null;
 }
 
+/** Rond avec l'initiale : donne un visage aux listes */
+export function Avatar({ pseudo, color = C.panel, ink = C.text }: { pseudo: string; color?: string; ink?: string }) {
+  return (
+    <View style={[s.av, { backgroundColor: color }]}>
+      <Text style={[s.avT, { color: ink }]}>{(pseudo.trim()[0] ?? '?').toUpperCase()}</Text>
+    </View>
+  );
+}
+
+const ord = (n: number) => `${n}${n === 1 ? 'er' : 'e'}`;
+
+/** Les chiffres du club, mis en page comme la page profil (retour Geoffrey 01/12) */
 export function ClubStatsHeader({ secteId, members, city: chosenCity }: { secteId: string; members: number; city?: string | null }) {
   const ranking = useLoad(() => rpc<Line[]>('secte_ranking'));
-  const totals = useLoad(() => rpc<{ secte_id: string; total_m: number }[]>('club_totals'));
+  const totals = useLoad(() => rpc<{ secte_id: string; total_m: number }[]>('club_alltime_km'));
   const all = ranking.data ?? [];
   const mine = all.find((l) => l.id === secteId);
   const total = totals.data?.find((t) => t.secte_id === secteId)?.total_m ?? null;
@@ -40,27 +52,21 @@ export function ClubStatsHeader({ secteId, members, city: chosenCity }: { secteI
   const rCity = city ? rankOf(all.filter((l) => l.id === secteId || l.city === city), secteId) : null;
   const rFrance = rankOf(all, secteId);
   const losses = mine ? Math.max(0, mine.missions - mine.wins) : 0;
-  const cells: [string, string][] = [
-    [mine ? String(mine.km_30d) : '…', 'km en 30 jours'],
-    [total != null ? String(Math.round(total / 1000)) : '…', 'km depuis la création'],
-    [String(members), members > 1 ? 'membres' : 'membre'],
-    [mine ? `${mine.wins}/${losses}` : '…', 'défis gagnés / perdus'],
-  ];
   return (
-    <View style={{ marginBottom: 22 }}>
-      <View style={s.grid}>
-        {cells.map(([n, l]) => (
-          <View key={l} style={s.cell}>
-            <Text style={s.n}>{n}</Text>
-            <Text style={s.l}>{l}</Text>
-          </View>
-        ))}
+    <View style={{ marginBottom: 26 }}>
+      <View style={s.totals} accessibilityLabel="Les chiffres du club">
+        <View style={s.total}><Text style={s.totalN}>{mine ? mine.km_30d.toLocaleString('fr-FR') : '…'}</Text><Text style={s.totalL}>km en 30 jours</Text></View>
+        <View style={[s.total, s.sep]}><Text style={[s.totalN, { color: C.accent }]}>{total != null ? Math.round(total / 1000).toLocaleString('fr-FR') : '…'}</Text><Text style={s.totalL}>km au total</Text></View>
+        <View style={[s.total, s.rowTop]}><Text style={s.totalN}>{members}</Text><Text style={s.totalL}>{members > 1 ? 'membres' : 'membre'}</Text></View>
+        <View style={[s.total, s.sep, s.rowTop]}>
+          <Text style={s.totalN}>{rCity ? ord(rCity) : rFrance ? ord(rFrance) : '…'}</Text>
+          <Text style={s.totalL}>{rCity && city ? `club de ${city}` : 'club en France'}{rCity && rFrance ? `, ${ord(rFrance)} en France` : ''}</Text>
+        </View>
       </View>
-      {rFrance ? (
-        <Text style={s.rank}>
-          {rCity && city ? `${rCity}${rCity === 1 ? 'er' : 'e'} club de ${city}, ` : ''}{rFrance}{rFrance === 1 ? 'er' : 'e'} en France sur les km des 30 derniers jours.
-        </Text>
-      ) : null}
+      <View style={s.palm}>
+        <View style={[s.palmCell, { backgroundColor: C.accent }]}><Text style={s.palmN}>{mine ? mine.wins : '…'}</Text><Text style={s.palmL}>défi{mine && mine.wins > 1 ? 's' : ''} gagné{mine && mine.wins > 1 ? 's' : ''}</Text></View>
+        <View style={s.palmCell}><Text style={s.palmN}>{mine ? losses : '…'}</Text><Text style={s.palmL}>défi{losses > 1 ? 's' : ''} perdu{losses > 1 ? 's' : ''}</Text></View>
+      </View>
     </View>
   );
 }
@@ -69,28 +75,24 @@ export function MemberBoard({ me }: { me?: string }) {
   const { data, error } = useLoad(() => rpc<MemberStat[]>('club_member_stats'));
   if (error || !data || data.length === 0) return null; // fonction pas encore appliquée : on n'affiche rien
   const list = [...data].sort((a, b) => b.km30_m - a.km30_m || a.pseudo.localeCompare(b.pseudo, 'fr'));
-  const ranks = list.map((m) => list.filter((x) => x.km30_m > m.km30_m).length + 1);
-  const myIdx = list.findIndex((m) => m.user_id === me);
-  const top = list.slice(0, 10);
+  const ranks = new Map(list.map((m) => [m.user_id, list.filter((x) => x.km30_m > m.km30_m).length + 1]));
+  const mine = list.find((m) => m.user_id === me);
   return (
-    <View style={{ marginBottom: 22 }}>
-      <Text style={s.kicker}>Classement du club, 30 derniers jours</Text>
-      {top.map((m, i) => <BoardRow key={m.user_id} m={m} rank={ranks[i]} me={m.user_id === me} />)}
-      {myIdx >= 10 ? (
-        <>
-          <Mono style={{ marginVertical: 6 }}>…</Mono>
-          <BoardRow m={list[myIdx]} rank={ranks[myIdx]} me />
-        </>
-      ) : null}
-      <Mono style={{ marginTop: 8, fontWeight: '500' }}>Les km comptent, l'allure non. Classement pour le fun.</Mono>
+    <View style={{ marginBottom: 26 }}>
+      <Text style={s.h}>Classement du club</Text>
+      <Text style={s.sub}>Sur 30 jours. Les km comptent, l'allure non.{mine ? ` Tu es ${ord(ranks.get(mine.user_id)!)} sur ${list.length}.` : ''}</Text>
+      <ScrollList items={list} keyOf={(m) => m.user_id} rows={5} rowH={60}
+        render={(m) => <BoardRow m={m} rank={ranks.get(m.user_id)!} me={m.user_id === me} />} />
     </View>
   );
 }
 
 function BoardRow({ m, rank, me }: { m: MemberStat; rank: number; me: boolean }) {
+  const podium = rank <= 3;
   return (
     <View style={[s.row, me && s.rowMe]}>
-      <Text style={s.rk} numberOfLines={1}>{rank}</Text>
+      <Text style={[s.rk, !podium && { color: C.dim }]} numberOfLines={1}>{rank}</Text>
+      <Avatar pseudo={m.pseudo} color={me ? C.accent : podium ? C.dark : C.panel} ink={me || podium ? C.cream : C.text} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
           <RunnerLink id={m.user_id} pseudo={m.pseudo} style={s.name} />
@@ -99,24 +101,33 @@ function BoardRow({ m, rank, me }: { m: MemberStat; rank: number; me: boolean })
         </View>
         <Text style={s.meta}>{sinceLabel(m.last_run_at)}</Text>
       </View>
-      <Text style={s.km}>{km(m.km30_m)} km</Text>
+      <Text style={s.km}>{km(m.km30_m)}<Text style={s.kmU}> km</Text></Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { flexGrow: 1, flexBasis: '45%', backgroundColor: C.dark, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16 },
-  n: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, color: C.cream, ...wide(125) },
-  l: { fontFamily: F.body, fontWeight: '700', fontSize: FS.xs, color: C.dimOnDark, marginTop: 2 },
-  rank: { fontFamily: F.serif, fontSize: FS.md, color: C.accent, marginTop: 10 },
-  kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 6 },
-  rowMe: { backgroundColor: C.panel, paddingHorizontal: 8, borderRadius: R.sq },
-  rk: { width: 44, fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.accent, ...wide(110) },
+  totals: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 2, borderTopColor: C.text, borderBottomWidth: 1, borderBottomColor: C.line },
+  total: { width: '50%', paddingVertical: 14 },
+  rowTop: { borderTopWidth: 1, borderTopColor: C.line },
+  sep: { paddingLeft: 14, borderLeftWidth: 1, borderLeftColor: C.line },
+  totalN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, letterSpacing: -1, color: C.text, ...wide(120) },
+  totalL: { fontFamily: F.body, fontWeight: '500', fontSize: FS.btn, color: C.dim, marginTop: 2 },
+  palm: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  palmCell: { flex: 1, backgroundColor: C.dark, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16 },
+  palmN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, lineHeight: 42, letterSpacing: -1.5, color: C.white, ...wide(125) },
+  palmL: { fontFamily: F.body, fontWeight: '700', fontSize: FS.btn, color: C.white, marginTop: 2 },
+  h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(110) },
+  sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8, paddingRight: 8 },
+  rowMe: { backgroundColor: C.panel, marginHorizontal: -8, paddingHorizontal: 8, borderRadius: R.sq, borderTopColor: 'transparent' },
+  rk: { width: 30, textAlign: 'center', fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent },
+  av: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  avT: { fontFamily: F.display, fontWeight: '900', fontSize: FS.sm },
   name: { fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text },
   tag: { fontFamily: F.serif, fontSize: FS.md, color: C.accent },
-  cap: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.khaki },
+  cap: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.khaki, letterSpacing: 0.4 },
   meta: { fontFamily: F.body, fontSize: FS.xs, color: C.dim, marginTop: 2 },
-  km: { fontFamily: F.body, fontWeight: '800', fontSize: FS.sm, color: C.text },
+  km: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.text },
+  kmU: { fontFamily: F.body, fontWeight: '600', fontSize: FS.xs, color: C.dim },
 });

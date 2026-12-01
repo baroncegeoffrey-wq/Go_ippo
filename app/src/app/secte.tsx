@@ -12,7 +12,7 @@ import { Chat } from '../components/Chat';
 import { CityOutings, Outings } from '../components/Outings';
 import { ClubFeed } from '../components/Social';
 import { SecteRanking } from '../components/SecteRanking';
-import { ClubStatsHeader, MemberBoard } from '../components/ClubStats';
+import { Avatar, ClubStatsHeader, MemberBoard } from '../components/ClubStats';
 import { ClubSettings } from './secte-reglages';
 import { StartPicker, useStart } from '../components/StartPicker';
 import {
@@ -232,7 +232,8 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
     .sort((a, b) => (a.user_id === me ? -1 : b.user_id === me ? 1 : a.pseudo.localeCompare(b.pseudo, 'fr')));
   const [err, setErr] = useState<string | null>(null);
   const [dq, setDq] = useState('');
-  const shownDisciples = disciples.filter((m) => !dq.trim() || normName(m.pseudo).includes(normName(dq)));
+  // une seule liste : capitaines d'abord, puis toi, puis de A à Z
+  const shownMembers = [...gourous, ...disciples].filter((m) => !dq.trim() || normName(m.pseudo).includes(normName(dq)));
   const act = async (fn: string, args: Record<string, unknown>) => {
     setErr(null);
     try { await rpc(fn, args); } catch (e) { setErr(errMsg(e)); }
@@ -265,9 +266,11 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
       </View>
       {tab === 'membres' ? (<>
         <TabIntro>Qui court dans le club, qui est en forme ce mois-ci, et le rang du club face aux autres.</TabIntro>
-        <ClubStatsHeader secteId={s.secte.id} members={s.members.length} city={clubCities.data?.get(s.secte.id) ?? null} />
-        <MemberBoard me={me} />
-        <ClubFeed me={me} />
+        {/* mis en page comme le profil (retour Geoffrey 01/12) : chiffres + classement à gauche, fil et membres à droite, listes de 5 qui défilent */}
+        <Columns left={<>
+          <ClubStatsHeader secteId={s.secte.id} members={s.members.length} city={clubCities.data?.get(s.secte.id) ?? null} />
+          <MemberBoard me={me} />
+        </>} right={<>
         {gourou ? (
           <>
             <H2>Veulent entrer <Text style={{ color: C.accent }}>{pending.length || ''}</Text></H2>
@@ -287,43 +290,33 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
             )} />
           </>
         ) : null}
-
-        <H2>{gourous.length > 1 ? 'Capitaines' : 'Capitaine'} <Text style={{ color: C.dim }}>{gourous.length}/3</Text></H2>
-        {gourous.map((m) => (
-          <View key={m.user_id} style={st.member}>
-            <Row style={{ flexGrow: 1, flexShrink: 1, minWidth: 150, gap: 6, alignItems: 'baseline' }}>
-              <RunnerLink id={m.user_id} pseudo={m.pseudo} style={st.memberName} />
-              {m.user_id === me ? <Text style={st.tag}>toi</Text> : null}
-            </Row>
-            {gourou && gourous.length > 1 ? (
-              <TextLink label={m.user_id === me ? 'Redevenir membre' : 'Rendre membre'} color={C.dim}
-                onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: false })} />
-            ) : null}
-          </View>
-        ))}
-        {gourou && gourous.length < 3 && disciples.length > 0 ? (
-          <P dim style={{ marginTop: 8 }}>Tu peux nommer jusqu'à 3 capitaines : ils gèrent le club avec toi.</P>
-        ) : null}
-        {err ? <ErrorText>{err}</ErrorText> : null}
-
-        <H2>Membres <Text style={{ color: C.dim }}>{disciples.length}</Text></H2>
-        {disciples.length === 0 ? <Serif color={C.dim}>Pas encore de membre.</Serif> : null}
-        {disciples.length > 5 ? <SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /> : null}
-        {dq && shownDisciples.length === 0 ? <P dim>Aucun membre avec ce nom.</P> : null}
-        <ScrollList key={dq} items={shownDisciples} keyOf={(m) => m.user_id} rows={10} rowH={56} render={(m) => (
-          <View style={st.member}>
-            <Row style={{ flexGrow: 1, flexShrink: 1, minWidth: 150, gap: 6, alignItems: 'baseline' }}>
-              <RunnerLink id={m.user_id} pseudo={m.pseudo} style={st.memberName} />
-              {m.user_id === me ? <Text style={st.tag}>toi</Text> : null}
-            </Row>
-            {gourou ? (
-              <Row style={{ gap: 14 }}>
-                {gourous.length < 3 ? <TextLink label="Nommer capitaine" onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: true })} /> : null}
-                <Button label="Retirer" confirm="Retirer ?" small variant="ghost" color={C.danger} onPress={() => act('remove_secte_member', { p_user_id: m.user_id })} />
+          <ClubFeed me={me} />
+          <Text style={st.h}>Les {s.members.length} membres</Text>
+          <Text style={st.sub}>{gourous.length > 1 ? `${gourous.length} capitaines gèrent le club` : 'Le capitaine gère le club'}{gourou && gourous.length < 3 ? ' (jusqu\'à 3 : nomme-les ici)' : ''}.</Text>
+          {s.members.length > 5 ? <SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /> : null}
+          {dq && shownMembers.length === 0 ? <P dim>Aucun membre avec ce nom.</P> : null}
+          <ScrollList key={dq} items={shownMembers} keyOf={(m) => m.user_id} rows={5} rowH={60} render={(m) => (
+            <View style={st.member}>
+              <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : m.role === 'gourou' ? C.dark : C.panel} ink={m.user_id === me || m.role === 'gourou' ? C.cream : C.text} />
+              <Row style={{ flex: 1, minWidth: 0, gap: 6, alignItems: 'baseline' }}>
+                <RunnerLink id={m.user_id} pseudo={m.pseudo} style={st.memberName} />
+                {m.user_id === me ? <Text style={st.tag}>toi</Text> : null}
+                {m.role === 'gourou' ? <Text style={st.capTag}>CAPITAINE</Text> : null}
               </Row>
-            ) : null}
-          </View>
-        )} />
+              {gourou && m.role === 'gourou' && gourous.length > 1 ? (
+                <TextLink label={m.user_id === me ? 'Redevenir membre' : 'Rendre membre'} color={C.dim}
+                  onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: false })} />
+              ) : null}
+              {gourou && m.role !== 'gourou' ? (
+                <Row style={{ gap: 14 }}>
+                  {gourous.length < 3 ? <TextLink label="Capitaine" onPress={() => act('set_gourou', { p_user_id: m.user_id, p_gourou: true })} /> : null}
+                  <Button label="Retirer" confirm="Retirer ?" small variant="ghost" color={C.danger} onPress={() => act('remove_secte_member', { p_user_id: m.user_id })} />
+                </Row>
+              ) : null}
+            </View>
+          )} />
+          {err ? <ErrorText>{err}</ErrorText> : null}
+        </>} />
       </>) : null}
       {tab === 'courses' ? (<>
         <TabIntro>Les défis entre clubs : ton club contre un autre sur une semaine, le plus de km cumulés gagne.</TabIntro>
@@ -547,7 +540,10 @@ const st = StyleSheet.create({
   req: { backgroundColor: C.panel, borderRadius: R.card, padding: 16, gap: 12, marginBottom: 12 },
   reqName: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   two: { flexDirection: 'row', gap: 8 },
-  member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, borderBottomWidth: 1, borderBottomColor: C.line, flexWrap: 'wrap', paddingVertical: 6 },
+  member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8, paddingRight: 8 },
+  capTag: { fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, color: C.khaki, letterSpacing: 0.4 },
+  h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, marginTop: 8, ...wide(110) },
+  sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
   memberName: { fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text },
   tag: { fontFamily: F.serif, fontWeight: '400', fontSize: FS.md, color: C.accent },
   explain: { borderRadius: R.card, padding: 20, gap: 10, marginTop: 28, marginBottom: 12 },
