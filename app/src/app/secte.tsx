@@ -12,7 +12,7 @@ import { Chat } from '../components/Chat';
 import { CityOutings, Outings } from '../components/Outings';
 import { ClubFeed } from '../components/Social';
 import { SecteRanking } from '../components/SecteRanking';
-import { Avatar, ClubStatsHeader } from '../components/ClubStats';
+import { Avatar, ClubStatsHeader, rowStyles as rowSt } from '../components/ClubStats';
 import { ClubSettings } from './secte-reglages';
 import { StartPicker, useStart } from '../components/StartPicker';
 import {
@@ -289,15 +289,13 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         <Columns ratio={1} left={<ClubFeed me={me} />} right={<>
           <Text style={[st.h, { marginTop: 0 }]}>Les {s.members.length} membres</Text>
           <Text style={st.sub}>{gourous.length > 1 ? `${gourous.length} capitaines gèrent le club` : 'Le capitaine gère le club'}{gourou && gourous.length < 3 ? ' (jusqu\'à 3 : nomme-les ici)' : ''}.</Text>
-          {s.members.length > 5 ? <SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /> : null}
-          {dq && shownMembers.length === 0 ? <P dim>Aucun membre avec ce nom.</P> : null}
           <ScrollList key={dq} items={shownMembers} keyOf={(m) => m.user_id} rows={5} rowH={60} render={(m) => (
-            <View style={st.member}>
+            <View style={rowSt.row}>
               <Avatar pseudo={m.pseudo} color={m.user_id === me ? C.accent : m.role === 'gourou' ? C.dark : C.panel} ink={m.user_id === me || m.role === 'gourou' ? C.cream : C.text} />
               <Row style={{ flex: 1, minWidth: 0, gap: 6, alignItems: 'baseline' }}>
-                <RunnerLink id={m.user_id} pseudo={m.pseudo} style={st.memberName} />
-                {m.user_id === me ? <Text style={st.tag}>toi</Text> : null}
-                {m.role === 'gourou' ? <Text style={st.capTag}>CAPITAINE</Text> : null}
+                <RunnerLink id={m.user_id} pseudo={m.pseudo} style={rowSt.name} />
+                {m.user_id === me ? <Text style={rowSt.tag}>toi</Text> : null}
+                {m.role === 'gourou' ? <Text style={rowSt.cap}>CAPITAINE</Text> : null}
               </Row>
               {gourou && m.role === 'gourou' && gourous.length > 1 ? (
                 <TextLink label={m.user_id === me ? 'Redevenir membre' : 'Rendre membre'} color={C.dim}
@@ -311,6 +309,8 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
               ) : null}
             </View>
           )} />
+          {dq && shownMembers.length === 0 ? <P dim>Aucun membre avec ce nom.</P> : null}
+          {s.members.length > 5 ? <View style={{ marginTop: 10 }}><SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /></View> : null}
           {err ? <ErrorText>{err}</ErrorText> : null}
         </>} />
       </>) : null}

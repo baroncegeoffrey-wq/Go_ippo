@@ -9,6 +9,7 @@ import { useLoad } from '../lib/data';
 import { km } from '../lib/format';
 import { rpc } from '../lib/supabase';
 import { C, F, FS, R, wide } from '../lib/theme';
+import { Avatar, rowStyles as rs } from './ClubStats';
 import { Icon, P, ScrollList } from './ui';
 import Svg, { Path } from 'react-native-svg';
 
@@ -59,16 +60,18 @@ export function ClubFeed({ me }: { me?: string }) {
       <Text style={s.h}>Ça court dans le club</Text>
       <Text style={s.sub}>Les runs des 14 derniers jours. Un pouce pour dire bravo.</Text>
       {data.length === 0 ? <P dim>Personne n'a couru ces 14 derniers jours. Montre l'exemple !</P> : null}
-      <ScrollList items={data} keyOf={(r) => r.id} rows={5} rowH={68} render={(r) => (
-        <View style={s.row}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.title}><Text style={{ fontWeight: '800' }}>{r.pseudo}</Text> a couru {km(r.distance_m)} km</Text>
-            <Text style={s.last}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
+      {/* mêmes lignes que les membres et le classement (retour Geoffrey 01/12 : tout harmoniser) */}
+      <ScrollList items={data} keyOf={(r) => r.id} rows={5} rowH={60} render={(r) => (
+        <View style={rs.row}>
+          <Avatar pseudo={r.pseudo} color={r.user_id === me ? C.accent : C.panel} ink={r.user_id === me ? C.cream : C.text} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={rs.name} numberOfLines={1}>{r.pseudo} <Text style={s.ran}>a couru {km(r.distance_m)} km</Text></Text>
+            <Text style={rs.meta} numberOfLines={1}>{new Date(r.started_at).toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' })}{r.district || r.city ? `, ${r.district ?? r.city}` : ''}</Text>
           </View>
           {r.user_id === me ? (
             r.cheers ? (
               <View style={s.cheer} accessibilityLabel={`${r.cheers} bravo${r.cheers > 1 ? 's' : ''}`}>
-                <Thumb on size={20} /><Text style={[s.cheerN, { color: C.dim }]}>{r.cheers}</Text>
+                <Thumb on size={24} /><Text style={[s.cheerN, { color: C.dim }]}>{r.cheers}</Text>
               </View>
             ) : null
           ) : (
@@ -106,6 +109,7 @@ export function Streak() {
 }
 
 const s = StyleSheet.create({
+  ran: { fontFamily: F.body, fontWeight: '500', color: C.text },
   h: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(110) },
   sub: { fontFamily: F.body, fontSize: FS.sm, color: C.dim, marginTop: 4, marginBottom: 10 },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 },
