@@ -1,7 +1,8 @@
 // Sorties en vrai d'un run club : le capitaine propose une date et un lieu, chaque membre répond « Je viens » ou
 // « Pas cette fois ». Rien d'obligatoire : on peut jouer toute l'année sans jamais venir (c'est le principe du club).
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLoad } from '../lib/data';
 import { km, parisMidnightIn } from '../lib/format';
 import { errMsg, rpc } from '../lib/supabase';
@@ -180,6 +181,7 @@ const s = StyleSheet.create({
   title: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(115) },
   two: { flexDirection: 'row', gap: 10, marginTop: 6 },
   answered: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6 },
+  mineRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10, minHeight: 56 },
   past: { borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10 },
   pastTitle: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.text },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
@@ -199,6 +201,28 @@ export function NextOuting() {
     <View style={{ marginTop: 28 }}>
       <Text style={s.kicker}>Prochaine sortie du club</Text>
       <OutingCard o={next} captain={false} reload={reload} />
+    </View>
+  );
+}
+
+/** Accueil : les sorties où j'ai dit « Je viens », sauf la toute prochaine (déjà montrée en grand) */
+export function MyNextOutings() {
+  const { data } = useLoad(() => rpc<Outing[]>('my_club_outings'));
+  const up = (data ?? []).filter((o) => o.upcoming && o.status === 'prevue').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const mine = up.filter((o) => o.my_answer === 'oui' && o.id !== up[0]?.id);
+  if (mine.length === 0) return null;
+  return (
+    <View style={{ marginBottom: 8 }}>
+      <H2>Mes prochaines sorties</H2>
+      {mine.map((o) => (
+        <Pressable key={o.id} accessibilityRole="button" onPress={() => router.navigate('/secte?onglet=actu' as never)} style={s.mineRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.pastTitle}>{o.title}</Text>
+            <P dim>{dayLabel(o.starts_at)}, {hourLabel(o.starts_at)}, {o.meeting_place}</P>
+          </View>
+          <Badge label="Tu viens" color={C.khaki} />
+        </Pressable>
+      ))}
     </View>
   );
 }

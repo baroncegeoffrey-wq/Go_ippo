@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { Bars } from '../components/Charts';
 import { HealthCard } from '../components/HealthSync';
 import { StartSteps } from '../components/StartSteps';
-import { NextOuting } from '../components/Outings';
+import { MyNextOutings, NextOuting } from '../components/Outings';
+import { Notifs } from '../components/Notifs';
 import { Inbox, Streak } from '../components/Social';
 import { RaceProgress, Scoreboard, type TeamScore } from '../components/Scoreboard';
 import { supabase } from '../lib/supabase';
@@ -68,9 +69,12 @@ export default function Home() {
     <Screen>
       <View style={s.header}>
         <Text style={s.logo}>GO IPPO</Text>
-        <Pressable accessibilityLabel="Mon profil" onPress={() => me && router.push(`/profil/${me}`)} style={s.avatar}>
-          <Text style={s.avatarText}>{pseudo.charAt(0).toUpperCase() || '?'}</Text>
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', zIndex: 20 }}>
+          <Notifs />
+          <Pressable accessibilityLabel="Mon profil" onPress={() => me && router.push(`/profil/${me}`)} style={s.avatar}>
+            <Text style={s.avatarText}>{pseudo.charAt(0).toUpperCase() || '?'}</Text>
+          </Pressable>
+        </View>
       </View>
 
       {!loading && data ? (
@@ -132,6 +136,8 @@ export default function Home() {
         <HealthCard onSynced={reload} />
         <Inbox />
 
+        {/* mes sorties acceptées à côté des courses en attente (retour Max 01/12) ; un clic ouvre l'onglet Actu du club */}
+        {data?.my?.secte ? <MyNextOutings /> : null}
         {waiting.length > 0 ? <H2>En attente de départ</H2> : null}
         {waiting.length > 0 ? <P dim style={{ marginBottom: 10 }}>Tu es inscrit : au départ, on fait des équipes équilibrées, forts et débutants mélangés.</P> : null}
         {waiting.map(({ challenge: c, players, places }) => (
@@ -158,7 +164,7 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 22 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 22, zIndex: 20 },
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   avatar: { width: 44, height: 44, borderRadius: R.round, backgroundColor: C.khaki, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: C.cream, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },

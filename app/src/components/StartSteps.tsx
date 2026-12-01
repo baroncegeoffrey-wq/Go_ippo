@@ -10,9 +10,11 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getHealthStatus, HEALTH_SUPPORTED, requestHealthAccess } from '../health';
 import { C, F, FS, R, wide } from '../lib/theme';
-import { Button, Icon } from './ui';
+import { useAuth } from '../lib/auth';
+import { rpc } from '../lib/supabase';
+import { Button, Icon, Input } from './ui';
 
-type Step = { n: number; title: string; text: string; done: boolean; cta?: string; go?: () => void; alt?: { label: string; go: () => void } };
+type Step = { n: number; city?: boolean; title: string; text: string; done: boolean; cta?: string; go?: () => void; alt?: { label: string; go: () => void } };
 const HIDE_KEY = 'kk.startSteps.hidden';
 
 export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean; hasCourse: boolean; hasSecte: boolean }) {
@@ -25,7 +27,16 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
     getHealthStatus().then((s) => setHealthReady(s === 'pret')).catch(() => {});
   }, []);
 
+  // Étape « Ta ville » (retour Max 01/12 : on dit « près de chez toi » sans jamais demander la ville).
+  // Affichée seulement quand la base a la colonne home_city (fichier supabase/a-appliquer/ appliqué).
+  const { profile, refreshProfile } = useAuth();
+  const cityStep = !!profile && 'home_city' in profile;
+  const [cityTxt, setCityTxt] = useState('');
   const steps: Step[] = [
+    ...(cityStep ? [{
+      n: 0, city: true, title: 'Ta ville', done: !!profile?.home_city,
+      text: 'Pour te montrer les clubs, les sorties et le classement près de chez toi. Juste la ville, jamais ton adresse. Tu pourras la changer.',
+    }] : []),
     {
       n: 1, title: 'Connecte ton téléphone', done: hasRuns || healthReady,
       text: HEALTH_SUPPORTED
@@ -48,6 +59,7 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
       alt: { label: 'Voir qui court en ce moment', go: () => router.navigate('/courses') },
     },
   ];
+  const total = steps.length;
   const left = steps.filter((s) => !s.done).length;
   // les 3 étapes faites : le bloc disparaît tout seul
   if (hidden !== false || left === 0) return null;
@@ -55,9 +67,9 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
   const hide = () => { setHidden(true); AsyncStorage.setItem(HIDE_KEY, '1').catch(() => {}); };
 
   return (
-    <View style={s.box} accessibilityLabel={`Pour commencer, ${3 - left} étape sur 3 faite`}>
+    <View style={s.box} accessibilityLabel={`Pour commencer, ${total - left} étape sur ${total} faite`}>
       <View style={s.head}>
-        <Text style={s.title}>TON PREMIER PAS <Text style={s.count}>{3 - left}/3</Text></Text>
+        <Text style={s.title}>TON PREMIER PAS <Text style={s.count}>{total - left}/{total}</Text></Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Masquer ce bloc" onPress={hide} hitSlop={10} style={s.close}>
           <Icon name="close" size={18} color={C.dimOnDark} />
         </Pressable>
@@ -68,7 +80,7 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
           <Pressable key={st.n} accessibilityRole="button" accessibilityLabel={`${st.title}${st.done ? ', fait' : ''}`}
             onPress={st.done || current ? undefined : () => setPick(st.n)} style={[s.step, current && s.stepOn]}>
             <View style={[s.num, st.done && { backgroundColor: C.khaki, borderColor: C.khaki }, current && { backgroundColor: C.accent, borderColor: C.accent }]}>
-              {st.done ? <Icon name="check" size={16} color={C.cream} /> : <Text style={[s.numText, current && { color: C.cream }]}>{st.n}</Text>}
+              {st.done ? <Icon name="check" size={16} color={C.cream} /> : <Text style={[s.numText, current && { color: C.cream }]}>{steps.indexOf(st) + 1}</Text>}
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[s.stepTitle, st.done && { color: C.dimOnDark }]}>
@@ -76,6 +88,14 @@ export function StartSteps({ hasRuns, hasCourse, hasSecte }: { hasRuns: boolean;
               </Text>
               {st.done ? <Text style={s.doneText}>FAIT</Text> : null}
               {current ? <Text style={s.stepText}>{st.text}</Text> : null}
+              {current && st.city ? (
+                <View style={{ marginTop: 12 }}>
+                  <Input value={cityTxt} onChangeText={setCityTxt} placeholder="Ex : Gentilly, Paris, Lyon" autoCapitalize="words"
+                    accessibilityLabel="Ta ville" style={{ backgroundColor: C.cream, color: C.ink }} />
+                  <Button label="C'est ma ville" color={C.accent} small style={{ alignSelf: 'flex-start' }} disabled={cityTxt.trim().length < 2}
+                    onPress={async () => { await rpc('set_home_city', { p_city: cityTxt.trim() }); await refreshProfile(); }} />
+                </View>
+              ) : null}
               {current && st.cta && st.go ? <Button label={st.cta} color={C.accent} small style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={st.go} /> : null}
               {current && st.alt ? <Text style={s.cta} onPress={st.alt.go} accessibilityRole="link">{st.alt.label}</Text> : null}
             </View>

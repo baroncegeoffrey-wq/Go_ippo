@@ -32,6 +32,8 @@ export default function Compte() {
           await refreshProfile(); setSaved(true);
         }} />
 
+      {profile && 'home_city' in profile ? <HomeCity current={profile.home_city ?? null} onSaved={refreshProfile} /> : null}
+
       {profile ? <SocialSettings myId={profile.id} /> : null}
 
       <H2>Affichage</H2>
@@ -47,11 +49,68 @@ export default function Compte() {
       <P dim>Un bug, un truc pas clair, une idée : ça arrive directement chez nous.</P>
       <Button label="Donner mon avis" color={C.accent} style={{ alignSelf: 'flex-start', marginTop: 10 }} onPress={() => router.push('/avis')} />
 
+      {profile ? <MyData myId={profile.id} onDeleted={signOut} /> : null}
+
       {isAdmin ? <Admin onRunAdded={() => {}} /> : null}
 
       <View style={{ height: 28 }} />
       <Button label="Se déconnecter" confirm="Te déconnecter ?" variant="ghost" color={C.danger} style={{ alignSelf: 'flex-start' }} onPress={signOut} />
     </Screen>
+  );
+}
+
+/** Ville de rattachement : tes km comptent pour elle, et on te montre ses clubs et ses sorties */
+function HomeCity({ current, onSaved }: { current: string | null; onSaved: () => Promise<void> }) {
+  const [city, setCity] = useState(current ?? '');
+  return (
+    <>
+      <H2>Ma ville</H2>
+      <P dim style={{ marginBottom: 8 }}>Juste la ville, jamais ton adresse. En vacances ou en déplacement, change-la le temps du séjour.</P>
+      <Input label="Ville" value={city} onChangeText={setCity} placeholder="Ex : Gentilly" autoCapitalize="words" />
+      <Button label="Enregistrer" small variant="ghost" style={{ alignSelf: 'flex-start' }} disabled={city.trim().length < 2 || city.trim() === current}
+        onPress={async () => { await rpc('set_home_city', { p_city: city.trim() }); await onSaved(); }} />
+    </>
+  );
+}
+
+/**
+ * RGPD (retour Max 01/12) : récupérer ses données et supprimer son compte.
+ * L'export est assemblé ici à partir des fonctions existantes (rien de nouveau en base).
+ * La suppression appelle delete_my_account (supabase/a-appliquer/) : tant qu'elle n'est pas en base, on le dit.
+ */
+function MyData({ myId, onDeleted }: { myId: string; onDeleted: () => Promise<void> }) {
+  const [done, setDone] = useState<string | null>(null);
+  async function exportAll() {
+    const safe = async (fn: string, args?: Record<string, unknown>) => { try { return await rpc(fn, args); } catch { return null; } };
+    const [profil, runs, club, sorties, messages] = await Promise.all([
+      safe('get_profile', { p_user: myId }), safe('my_runs'), safe('my_secte'), safe('my_club_outings'), safe('my_inbox'),
+    ]);
+    const data = { exporte_le: new Date().toISOString(), profil, runs, club, sorties, conversations: messages };
+    const json = JSON.stringify(data, null, 2);
+    if (Platform.OS !== 'web') throw new Error('Export disponible sur le site pour l\'instant (go-ippo.netlify.app)');
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `go-ippo-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    setDone('Fichier téléchargé.');
+  }
+  async function remove() {
+    try { await rpc('delete_my_account'); } catch (e) {
+      const m = (e as Error).message;
+      if (/could not find|does not exist|schema cache/i.test(m)) throw new Error('Suppression bientôt disponible. En attendant, demande-la via « Donner mon avis » : on s\'en occupe sous 30 jours.');
+      throw e;
+    }
+    await onDeleted();
+  }
+  return (
+    <>
+      <H2>Mes données</H2>
+      <P dim>Tout ce que Go Ippo garde sur toi (profil, runs, club, sorties, conversations), dans un fichier.</P>
+      <Button label="Télécharger mes données" small variant="ghost" style={{ alignSelf: 'flex-start', marginTop: 10 }} onPress={exportAll} />
+      {done ? <Mono style={{ marginTop: 6 }}>{done.toUpperCase()}</Mono> : null}
+      <P dim style={{ marginTop: 16 }}>Supprimer ton compte efface ton profil, tes runs et tes réponses. Tes messages restent, sans ton nom. Capitaine d'un club avec des membres ? Nomme d'abord un autre capitaine.</P>
+      <Button label="Supprimer mon compte" confirm="Tout effacer ? Appuie encore" small variant="ghost" color={C.danger} style={{ alignSelf: 'flex-start', marginTop: 10 }} onPress={remove} />
+    </>
   );
 }
 

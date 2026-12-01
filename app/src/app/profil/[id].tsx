@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { Bars } from '../../components/Charts';
 import { BackButton, Badge, Button, Card, Columns, Empty, ErrorText, H2, IconButton, KhakiPanel, Loading, Mono, P, Row, Screen, Serif, Tabs } from '../../components/ui';
 import { useLoad } from '../../lib/data';
+import type { Outing } from '../../components/Outings';
 import { duration, km, pace, parisWall } from '../../lib/format';
 import { rpc } from '../../lib/supabase';
 import { C, F, FS, R, wide } from '../../lib/theme';
@@ -94,12 +95,13 @@ export default function ProfilPage() {
       {!p.is_me ? <BackButton /> : null}
       <View style={[s.head, !p.is_me && { paddingTop: 12 }]}>
         <View style={{ flex: 1, minWidth: 0 }}>
+          {/* le nom en premier, le club en sous-titre (retour Max 01/12 : même ordre que les autres pages) */}
+          <Text style={[s.name, { fontSize: nameSize, lineHeight: nameSize }]}>{p.pseudo.toUpperCase()}</Text>
           {p.secte ? (
             <Pressable accessibilityRole="link" onPress={() => (p.is_me ? router.navigate('/secte') : router.push(`/secte/${p.secte!.id}`))}>
-              <Serif color={C.accent} style={{ textDecorationLine: 'underline' }}>{role}</Serif>
+              <Serif color={C.accent} style={{ textDecorationLine: 'underline', marginTop: 6 }}>{role}</Serif>
             </Pressable>
-          ) : <Serif color={C.accent}>{role}</Serif>}
-          <Text style={[s.name, { fontSize: nameSize, lineHeight: nameSize }]}>{p.pseudo.toUpperCase()}</Text>
+          ) : <Serif color={C.accent} style={{ marginTop: 6 }}>{role}</Serif>}
           <Mono style={{ marginTop: 6, fontWeight: '500' }}>{p.followers_count} abonné{p.followers_count > 1 ? 's' : ''}, {p.following_count} suivi{p.following_count > 1 ? 's' : ''}{p.visibility === 'secret' ? ', profil secret' : ''}</Mono>
         </View>
         {p.is_me ? <IconButton icon="settings" label="Réglages" onPress={() => router.navigate('/compte')} /> : null}
@@ -147,7 +149,9 @@ export default function ProfilPage() {
             <View style={{ flex: 1 }}><Text style={s.paceN}>{km(d.longest_m ?? 0)}</Text><Mono style={s.paceL}>km plus long</Mono></View>
           </KhakiPanel>
         </>} right={<>
-          <View style={s.runsHead}>
+          {p.is_me && p.secte ? <MyOutings top={width >= 980} /> : null}
+          {/* grand écran : plus d'espace au-dessus, la colonne s'aligne sur le nom et les stats (retour Max 01/12) */}
+          <View style={[s.runsHead, width >= 980 && !(p.is_me && p.secte) && { marginTop: 0 }]}>
             <H2 style={{ marginTop: 0, marginBottom: 0 }}>Derniers runs</H2>
           </View>
           {p.runs?.length === 0 ? <Empty>{p.is_me ? 'Lance-toi : ton premier run apparaîtra ici.' : 'Pas encore de run.'}</Empty> : null}
@@ -164,6 +168,25 @@ export default function ProfilPage() {
         </>} />
       ) : null}
     </Screen>
+  );
+}
+
+/** Mes prochaines sorties (celles où j'ai dit « Je viens ») : retour Max 01/12, sans devoir fouiller le club */
+function MyOutings({ top }: { top: boolean }) {
+  const { data } = useLoad(() => rpc<Outing[]>('my_club_outings'));
+  const mine = (data ?? []).filter((o) => o.upcoming && o.status === 'prevue' && o.my_answer === 'oui')
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  return (
+    <View style={{ marginTop: top ? 0 : 26 }}>
+      <H2 style={{ marginTop: 0 }}>Mes prochaines sorties</H2>
+      {mine.length === 0 ? <P dim>Aucune pour l'instant. Les sorties de ton club sont dans l'onglet Actu.</P> : null}
+      {mine.map((o) => (
+        <Card key={o.id} onPress={() => router.navigate('/secte?onglet=actu' as never)}>
+          <Text style={{ fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.text }}>{o.title}</Text>
+          <P dim>{new Date(o.starts_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}, {o.meeting_place}</P>
+        </Card>
+      ))}
+    </View>
   );
 }
 
