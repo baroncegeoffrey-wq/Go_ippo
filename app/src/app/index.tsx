@@ -118,7 +118,7 @@ export default function Home() {
               {/* @ts-expect-error dataSet existe sur le web */}
               <Pressable dataSet={{ kk: 'card' }} accessibilityRole="button" accessibilityLabel={`Ouvrir ${courseName(c)}`} onPress={() => router.push(`/course/${c.id}`)} style={s.card}>
                 <View style={s.band}>
-                  <Text style={s.bandDay} numberOfLines={1}>{team ? team.name.toUpperCase() : 'EN COURS'}, FIN DANS {timeLeft(c.ends_at).toUpperCase()}</Text>
+                  <Text style={s.bandDay} numberOfLines={1}>FIN DANS {timeLeft(c.ends_at).toUpperCase()}</Text>
                   {mine ? <Text style={s.bandKm}>{km(mine.total_m)} km</Text> : null}
                 </View>
                 <View style={{ padding: 16 }}>

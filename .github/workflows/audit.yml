@@ -1,0 +1,42 @@
+# Audit visuel page par page sur la base de PRÉPROD : chaque compte jury, téléphone et ordinateur.
+# Les captures et les notes sont poussées sur la branche `audit-resultats` (pour les relire sans télécharger d'artefact).
+# Déclenché à la main, ou par un push sur la branche `audit`.
+name: Audit visuel
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit]
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: app } }
+    env:
+      # Base de préprod : URL et clé publishable (publiques, elles finissent dans le site)
+      EXPO_PUBLIC_SUPABASE_URL: https://uscchgrbobwcuqealzkk.supabase.co
+      EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_bMN-cfoIxYaQSkEc_s8nzg_j6Bsi0gI
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Construire et servir le site
+        run: |
+          npx expo export -p web --output-dir dist
+          npx --yes serve -s dist -l 4321 &
+          sleep 5
+      - run: npx playwright test -c playwright.audit.config.ts
+        continue-on-error: true
+      - name: Pousser les captures sur la branche audit-resultats
+        run: |
+          cd audit-shots
+          git init -q -b audit-resultats
+          git config user.name "audit-bot"; git config user.email "audit-bot@users.noreply.github.com"
+          git add -A && git commit -qm "Audit ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audit-resultats

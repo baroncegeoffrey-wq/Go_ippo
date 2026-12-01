@@ -9,11 +9,11 @@ Toute la base Supabase : tables, sécurité, logique du jeu, temps réel. Le fro
 ## Tâches
 
 ### J1
-- [ ] Lier le projet Supabase au repo (CLI, `supabase/migrations/`)
+- [x] Lier le projet Supabase au repo (`supabase/migrations/`, jouées par le connecteur Supabase : 29 fichiers, préprod puis prod)
 - [x] Migration : tables de `02-modele-donnees.md` (`profiles` à la place de `users`), contraintes uniques, index
 - [x] Trigger : création d'un `profiles` à l'inscription
 - [x] RLS : un user lit son profil, les profils des joueurs de ses défis, les salons de son équipe + le salon général
-- [ ] Remplir `.env.example` (URL + clé anon) et prévenir dans `journal.md`
+- [x] Remplir `.env.example` (URL + clé anon) et prévenir dans `journal.md`
 
 ### J2
 - [x] RPC `create_challenge`, `join_challenge`, `leave_challenge`, `get_current_challenge`
@@ -24,15 +24,15 @@ Toute la base Supabase : tables, sécurité, logique du jeu, temps réel. Le fro
 - [x] Mode démo : `start_challenge_now`, `end_challenge_now` (admin uniquement)
 
 ### J3
-- [ ] Realtime activé sur `runs` et `messages`
+- [x] Realtime activé sur `runs` et `messages`
 - [x] Message auto `type = "run"` dans le salon d'équipe à chaque run accepté
 - [x] Bucket `chat-media` + règles d'accès
 - [x] Tâches planifiées : lancement lundi 00:00, clôture dimanche 23:59 (Europe/Paris)
-- [ ] Données de démo : un défi en cours, 2 équipes de 3, des runs (script `supabase/seed.sql`)
+- [x] Données de démo : un défi en cours, 2 équipes de 3, des runs (script `supabase/seed.sql`)
 
 ### J4
-- [ ] Correctifs remontés dans `journal.md`
-- [ ] Tester les RLS avec 2 comptes différents
+- [x] Correctifs remontés dans `journal.md`
+- [x] Tester les RLS avec 2 comptes différents (tests d'intégration + tests SQL, voir `docs/06-tests.md`)
 
 ## Terminé quand
 

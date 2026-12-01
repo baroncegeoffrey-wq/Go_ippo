@@ -1,6 +1,6 @@
 // Visuels de secte, DA Piste : chaque secte a son tartan (bandes en biais) dans un ton terreux.
 import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { C, F, FS, R, wide } from '../lib/theme';
 import { UNIVERSES, universe, type Universe } from '../lib/universes';
 import { Serif } from './ui';
@@ -12,13 +12,23 @@ export function Thermal({ u }: { u: Universe }) {
 }
 
 /** Bannière de la secte : tartan pleine largeur, devise en serif, nom géant */
+/** Initiale d'un club sans l'article : « Les Moines » → M (audit 01/12) */
+export function clubInitial(name: string) {
+  const n = name.trim().replace(/^(les|la|le|l['’])\s*/i, '');
+  return ((n || name.trim())[0] ?? '?').toUpperCase();
+}
+
 export function SecteBanner({ name, color, description, right, action, compact }: { name: string; color: string; description?: string | null; right?: string; action?: ReactNode; compact?: boolean }) {
   const u = universe(color);
+  const { width } = useWindowDimensions();
+  // le plus long mot du nom doit tenir sur une ligne : « FRACTIONNÉ » se coupait en deux sur téléphone (audit 01/12)
+  const longest = Math.max(...name.toUpperCase().split(/\s+/).map((w) => w.length), 1);
+  const nameSize = Math.max(28, Math.min(FS.hero, Math.floor((Math.min(width, 1100) - 88 - (action ? 56 : 0)) / (longest * 0.86))));
   // version compacte pour ton club (retour Geoffrey 01/12 : le grand bandeau prenait un tiers de l'écran à chaque onglet)
   if (compact) return (
     <View style={[s.compact, { backgroundColor: u.deep }]}>
       <Thermal u={u} />
-      <View style={s.mono}><Text style={[s.monoT, { color: u.deep }]}>{(name.trim()[0] ?? '?').toUpperCase()}</Text></View>
+      <View style={s.mono}><Text style={[s.monoT, { color: u.deep }]}>{clubInitial(name)}</Text></View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={s.cName} numberOfLines={2}>{name}</Text>
         <Text style={s.cMeta} numberOfLines={2}>{description ? `${description} ` : ''}{right ? `${description ? '· ' : ''}${right}` : ''}</Text>
@@ -32,7 +42,7 @@ export function SecteBanner({ name, color, description, right, action, compact }
       <Text style={s.label}>{right ?? u.code}</Text>
       <View style={action ? { paddingRight: 56 } : undefined}>
         {description ? <Serif size={22} color={C.cream}>{description}</Serif> : null}
-        <Text style={s.name}>{name}</Text>
+        <Text style={[s.name, { fontSize: nameSize, lineHeight: Math.round(nameSize * 0.92), letterSpacing: nameSize < FS.hero ? -1.2 : -2.2 }]}>{name}</Text>
       </View>
       {action ? <View style={{ position: 'absolute', right: 16, bottom: 16 }}>{action}</View> : null}
     </View>
@@ -50,7 +60,7 @@ export function UniversePicker({ value, onChange }: { value: string; onChange: (
           <Pressable key={u.color} dataSet={{ kk: 'card' }} onPress={() => onChange(u.color)} accessibilityLabel={u.name} accessibilityState={{ selected: on }}
             style={[s.card, { backgroundColor: u.deep }, on && s.cardOn]}>
             <Thermal u={u} />
-            <Text style={s.cardLabel}>{u.name.toUpperCase()}</Text>
+            <Text style={[s.cardLabel, u.name.length > 8 && { fontSize: 10, letterSpacing: -0.2 }]} numberOfLines={1}>{u.name.toUpperCase()}</Text>
             {on ? <View style={s.check}><Text style={s.checkText}>CHOISIE</Text></View> : null}
           </Pressable>
         );

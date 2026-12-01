@@ -160,7 +160,10 @@ export default function ProfilPage() {
             <View key={r.started_at} style={s.run}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.runDay} numberOfLines={1}>{dayLabel(r.started_at)}{r.district ? `, ${r.district}` : ''}</Text>
-                <Text style={s.runMeta}>{duration(r.duration_s)}{p.is_me ? `, ${pace(r.distance_m, r.duration_s).replace(' /km', ' au km')}` : ''}</Text>
+                {/* la durée des autres n'est pas partagée (la base renvoie 0) : on n'affiche plus « 0:00 » (audit 01/12) */}
+                {p.is_me || r.duration_s > 0 ? (
+                  <Text style={s.runMeta}>{duration(r.duration_s)}{p.is_me ? `, ${pace(r.distance_m, r.duration_s).replace(' /km', ' au km')}` : ''}</Text>
+                ) : null}
               </View>
               <Text style={s.runKm}>{km(r.distance_m)}<Text style={s.runU}> km</Text></Text>
             </View>

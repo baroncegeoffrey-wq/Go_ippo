@@ -17,30 +17,30 @@ Inspiration manga *100m* (Hyakuemu), sans reprendre ses persos ni ses visuels :
 ## Tâches
 
 ### J1
-- [ ] Init Expo (TypeScript, Expo Router), build de dev Android
-- [ ] Client Supabase (`app/src/lib/supabase.ts`) avec `.env`
-- [ ] Navigation : 4 onglets (Accueil, Équipe, Général, Compte)
-- [ ] Thème : couleurs, typo, composants de base (bouton, carte, barre de progression)
+- [x] Init Expo (TypeScript, Expo Router), build de dev Android
+- [x] Client Supabase (`app/src/lib/supabase.ts`) avec `.env`
+- [x] Navigation : 4 onglets (Accueil, Équipe, Général, Compte)
+- [x] Thème : couleurs, typo, composants de base (bouton, carte, barre de progression)
 
 ### J2
-- [ ] E1 Connexion / inscription
-- [ ] E3 Accueil sans défi (défis publics, créer, code d'invitation)
-- [ ] E5 Créer un défi + partage du lien
-- [ ] E4 Salle d'attente
-- [ ] E7 Accueil défi en cours (scores en temps réel, compte à rebours, bouton "Synchroniser")
-- [ ] E2 Connecte ta montre : l'écran seulement, le bouton appelle `requestHealthAccess()` du chantier Santé
+- [x] E1 Connexion / inscription
+- [x] E3 Accueil sans défi (défis publics, créer, code d'invitation)
+- [x] E5 Créer un défi + partage du lien
+- [x] E4 Salle d'attente
+- [x] E7 Accueil défi en cours (scores en temps réel, compte à rebours, bouton "Synchroniser")
+- [x] E2 Connecte ta montre : l'écran seulement, le bouton appelle `requestHealthAccess()` du chantier Santé
 
 ### J3
-- [ ] E8 Équipe (classement interne)
-- [ ] E9 Chat d'équipe : texte + photo, message auto `type = "run"` stylé à part
-- [ ] E10 Chat général : texte
-- [ ] E11 Compte (`my_stats`, liste des runs, déconnexion)
-- [ ] E12 Fin de défi
-- [ ] Boutons du mode démo, visibles uniquement pour les admins
+- [x] E8 Équipe (classement interne)
+- [x] E9 Chat d'équipe : texte + photo, message auto `type = "run"` stylé à part
+- [x] E10 Chat général : texte
+- [x] E11 Compte (`my_stats`, liste des runs, déconnexion)
+- [x] E12 Fin de défi
+- [x] Boutons du mode démo, visibles uniquement pour les admins
 
 ### J4
-- [ ] Finitions DA, états vides, chargements, erreurs
-- [ ] Build APK pour la démo
+- [x] Finitions DA, états vides, chargements, erreurs
+- [x] Build APK pour la démo
 
 ## Terminé quand
 

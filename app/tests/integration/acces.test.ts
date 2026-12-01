@@ -70,9 +70,12 @@ describe.skipIf(!url || !key || !email || !password)('coureur connecté (jury.co
     expect(error?.code).toBe('42501');
   });
   it('ne peut pas écrire un run en direct (seulement par sync_runs)', async () => {
+    // un run crédible (5 km en 30 min) : sinon le contrôle de vraisemblance (trigger) refuse avant la RLS
+    // et on ne teste plus la règle d'accès (test du 01/12 : P0001 au lieu de 42501)
+    const end = Date.now() - 10 * 60000;
     const { error } = await db.from('runs').insert({
-      user_id: me, source: 'gpx', external_id: 'triche', started_at: new Date().toISOString(),
-      ended_at: new Date().toISOString(), duration_s: 60, distance_m: 42000,
+      user_id: me, source: 'gpx', external_id: 'triche', started_at: new Date(end - 30 * 60000).toISOString(),
+      ended_at: new Date(end).toISOString(), duration_s: 1800, distance_m: 5000,
     });
     expect(error?.code).toBe('42501'); // refus RLS, pas une autre erreur
   });

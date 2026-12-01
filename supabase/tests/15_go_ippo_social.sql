@@ -51,9 +51,11 @@ begin
   j := my_inbox();
   r := array_append(r, case when ((j -> 0) ->> 'unread')::int = 0 then 'OK    | Lu : plus de non-lus' else 'ÉCHEC | non-lus' end);
   perform set_config('request.jwt.claim.sub', u_autre::text, true);
-  begin perform mark_channel_read((select id from channels where type = 'secte' and secte_id = (select secte_id from secte_members where user_id = u_cap)));
-    r := array_append(r, 'ÉCHEC | marque lu le chat d''un autre club');
-  exception when others then r := array_append(r, 'OK    | Un autre club ne touche pas à ce chat'); end;
+  -- depuis l'audit du 01/12, la fonction ne fait rien (au lieu d'échouer) sur un salon qu'on ne lit pas
+  perform mark_channel_read((select id from channels where type = 'secte' and secte_id = (select secte_id from secte_members where user_id = u_cap)));
+  r := array_append(r, case when not exists (select 1 from channel_reads where user_id = u_autre
+      and channel_id = (select id from channels where type = 'secte' and secte_id = (select secte_id from secte_members where user_id = u_cap)))
+    then 'OK    | Un autre club ne touche pas à ce chat' else 'ÉCHEC | marque lu le chat d''un autre club' end);
 
   -- 4. effort, série, total
   perform set_config('request.jwt.claim.sub', u_seul::text, true);
