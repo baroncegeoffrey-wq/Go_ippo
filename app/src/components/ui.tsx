@@ -25,11 +25,11 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   );
 }
 
-/** Barre du haut : KILL KM à gauche, petite étiquette à droite */
+/** Barre du haut : GO IPPO à gauche, petite étiquette à droite */
 export function TopBar({ left, right }: { left?: string; right?: string }) {
   return (
     <View style={s.topbar}>
-      <Text style={s.logo}>KILL KM</Text>
+      <Text style={s.logo}>GO IPPO</Text>
       <Text style={[s.label, { textAlign: 'right', flexShrink: 1 }]} numberOfLines={1}>{right ?? left ?? ''}</Text>
     </View>
   );
@@ -157,7 +157,7 @@ const TONES: Record<Tone, { solid: boolean; bg: string; fg: string }> = {
   accent: { solid: true, bg: C.accent, fg: C.cream },
   secondary: { solid: false, bg: 'transparent', fg: C.text },
   danger: { solid: false, bg: 'transparent', fg: C.danger },
-  onDark: { solid: true, bg: C.cream, fg: C.text },
+  onDark: { solid: true, bg: C.cream, fg: C.ink },
 };
 
 /** Bouton pilule qui gère seul le chargement et affiche l'erreur */

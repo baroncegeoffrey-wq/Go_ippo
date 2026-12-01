@@ -1,10 +1,10 @@
-# CLAUDE.md · Kill KM
+# CLAUDE.md · Go Ippo
 
 Ce fichier est lu par toutes les sessions Claude du projet. Il donne le contexte commun et les règles du jeu.
 
 ## Le projet en 3 lignes
 
-Kill KM (version run club) : on rejoint un club près de chez soi, chacun court de son côté et les km s'additionnent pour le club, on fait connaissance dans le chat, et le capitaine propose des sorties pour courir ensemble en vrai. Les runs sont lus depuis Health Connect (Android). Même base Supabase que la version `kill-km` (branche `piste`) : **ajouts seulement, on ne casse rien de l'existant**. Les anciens noms restent dans le code (`sectes`, `gourou`, `disciple`) : seuls les textes affichés disent club, capitaine, membre.
+Go Ippo (version run club de Kill KM) : on rejoint un club près de chez soi, chacun court de son côté et les km s'additionnent pour le club, on fait connaissance dans le chat, et le capitaine propose des sorties pour courir ensemble en vrai. Les runs sont lus depuis Health Connect (Android). Même base Supabase que la version `kill-km` (branche `piste`) : **ajouts seulement, on ne casse rien de l'existant**. Les anciens noms restent dans le code (`sectes`, `gourou`, `disciple`) : seuls les textes affichés disent club, capitaine, membre.
 
 **Démo day Alegria : mercredi 2 décembre 2026.** Ce qui est attendu et où le trouver : `README.md`.
 
@@ -50,7 +50,7 @@ Kill KM (version run club) : on rejoint un club près de chez soi, chacun court 
 
 ## Git
 
-- `main` = le site en ligne (site Netlify du repo `kill-km-club`, à créer). **Chaque merge dans `main` coûte 15 crédits Netlify sur 300 par mois** (plan gratuit, site mis en pause si on tombe à 0).
+- `main` = le site en ligne (https://go-ippo.netlify.app). **Chaque merge dans `main` coûte 15 crédits Netlify sur 300 par mois** (plan gratuit, site mis en pause si on tombe à 0).
 - `dev` = la branche de travail de tous les jours. On commit et on pousse sur `dev` autant qu'on veut : la pull request `dev` → `main` donne une **prévisualisation gratuite** (deploy preview Netlify).
 - On teste sur la prévisualisation (tests SQL + passage navigateur), puis on merge dans `main` **une fois par lot**, jamais pour un petit correctif isolé.
 - Plus tard : une branche par chantier (`back`, `front`, `sante`) qui part de `dev`.

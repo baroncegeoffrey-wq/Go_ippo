@@ -11,8 +11,10 @@ type Follows = { visibility: 'public' | 'secret'; requests: Mini[]; followers: M
 
 export function RunnerLink({ id, pseudo, style }: { id: string; pseudo: string; style?: object }) {
   return (
-    <Pressable onPress={() => router.push(`/profil/${id}`)}>
-      <Text style={[{ color: C.text, fontWeight: '800', fontSize: FS.sm, textDecorationLine: 'underline', textDecorationColor: C.accent }, style]}>{pseudo}</Text>
+    // nom cliquable sans soulignement (retour de Geoffrey 30/11 : le soulignement rouge faisait faute d'orthographe) ;
+    // même police que le texte autour, on sait qu'il est cliquable parce qu'il réagit au toucher
+    <Pressable accessibilityRole="link" accessibilityLabel={`Voir le profil de ${pseudo}`} onPress={() => router.push(`/profil/${id}`)} hitSlop={8}>
+      {({ pressed }) => <Text style={[{ fontFamily: F.body, color: C.text, fontWeight: '700', fontSize: FS.md, opacity: pressed ? 0.5 : 1 }, style]}>{pseudo}</Text>}
     </Pressable>
   );
 }

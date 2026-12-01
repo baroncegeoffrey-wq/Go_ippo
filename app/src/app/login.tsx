@@ -1,36 +1,68 @@
-import { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { Button, Chip, Input, Mono, Row, Serif, TextLink } from '../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/supabase';
-import { RunnerTrack } from '../components/RunnerTrack';
 import { C, F, FS, R, THERMAL_BG, wide as wideFont } from '../lib/theme';
 
 // Connexion Google : affichée seulement une fois activée (Google Cloud + Supabase), sur le web.
 const GOOGLE = Platform.OS === 'web' && process.env.EXPO_PUBLIC_GOOGLE === '1';
 
+// Page d'entrée (retour des tests du 30/11 : « je ne savais pas où cliquer »).
+// 1 écran = 1 choix : d'abord la vidéo et un seul gros bouton, puis le principe en 3 étapes, puis le formulaire.
+// Vidéos (Pexels, libres de droit) servies par le site web seulement (app/public/media) : l'appli Android garde le tartan.
+const WEB = Platform.OS === 'web';
+
+/** Vidéo du web (balise <video>) : muette, lue en ligne ; `once` = lue une fois puis figée sur la dernière image */
+function Clip({ src, poster, once, style, onEnd }: { src: string; poster?: string; once?: boolean; style?: object; onEnd?: () => void }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    // mouvement réduit demandé par le système : on montre directement l'image finale
+    if (once && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { v.currentTime = 999; onEnd?.(); return; }
+    // lecture refusée (économie de données, navigateur strict) : on montre tout de suite la suite
+    v.play().catch(() => onEnd?.());
+  }, [once]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!WEB) return null;
+  return <video ref={ref} src={src} poster={poster} muted playsInline autoPlay loop={!once} preload={once ? 'auto' : 'metadata'} onEnded={onEnd} onError={onEnd}
+    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style }} />;
+}
+
+/** Apparition façon pub : fondu + petite montée, quand `show` passe à vrai */
+function Reveal({ show, children, delay = 0 }: { show: boolean; children: React.ReactNode; delay?: number }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (show) Animated.timing(a, { toValue: 1, duration: 650, delay, easing: Easing.out(Easing.cubic), useNativeDriver: !WEB }).start();
+  }, [show, a, delay]);
+  return <Animated.View style={{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>{children}</Animated.View>;
+}
+
 export default function Login() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const wide = width >= 900;
-  // Sur grand écran, le titre partage la ligne avec le formulaire (420 px) :
-  // on calcule sa taille sur la place qui lui reste (marges 2 x 64 + écart 64),
-  // sinon "ENSEMBLE." ne tient pas et se coupe au milieu du mot vers 900-1100 px.
-  const pitchWidth = Math.min(width, 1400) - 128 - 64 - 420;
-  // Archivo étirée : "ENSEMBLE." fait environ 6,6 fois la taille de la police en largeur
-  const big = wide ? Math.min(120, pitchWidth / 6.8) : Math.min(64, (width - 48) / 6.8);
-  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
+  const [stage, setStage] = useState<'hero' | 'form'>('hero');
+  // vidéo finie (arrêt sur la chaussure) : le texte apparaît ligne par ligne, puis les boutons.
+  // Filet : au bout de 9 s, ou tout de suite sur l'appli Android (pas de vidéo), on montre tout.
+  const [ended, setEnded] = useState(!WEB);
+  useEffect(() => { const t = setTimeout(() => setEnded(true), 9000); return () => clearTimeout(t); }, []);
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pseudo, setPseudo] = useState('');
   const [info, setInfo] = useState<string | null>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
+  const howY = useRef(0);
+  const open = (m: 'login' | 'signup') => { setInfo(null); setMode(m); setStage('form'); scroller.current?.scrollTo({ y: 0, animated: true }); };
+  // la police étirée du site fait environ 0,9 fois sa taille par lettre : « PREMIER » doit tenir sur une ligne
+  const big = wide ? Math.min(96, width / 15) : Math.min(60, (width - 40) / 8.5);
 
   async function submit() {
     setInfo(null);
     if (mode === 'forgot') {
       // Mot de passe oublié : Supabase envoie un lien qui ouvre /nouveau-mot-de-passe
       if (!email.trim().includes('@')) throw new Error('Tape l\'email de ton compte');
-      const site = Platform.OS === 'web' ? window.location.origin : 'https://kill-km.netlify.app';
+      const site = WEB ? window.location.origin : 'https://go-ippo.netlify.app';
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${site}/nouveau-mot-de-passe` });
       if (error) throw new Error(error.message.includes('rate limit') ? 'Trop de demandes, réessaie dans une heure' : error.message);
       setInfo('Si un compte existe avec cet email, un lien pour changer ton mot de passe vient de partir. Regarde aussi dans les spams.');
@@ -51,78 +83,136 @@ export default function Login() {
   }
 
   async function google() {
-    const redirectTo = Platform.OS === 'web' ? window.location.origin : undefined;
+    const redirectTo = WEB ? window.location.origin : undefined;
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) throw new Error(error.message.includes('not enabled') ? 'Connexion Google pas encore activée' : error.message);
   }
 
-  return (
-    <View style={{ flex: 1, minHeight: height, backgroundColor: C.accent }}>
-      {/* Fond : le tartan rouge de la piste, plein écran */}
-      {Platform.OS === 'web' ? <div style={{ position: 'fixed', inset: 0, backgroundImage: THERMAL_BG }} /> : null}
-      <ScrollView contentContainerStyle={[s.page, wide && s.pageWide, { paddingTop: 40 + insets.top, paddingBottom: 24 + insets.bottom }]}>
-        <View style={[s.pitch, wide && { flex: 1 }]}>
-          <Text style={s.logo}>KILL KM</Text>
-          <Text style={[s.big, { fontSize: big, lineHeight: big * 0.95 }]}>{'Cours.\nEnsemble.\nRépète.'}</Text>
-          <Serif size={26} color={C.cream} style={{ marginTop: 18, maxWidth: 480 }}>Tu veux te mettre à courir, mais pas tout seul ? Rejoins un run club près de chez toi, sans pression.</Serif>
-          <View style={{ marginTop: 22 }}><RunnerTrack width={Math.min(480, wide ? pitchWidth : width - 48)} /></View>
+  const cta = (how = true) => (
+    <View style={{ gap: 14, width: '100%', maxWidth: 420 }}>
+      <Button label="Je me lance" tone="onDark" onPress={() => open('signup')} />
+      <Row style={{ justifyContent: how ? 'space-between' : 'center' }}>
+        <TextLink label="J'ai déjà un compte" color={C.cream} onPress={() => open('login')} />
+        {how ? <TextLink label="Comment ça marche ?" color={C.cream} onPress={() => scroller.current?.scrollTo({ y: howY.current, animated: true })} /> : null}
+      </Row>
+    </View>
+  );
 
-          {/* Comment ça marche : retour des tests utilisateurs, on comprenait mal le principe avant de s'inscrire */}
-          <View style={s.how}>
-            {[
-              ['1', 'Tu rejoins un club', "Débutant, maman, timide, nouveau dans le coin : tout le monde est bienvenu. Le capitaine t'accepte."],
-              ['2', 'Chacun court de son côté', "Tes km se comptent tout seuls depuis ton téléphone. Ils s'ajoutent à ceux du club."],
-              ['3', 'Et un jour, on se retrouve', 'Le capitaine propose des sorties pour courir ensemble en vrai. Tu dis oui, ou pas cette fois.'],
-            ].map(([n, t, d]) => (
-              <View key={n} style={s.step}>
-                <Text style={s.stepN}>{n}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.stepT}>{t}</Text>
-                  <Serif size={17} color={C.cream}>{d}</Serif>
-                </View>
+  const form = (
+    <View style={[s.form, { width: '100%', maxWidth: 420 }]}>
+      <Text style={s.formTitle}>{mode === 'signup' ? 'Bienvenue au club' : mode === 'login' ? 'Content de te revoir' : 'Mot de passe oublié'}</Text>
+      {GOOGLE ? <Button label="Continuer avec Google" variant="ghost" onPress={google} /> : null}
+      {GOOGLE ? (
+        <Row style={{ marginVertical: 14, flexWrap: 'nowrap' }}>
+          <View style={s.rule} /><Mono>OU PAR EMAIL</Mono><View style={s.rule} />
+        </Row>
+      ) : null}
+      {mode === 'signup' ? <Input label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="Ton prénom ou un surnom" /> : null}
+      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="toi@mail.com" />
+      {mode !== 'forgot' ? <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••" /> : (
+        <Serif size={17} style={{ marginBottom: 12 }}>Tape l'email de ton compte : on t'envoie un lien pour choisir un nouveau mot de passe.</Serif>
+      )}
+      <Button label={mode === 'login' ? 'Entrer' : mode === 'signup' ? 'Créer mon compte' : 'Recevoir le lien'} onPress={submit} />
+      {info ? <Text style={s.info}>{info}</Text> : null}
+      <View style={{ marginTop: 16, gap: 12 }}>
+        {mode === 'signup' ? <TextLink label="J'ai déjà un compte" color={C.text} onPress={() => { setInfo(null); setMode('login'); }} /> : null}
+        {mode === 'login' ? <TextLink label="Pas encore de compte ? Je me lance" color={C.text} onPress={() => { setInfo(null); setMode('signup'); }} /> : null}
+        {mode === 'login' ? <TextLink label="Mot de passe oublié ?" color={C.text} onPress={() => { setInfo(null); setMode('forgot'); }} /> : null}
+        {mode === 'forgot' ? <TextLink label="Retour à la connexion" color={C.text} onPress={() => { setInfo(null); setMode('login'); }} /> : null}
+        <TextLink label="Retour" color={C.dim} onPress={() => setStage('hero')} />
+      </View>
+    </View>
+  );
+
+  const heroH = Math.max(height, 560);
+
+  return (
+    <View style={{ flex: 1, minHeight: height, backgroundColor: C.dark }}>
+      <ScrollView ref={scroller} contentContainerStyle={{ flexGrow: 1 }}>
+        {/* ---- Écran 1 : le premier pas, plein écran comme une pub. Le coureur arrive, arrêt sur la chaussure,
+             puis le texte apparaît et seulement après, ce qu'il faut faire ---- */}
+        <View style={{ minHeight: heroH, justifyContent: 'flex-end' }}>
+          {WEB ? (
+            <View style={StyleSheet.absoluteFill}><Clip src={wide ? '/media/premier-pas-hd.mp4' : '/media/premier-pas.mp4'} once onEnd={() => setEnded(true)} style={{ objectPosition: '50% 42%' }} /></View>
+          ) : <View style={[StyleSheet.absoluteFill, { backgroundColor: C.accent }]} />}
+          {/* voile sombre en haut (logo) et en bas (texte) : lisible sur le ciel comme sur la piste */}
+          {WEB ? <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,18,16,0.5) 0%, rgba(20,18,16,0) 20%, rgba(20,18,16,0) 42%, rgba(20,18,16,0.88) 80%)' }} /> : null}
+          {/* grand écran : voile aussi à gauche, le texte est à gauche et la chaussure au centre */}
+          {WEB && wide ? <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(20,18,16,0.7) 0%, rgba(20,18,16,0) 55%)' }} /> : null}
+          <View style={{ position: 'absolute', top: 20 + insets.top, left: wide ? 48 : 20 }}><Text style={[s.logo, { marginBottom: 0 }]}>GO IPPO</Text></View>
+          <View style={{ padding: wide ? 48 : 20, paddingBottom: (wide ? 56 : 28) + insets.bottom, gap: 24, maxWidth: wide ? 760 : undefined }}>
+            {/* formulaire ouvert : on enlève le titre, il chargeait l'écran */}
+            {stage === 'hero' ? (
+              <View>
+                <Reveal show={ended}><Text style={[s.big, { fontSize: big, lineHeight: big * 0.95 }]}>Fais ton</Text></Reveal>
+                <Reveal show={ended} delay={350}><Text style={[s.big, { fontSize: big, lineHeight: big * 0.95 }]}>premier pas.</Text></Reveal>
+                <Reveal show={ended} delay={900}><Serif size={wide ? 32 : 24} color={C.cream} style={{ marginTop: 10 }}>Pas tout seul.</Serif></Reveal>
               </View>
-            ))}
+            ) : null}
+            {stage === 'hero' ? <Reveal show={ended} delay={1500}>{cta()}</Reveal> : form}
           </View>
         </View>
 
-        <View style={[s.form, wide && { width: 420 }]}>
-          {GOOGLE ? <Button label="Continuer avec Google" variant="ghost" onPress={google} /> : null}
-          {GOOGLE ? (
-            <Row style={{ marginVertical: 14, flexWrap: 'nowrap' }}>
-              <View style={s.rule} /><Mono>OU PAR EMAIL</Mono><View style={s.rule} />
-            </Row>
-          ) : null}
-          <Row style={{ marginBottom: 16 }}>
-            <Chip label="Connexion" active={mode === 'login'} onPress={() => setMode('login')} />
-            <Chip label="Créer un compte" active={mode === 'signup'} onPress={() => setMode('signup')} />
-          </Row>
-          {mode === 'signup' ? <Input label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="Ton nom de coureur" /> : null}
-          <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="toi@mail.com" />
-          {mode !== 'forgot' ? <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••" /> : (
-            <Serif size={17} style={{ marginBottom: 12 }}>Tape l'email de ton compte : on t'envoie un lien pour choisir un nouveau mot de passe.</Serif>
-          )}
-          <Button label={mode === 'login' ? 'Entrer' : mode === 'signup' ? 'Créer mon compte' : 'Recevoir le lien'} onPress={submit} />
-          {info ? <Text style={s.info}>{info}</Text> : null}
-          {mode === 'login' ? <View style={{ marginTop: 14 }}><TextLink label="Mot de passe oublié ?" color={C.text} onPress={() => { setInfo(null); setMode('forgot'); }} /></View> : null}
-          {mode === 'forgot' ? <View style={{ marginTop: 14 }}><TextLink label="Retour à la connexion" color={C.text} onPress={() => { setInfo(null); setMode('login'); }} /></View> : null}
-          <Serif size={17} color={C.accent} style={{ marginTop: 14 }}>Les km comptent, l'allure non.</Serif>
+        {/* ---- Le principe en 3 étapes ---- */}
+        <View style={[s.how, { paddingBottom: 48 + insets.bottom }]} onLayout={(e) => { howY.current = e.nativeEvent.layout.y; }}>
+          {WEB ? <div style={{ position: 'absolute', inset: 0, backgroundImage: THERMAL_BG }} /> : null}
+          <Text style={s.howTitle}>Comment ça marche</Text>
+          <View style={[s.steps, wide && { flexDirection: 'row', alignItems: 'flex-start' }]}>
+            <Step n="1" t="Tu rejoins un club" d="Près de chez toi, ou crée le tien. Débutant, parent, timide, nouveau dans le coin : tout le monde est bienvenu. Envie de commencer seul ? Les courses ouvertes te placent dans une équipe équilibrée." wide={wide} />
+            <Step n="2" t="Chacun court de son côté" d="Quand tu veux, à ton rythme. Tes km se comptent tout seuls depuis ton téléphone et s'ajoutent à ceux du club. Les km comptent, l'allure non." clip="/media/chacun-son-rythme.mp4" poster="/media/chacun-son-rythme.jpg" wide={wide} />
+            <Step n="3" t="Et un jour, on se retrouve" d="Vous faites connaissance dans le chat. Puis le capitaine propose une sortie pour courir ensemble en vrai : tu dis « Je viens » ou « Pas cette fois »." clip="/media/ensemble.mp4" poster="/media/ensemble.jpg" wide={wide} />
+          </View>
+          {/* pourquoi des classements dans une appli douce : on le dit franchement (retour de Geoffrey 30/11) */}
+          <View style={s.fun}>
+            <Text style={s.funTitle}>Un peu de jeu, beaucoup de plaisir</Text>
+            <Serif size={19} color={C.ink}>On aime courir, pas se comparer. Mais un petit défi, ça booste : chaque semaine, les clubs peuvent se défier sur les km cumulés, et chaque quartier a sa légende. Pour le fun et pour se motiver. Ici, ce sont les km qui comptent, jamais l'allure.</Serif>
+          </View>
+          <View style={{ alignItems: 'center', marginTop: 36 }}>{cta(false)}</View>
         </View>
       </ScrollView>
     </View>
   );
 }
 
+function Step({ n, t, d, clip, poster, wide }: { n: string; t: string; d: string; clip?: string; poster?: string; wide: boolean }) {
+  return (
+    <View style={[s.step, wide && { flex: 1 }]}>
+      {clip && WEB ? <View style={s.clip}><Clip src={clip} poster={poster} /></View> : null}
+      {!clip ? (
+        <View style={[s.clip, s.kanji]}>
+          <Text style={s.kanjiBig}>一歩</Text>
+          <Text style={s.kanjiSub}>IPPO</Text>
+          <Serif size={20} color={C.ink} style={{ textAlign: 'center', marginTop: 6 }}>« un pas », en japonais.{'\n'}Le tien, c'est maintenant.</Serif>
+        </View>
+      ) : null}
+      <Row style={{ gap: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+        <Text style={s.stepN}>{n}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={s.stepT}>{t}</Text>
+          <Serif size={18} color={C.cream}>{d}</Serif>
+        </View>
+      </Row>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
-  page: { flexGrow: 1, padding: 24, paddingTop: 40, gap: 28, justifyContent: 'center' },
-  pageWide: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 64, gap: 64, maxWidth: 1400, width: '100%', alignSelf: 'center' },
-  pitch: {},
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.cream, marginBottom: 18, ...wideFont(125) },
-  big: { fontFamily: F.display, fontWeight: '900', color: C.cream, textTransform: 'uppercase', letterSpacing: -3, ...wideFont(125) },
+  big: { fontFamily: F.display, fontWeight: '900', color: C.cream, textTransform: 'uppercase', letterSpacing: -2, ...wideFont(125) },
   form: { backgroundColor: C.bg, borderRadius: R.card, padding: 22 },
+  formTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, textTransform: 'uppercase', marginBottom: 14, ...wideFont(115) },
   info: { fontFamily: F.body, fontSize: FS.sm, lineHeight: 21, color: C.khaki, fontWeight: '700', marginTop: 10 },
   rule: { flex: 1, height: 1, backgroundColor: C.soft },
-  how: { marginTop: 26, gap: 16, maxWidth: 480 },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  how: { backgroundColor: C.accent, paddingHorizontal: 20, paddingTop: 44, overflow: 'hidden' },
+  howTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, color: C.cream, textTransform: 'uppercase', marginBottom: 26, textAlign: 'center', ...wideFont(125) },
+  steps: { gap: 32, maxWidth: 1100, width: '100%', alignSelf: 'center' },
+  step: { gap: 14 },
+  clip: { width: '100%', aspectRatio: 4 / 5, borderRadius: R.card, overflow: 'hidden', backgroundColor: C.dark },
+  kanji: { backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  kanjiBig: { fontSize: 120, lineHeight: 140, color: C.accent, fontWeight: '900' },
+  kanjiSub: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.ink, letterSpacing: 6, ...wideFont(125) },
+  fun: { backgroundColor: C.cream, borderRadius: R.card, padding: 20, marginTop: 32, maxWidth: 760, width: '100%', alignSelf: 'center', gap: 8 },
+  funTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent, textTransform: 'uppercase', ...wideFont(115) },
   stepN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, color: C.cream, width: 30, ...wideFont(125) },
-  stepT: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.cream, textTransform: 'uppercase', marginBottom: 2, ...wideFont(115) },
+  stepT: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.cream, textTransform: 'uppercase', marginBottom: 4, ...wideFont(115) },
 });

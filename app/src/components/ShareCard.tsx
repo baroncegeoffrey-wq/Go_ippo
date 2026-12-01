@@ -26,7 +26,7 @@ export type ShareData = {
   pseudo?: string;
 };
 
-const SITE = 'kill-km.netlify.app';
+const SITE = 'go-ippo.netlify.app';
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Dans une image SVG, le web n'a pas la police chargée : on garde un repli très gras
 const DISPLAY = Platform.OS === 'web' ? 'Archivo, Arial Black, Helvetica, sans-serif' : F.display;
@@ -74,7 +74,7 @@ export function cardSvg(d: ShareData): string {
   <rect width="1080" height="1920" fill="#EEEDE8"/>
   <rect width="1080" height="860" fill="#C7432C"/>
   <g>${stripes}</g>
-  <text x="60" y="120" font-family="${DISPLAY}" font-weight="900" font-size="52" fill="#F4EFE6">KILL KM</text>
+  <text x="60" y="120" font-family="${DISPLAY}" font-weight="900" font-size="52" fill="#F4EFE6">GO IPPO</text>
   <text x="1020" y="120" text-anchor="end" font-family="${BODY}" font-weight="800" font-size="30" fill="#F4EFE6">${esc(d.modeLabel.toUpperCase())}</text>
   <text x="60" y="470" font-family="${DISPLAY}" font-weight="900" font-size="170" letter-spacing="-8" fill="#F4EFE6">${headline}</text>
   <text x="60" y="580" font-family="${BODY}" font-weight="800" font-size="46" fill="#F4EFE6">${esc(cut(d.courseName, 34))}</text>
@@ -105,19 +105,19 @@ export function ShareCardButton({ data, label = 'Partager le score' }: { data: S
   const [err, setErr] = useState<string | null>(null);
   const svg = useMemo(() => cardSvg(data), [data]);
   const ref = useRef<HostInstance>(null);
-  const text = `${data.courseName} sur Kill KM. Rejoins la course : https://${SITE}`;
+  const text = `${data.courseName} sur Go Ippo. Rejoins la course : https://${SITE}`;
 
   async function share() {
     setErr(null);
     try {
       if (Platform.OS === 'web') {
         const blob = await svgToPngBlob(svg);
-        const file = new window.File([blob], 'kill-km.png', { type: 'image/png' });
+        const file = new window.File([blob], 'go-ippo.png', { type: 'image/png' });
         const nav = navigator as Navigator & { canShare?: (d: object) => boolean };
         if (nav.canShare?.({ files: [file] })) { await nav.share({ files: [file], text }); return; }
         // pas de partage natif (ordinateur) : on télécharge l'image
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = 'kill-km.png'; a.click();
+        a.href = URL.createObjectURL(blob); a.download = 'go-ippo.png'; a.click();
         return;
       }
       // image de 1080 x 1920 pixels réels, quelle que soit la densité de l'écran

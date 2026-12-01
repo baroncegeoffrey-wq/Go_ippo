@@ -2,14 +2,14 @@
 // Les stats sont sur le Profil, on ne les répète pas ici.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BackButton, Badge, Button, Card, H2, Input, Mono, P, Row, Screen, Serif, Title } from '../components/ui';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackButton, Badge, Button, Card, Chip, H2, Input, Mono, P, Row, Screen, Serif, Title } from '../components/ui';
 import { SocialSettings } from '../components/SocialSettings';
 import { useAuth } from '../lib/auth';
 import { useLoad } from '../lib/data';
 import { courseName, MODE_LABEL, STATUS_LABEL } from '../lib/format';
 import { rpc, supabase } from '../lib/supabase';
-import { C, F, FS } from '../lib/theme';
+import { C, F, FS, setThemeChoice, themeChoice } from '../lib/theme';
 
 export default function Compte() {
   const { profile, isAdmin, signOut, refreshProfile } = useAuth();
@@ -33,6 +33,15 @@ export default function Compte() {
         }} />
 
       {profile ? <SocialSettings myId={profile.id} /> : null}
+
+      <H2>Affichage</H2>
+      {Platform.OS === 'web' ? (
+        <Row style={{ marginBottom: 6 }}>
+          {([['system', 'Comme mon appareil'], ['light', 'Clair'], ['dark', 'Sombre']] as const).map(([v, l]) => (
+            <Chip key={v} label={l} active={themeChoice() === v} onPress={() => setThemeChoice(v)} />
+          ))}
+        </Row>
+      ) : <P dim>L'appli suit le mode clair ou sombre de ton téléphone.</P>}
 
       <H2>Ton avis</H2>
       <P dim>Un bug, un truc pas clair, une idée : ça arrive directement chez nous.</P>
@@ -64,6 +73,7 @@ function Admin({ onRunAdded }: { onRunAdded: () => void }) {
       <Card>
         <P style={{ marginBottom: 8 }}>Les avis envoyés par les testeurs (bugs, trucs pas clairs, idées).</P>
         <Button label="Lire les avis" small onPress={() => router.push('/admin-avis')} />
+        <Button label="Réponses au questionnaire" small style={{ marginTop: 8 }} onPress={() => router.push('/admin-questionnaire')} />
       </Card>
       <Card>
         <P style={{ marginBottom: 8 }}>Défis entre clubs : former les duels maintenant (au lieu d'attendre lundi 00:00).</P>

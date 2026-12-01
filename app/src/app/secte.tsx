@@ -5,11 +5,12 @@
 // - historique des défis et des courses : les 3 derniers, statut en couleur (annulé bien visible) ;
 // - couleur, nom, dissolution : rangés dans les réglages de la secte (roue en haut) ;
 // - nom d'une secte = lien vers sa page.
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Chat } from '../components/Chat';
 import { Outings } from '../components/Outings';
+import { ClubFeed } from '../components/Social';
 import { SecteRanking } from '../components/SecteRanking';
 import { StartPicker, useStart } from '../components/StartPicker';
 import {
@@ -66,6 +67,8 @@ function NoSecte({ reload }: { reload: () => void }) {
       <Title>Club</Title>
       <Serif color={C.accent} style={{ marginTop: 8, marginBottom: 12 }}>Trouve ton club, ou crée le tien.</Serif>
       <P dim>Un run club, c'est une bande qui cumule des km ensemble, discute dans son chat et se retrouve parfois pour courir pour de vrai. Tu demandes à entrer, le capitaine t'accepte.</P>
+      <P dim style={{ marginTop: 8 }}>Personne près de chez toi ? Crée ton club juste en dessous. Tu préfères courir seul pour l'instant ?{' '}
+        <Text style={{ color: C.accent, fontWeight: '700' }} accessibilityRole="link" onPress={() => router.navigate('/courses')}>Prends une course ouverte</Text>, sans club.</P>
 
       <H2>Rejoindre un club</H2>
       <Input value={q} onChangeText={setQ} placeholder="Rechercher un club…" />
@@ -87,9 +90,6 @@ function NoSecte({ reload }: { reload: () => void }) {
       ))}
       {more}
 
-      <H2>Classement des clubs</H2>
-      <SecteRanking />
-
       <H2>Créer mon club</H2>
       <P dim style={{ marginBottom: 10 }}>Tu deviens le capitaine : tu acceptes les nouveaux, tu proposes des sorties pour courir ensemble en vrai et tu défies les autres clubs.</P>
       {!founding ? <Button label="+ Créer mon club" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={() => setFounding(true)} /> : (
@@ -108,6 +108,9 @@ function NoSecte({ reload }: { reload: () => void }) {
           </Row>
         </Card>
       )}
+
+      <H2>Classement des clubs</H2>
+      <SecteRanking />
     </Screen>
   );
 }
@@ -136,7 +139,8 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
   const gourou = s.my_role === 'gourou';
   const [missionOpen, setMissionOpen] = useState(false);
   const [brOpen, setBrOpen] = useState(false);
-  const [tab, setTab] = useState<'membres' | 'sorties' | 'chat' | 'courses' | 'classement'>('sorties');
+  const { onglet } = useLocalSearchParams<{ onglet?: string }>();
+  const [tab, setTab] = useState<'membres' | 'sorties' | 'chat' | 'courses' | 'classement'>(onglet === 'chat' ? 'chat' : 'sorties');
 
   const courses = useLoad(async () => {
     const { data } = await supabase.from('challenges').select('*').eq('secte_id', s.secte.id)
@@ -181,6 +185,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
         ]} value={tab} onChange={setTab} />
       </View>
       {tab === 'membres' ? (<>
+        <ClubFeed me={me} />
         {gourou ? (
           <>
             <H2>Veulent entrer <Text style={{ color: C.accent }}>{pending.length || ''}</Text></H2>
@@ -242,7 +247,7 @@ function MySectePage({ s, reload }: { s: MySecte; reload: () => void }) {
 
         {/* ---- Mission divine ---- */}
         <Cartouche bg={C.accent} title={'Défi\nentre clubs'}
-          text="Ton club contre un autre pendant 7 jours : celui qui cumule le plus de km gagne. Prépare-le pendant la semaine, il démarre lundi à minuit. Sans adversaire, il est annulé."
+          text="Pour le fun et la motivation : ton club contre un autre pendant 7 jours, celui qui cumule le plus de km gagne. Prépare-le pendant la semaine, il démarre lundi à minuit. Sans adversaire, il est annulé."
           add={gourou && !missionBusy ? { label: missionOpen ? 'Fermer le formulaire' : 'Préparer un défi entre clubs', open: missionOpen, onPress: () => setMissionOpen(!missionOpen) } : undefined} />
         {toAnswer.map((d) => <DuelCard key={d.id} d={d} gourou={gourou} members={s.members} reload={reload} />)}
         {s.mission_entry ? (

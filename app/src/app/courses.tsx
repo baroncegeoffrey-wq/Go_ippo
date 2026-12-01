@@ -24,7 +24,7 @@ function placesTag(left: number) {
 
 /**
  * Dossards : une ligne par couloir (équipe), une case par coureur.
- * Les équipes sont tirées au sort au départ : on remplit simplement les places dans l'ordre.
+ * Les équipes sont faites au départ (tirage équilibré) : on remplit simplement les places dans l'ordre.
  */
 function Bibs({ size, players, places }: { size: number; players: number; places: number }) {
   const lanes = Math.max(2, Math.round(places / size));
@@ -88,7 +88,7 @@ export default function Courses() {
       <View style={s.head}>
         <View style={{ flex: 1 }}>
           <Title reserve={60}>Courses</Title>
-          <Serif color={C.accent} style={{ marginTop: 8 }}>Trouve ton couloir. Sans club, juste toi.</Serif>
+          <Serif color={C.accent} style={{ marginTop: 8 }}>Pour le fun : des équipes équilibrées cumulent des km pendant 3 à 7 jours. Avec ou sans club, à ton rythme.</Serif>
         </View>
         <RoundButton label="Créer une course" onPress={() => setCreating(!creating)} icon={creating ? 'close' : 'plus'} />
       </View>
@@ -142,7 +142,8 @@ export default function Courses() {
         {error ? <ErrorText>{error}</ErrorText> : null}
         {data?.length === 0 ? (
           <View style={s.empty}>
-            <Serif size={28}>Aucune course{size ? ` en ${size} contre ${size}` : ''}{days ? ` sur ${days} jours` : ''} pour l'instant.</Serif>
+            <Serif size={28}>Pas d'autre course ouverte{size ? ` en ${size} contre ${size}` : ''}{days ? ` sur ${days} jours` : ''} à rejoindre pour l'instant.</Serif>
+            <P dim style={{ marginBottom: 10 }}>Lance la tienne : il faut 6 coureurs pour partir, partage-la à tes potes.</P>
             <Button label="Lancer la tienne" color={C.accent} style={{ alignSelf: 'flex-start' }} onPress={() => setCreating(true)} />
           </View>
         ) : null}
@@ -195,7 +196,7 @@ export default function Courses() {
             })}
           </View>
         ) : null}
-        <Empty>Les équipes sont tirées au sort au départ. Tu ne choisis pas tes coéquipiers : tu cours.</Empty>
+        <Empty>Au départ, on fait des équipes équilibrées (forts et débutants mélangés) selon les km de chacun. Tu ne choisis pas tes coéquipiers : tu cours.</Empty>
       </>} />
     </Screen>
   );
@@ -209,7 +210,7 @@ const s = StyleSheet.create({
   tagText: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.text, ...wide(115) },
   lane: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   laneN: { width: 22, fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.accent, ...wide(125) },
-  bibOn: { width: 40, height: 30, backgroundColor: C.text },
+  bibOn: { width: 40, height: 30, backgroundColor: C.dark },
   bibOff: { width: 40, height: 30, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.dim },
   liveTeam: { flex: 1, fontFamily: F.body, fontWeight: '600', fontSize: FS.sm, color: C.text },
   liveKm: { fontFamily: F.body, fontWeight: '700', fontSize: FS.sm, color: C.text },

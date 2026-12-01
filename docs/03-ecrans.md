@@ -1,4 +1,4 @@
-# 3. Écrans, prototype et tests utilisateurs · Kill KM
+# 3. Écrans, prototype et tests utilisateurs · Go Ippo
 
 > Étapes 3 (écrans et parcours), 4 (prototype) et 7 (tests utilisateurs) de la démarche. État au 30/11/2026. La liste de départ est dans [`annexes/03-ecrans.md`](annexes/03-ecrans.md).
 
@@ -10,15 +10,17 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 
 | Écran | Adresse | Qui le voit | Ce qu'on y fait |
 |---|---|---|---|
-| Entrée (présentation + connexion) | `/login` | Tout le monde | Comprendre le principe en 3 étapes (rejoindre un club, chacun court de son côté, se retrouver en vrai), petit groupe de coureurs animé ; se connecter, créer un compte, mot de passe oublié |
+| Entrée (présentation + connexion) | `/login` | Tout le monde | Écran 1, plein écran façon pub : un coureur arrive jusqu'à ce que sa chaussure se fige devant la caméra, puis « Fais ton premier pas. Pas tout seul. » apparaît, puis **un seul gros bouton « Je me lance »** en bas. Puis « Comment ça marche » en 3 étapes (le nom ippo expliqué, vidéo drone, vidéo duo). Le formulaire n'apparaît qu'après le clic |
 | Nouveau mot de passe | `/nouveau-mot-de-passe` | Celui qui a cliqué le lien de l'email | Choisir un nouveau mot de passe |
-| Accueil | `/` | Connecté | Km de la semaine, « Pour bien démarrer » (3 étapes), **prochaine sortie du club** (répondre en un geste), courses en cours et à venir, synchro des runs (Android) |
+| Accueil | `/` | Connecté | Km de la semaine avec une phrase qui encourage (selon les km, jamais l'allure), « Ton premier pas » en 3 étapes avec un vrai bouton chacune (trouve ta bande : club, ton club ou course ouverte en solo / connecte ton téléphone / fais ton premier run), **prochaine sortie du club** (répondre en un geste), **série** (semaines d'affilée avec au moins un run), **Mes messages** (tous ses chats, non-lus en rouge), courses en cours et à venir, synchro des runs (Android) |
 | Courses | `/courses` | Connecté | Trouver une course ouverte (filtres taille et durée), en créer une, suivre les courses « En ce moment » |
 | Course | `/course/:id` | Les coureurs ; tout le monde pour une course ouverte ou une mission | Score des équipes sur la piste, coureurs, chat d'équipe et général, carte de partage ; boutons admin (démarrer, terminer) |
 | Quartiers | `/secteurs` | Connecté | Légendes : qui a couru le plus dans ta ville et tes arrondissements (30 jours), classement complet avec recherche |
 | Club (sans club) | `/secte` | Connecté sans club | Chercher un club, classement des clubs, fonder le sien |
-| Mon club | `/secte` | Membre d'un club | Onglets **Sorties** (ouvert par défaut : proposer une sortie si capitaine, « Je viens » / « Pas cette fois »), Membres (demandes, capitaines, membres), Chat, Défis (défi entre clubs), Classement |
+| Mon club | `/secte` | Membre d'un club | Onglets **Sorties** (ouvert par défaut : proposer une sortie si capitaine, « Je viens » / « Pas cette fois »), Membres (« Ça court dans le club » avec un bouton **Bravo**, demandes, capitaines, membres), Chat, Défis (défi entre clubs), Classement |
 | Page d'un club | `/secte/:id` | Connecté | Membres, dernières courses, « Demander à entrer » avec un petit mot |
+| Questionnaire | `/questionnaire` | **Tout le monde, sans compte** | Interview de personas en 11 questions, 1 par écran, « Suivant » sous le pouce. Lien à partager (`?src=insta` pour savoir d'où viennent les réponses) |
+| Réponses au questionnaire | `/admin-questionnaire` | Admin | Chaque question en barres (combien ont choisi quoi), les réponses libres, les contacts à rappeler |
 | Réglages du club | `/secte-reglages` | Capitaine (modifier, dissoudre) ; membre (quitter) | Nom, devise, couleur, quitter, dissoudre |
 | Profil coureur | `/profil/:id` | Connecté (perfs cachées si profil secret et non abonné) | Km, palmarès, graphiques semaine / mois / année, derniers runs, suivre |
 | Réglages | `/compte` | Connecté | Pseudo, profil public ou secret, abonnements, envoyer un avis, déconnexion ; bloc admin |
@@ -28,8 +30,8 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 
 ## Le parcours principal
 
-1. **Entrée** (tartan rouge) : « Cours. Ensemble. Répète. », le principe en 3 étapes, puis la connexion.
-2. **Accueil** : le bloc « Pour bien démarrer » guide en 3 étapes : connecter Health Connect, prendre un dossard, entrer dans un club.
+1. **Entrée** : la vidéo du premier pas et un seul bouton « Je me lance » ; en dessous, le principe en 3 étapes ; le formulaire seulement après le clic.
+2. **Accueil** : le bloc « Ton premier pas » guide en 3 étapes : trouver sa bande (un club, créer le sien, ou une course ouverte pour courir seul), connecter son téléphone, faire son premier run. Il disparaît tout seul une fois les 3 faites.
 3. **Courses** : rejoindre une course ouverte ou en créer une. Au départ, la base tire les équipes au sort et ouvre les chats.
 4. On court avec son appli habituelle : le run remonte tout seul (Health Connect), un message automatique part dans le chat d'équipe.
 5. **Course** : le score bouge en direct sur la piste. À la fin, la carte de partage en story.
@@ -41,7 +43,8 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 | Version | Lien | Ce qu'elle a apporté |
 |---|---|---|
 | 3 directions artistiques (27/11) | [Kill KM · 3 directions DA](https://claude.ai/artifact/Sq1hKZ5MrBGPpgtsqMQufv) | Choix de l'ambiance : running hype plutôt que tech pure ou manga |
-| Refonte « Piste » (28/11) | [Kill KM : refonte design](https://claude.ai/artifact/UAC2TTmKie9B4jki1Kisht) | Maquettes des écrans clés : connexion tartan, accueil, couloirs de piste, secteurs, secte. **C'est la version développée** |
+| Refonte « Piste » (28/11) | [Kill KM : refonte design](https://claude.ai/artifact/UAC2TTmKie9B4jki1Kisht) | Maquettes des écrans clés : connexion tartan, accueil, couloirs de piste, secteurs, secte. Base de la DA gardée pour Go Ippo |
+| Go Ippo (30/11 et 01/12) | La préprod elle-même, et des captures dans [`captures/`](captures) : [entrée en vidéo](captures/entree-video.png), [questionnaire](captures/questionnaire.png), [mode sombre](captures/mode-sombre.png) | Passage au run club : page d'entrée plein écran, sorties, guide « Ton premier pas », mode sombre. **C'est la version développée** |
 
 Les règles visuelles qui en sont sorties sont dans [`04-design-system.md`](04-design-system.md).
 
@@ -54,7 +57,7 @@ Le lien « Donner ton avis » (accueil, réglages) envoie un message dans la tab
 | Date | Écran | Avis | Ce qu'on a changé |
 |---|---|---|---|
 | 29/11 | Accueil | « Ce n'est pas clair du tout » (Bof) | Bloc « Pour bien démarrer » en 3 étapes, profil sans compteurs vides, puis retouches le 30/11 |
-| 30/11 | Accueil | « Où finissent les messages ? » (Bug) | À creuser : retrouver ses chats depuis l'accueil |
+| 30/11 | Accueil | « Où finissent les messages ? » (Bug) | Fait (Go Ippo) : « Mes messages » sur l'accueil, avec les non-lus |
 
 ### 2. Audit de Claude contre les applis concurrentes (30/11, matin)
 
@@ -81,12 +84,12 @@ Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, pui
 
 | Ce que le test a montré | Gravité | Suite |
 |---|---|---|
-| Avant de s'inscrire, on ne sait pas ce qu'on va gagner : il manque une présentation (site vitrine, visuels, vidéo d'une minute) | Fort | À faire : page de présentation avant la connexion |
-| Sur l'accueil, on ne sait pas avec qui on court ; « Course test Claude 2/6 » et la semaine vide ne parlent pas | Fort | À faire : coéquipiers nommés, consigne claire sur la carte de course |
-| Le mot « secte » n'est pas compris sans explication (le délire marche une fois expliqué) | Fort | À faire : une phrase d'accroche (« Ici, pas de run club : on entre dans des sectes »), bouton « Voir les sectes autour de moi » |
-| La barre de progression de la piste est trop discrète ; un petit coureur parlerait plus qu'un rond | Moyen | À faire : coureur sur la piste, barre plus épaisse |
+| Avant de s'inscrire, on ne sait pas ce qu'on va gagner : il manque une présentation (site vitrine, visuels, vidéo d'une minute) | Fort | Fait (Go Ippo) : page d'entrée en vidéo plein écran, un seul bouton, « Comment ça marche » en 3 étapes |
+| Sur l'accueil, on ne sait pas avec qui on court ; « Course test Claude 2/6 » et la semaine vide ne parlent pas | Fort | Fait (Go Ippo) : « Avec toi : … » et la consigne « cours quand tu veux, chaque km s'ajoute à ton équipe » sur la carte de course ; guide « Ton premier pas » |
+| Le mot « secte » n'est pas compris sans explication (le délire marche une fois expliqué) | Fort | Fait (Go Ippo) : vocabulaire de run club (club, capitaine, membre) |
+| La barre de progression de la piste est trop discrète ; un petit coureur parlerait plus qu'un rond | Moyen | Fait (Go Ippo) : trace épaisse, numéros de couloir peints dans le sens de la course, « Jour X sur Y » et une phrase « ton équipe est 2e, à 3,2 km de l'équipe devant ». Pas de petit coureur (jugé kitsch) |
 | Rejoindre une secte (demande, petit mot, membres, courses) : simple, ça marche | Positif | Rien |
-| Peur d'être « le boulet » de son équipe ; une équipe de cracks contre des débutants, c'est plié d'avance | Moyen | Plus tard : tirage équilibré selon les km récents, « MVP de l'effort » |
+| Peur d'être « le boulet » de son équipe ; une équipe de cracks contre des débutants, c'est plié d'avance | Moyen | Fait (Go Ippo) : tirage équilibré selon les km des 8 dernières semaines, « L'effort de la semaine » sur chaque course |
 | Le créneau est libre : beaucoup d'applis individuelles, pas de compétition d'équipes sur les km | Positif | Confirme le brief |
 | Méthode : interviewer de vrais coureurs (fréquence, seul ou en groupe, ce qui manque, la question de la baguette magique), lire les avis des concurrents sur les stores | Conseil | Prochaine étape après le démo day |
 
@@ -95,3 +98,19 @@ Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, pui
 | Testeur | Scénario | Ce qui a coincé |
 |---|---|---|
 | *(à remplir le jour J)* | | |
+
+### Avis négatifs des applis concurrentes (30/11, soir)
+
+Ce que les gens reprochent à Strava, Nike Run Club, INTVL et aux clubs Strava, et ce que Go Ippo en fait (allure visible par soi seul, compétition expliquée « pour le fun », sorties rassurantes) : [`annexes/avis-concurrents.md`](annexes/avis-concurrents.md).
+
+## Médias de la page d'entrée
+
+Trois vidéos libres de droit (Pexels), réduites pour le web (de 15 à 34 Mo à moins de 1 Mo chacune, sans le son) dans [`app/public/media/`](../app/public/media). Elles ne sont chargées que sur le site web, pas dans l'appli Android.
+
+| Fichier | Contenu | Usage |
+|---|---|---|
+| `premier-pas.mp4` (téléphone), `premier-pas-hd.mp4` (grand écran) | Caméra au ras d'une piste, un coureur arrive jusqu'à ce que sa chaussure se pose devant l'objectif (8 s) | Écran 1, **plein écran façon pub** : lue une fois, figée sur la chaussure, puis « Fais ton / premier pas. / Pas tout seul. » apparaissent ligne par ligne, et enfin le bouton. Filet : tout apparaît au bout de 9 s, ou tout de suite si la vidéo ne se lance pas ou si le mouvement réduit est demandé |
+| `chacun-son-rythme.mp4` | Vue de drone, des coureurs chacun à son rythme sur la même route | Étape 2, en boucle |
+| `ensemble.mp4` | Deux coureuses côte à côte sur une piste | Étape 3, en boucle |
+
+Pourquoi cette page : au test du 30/11, un testeur ne savait pas où cliquer sur la première page. Un écran = un choix.

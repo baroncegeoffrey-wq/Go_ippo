@@ -7,7 +7,7 @@ import { NavBar } from '../components/NavBar';
 import { Loading } from '../components/ui';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../lib/auth';
-import { FONT_LINK } from '../lib/theme';
+import { FONT_LINK, IS_DARK } from '../lib/theme';
 import { injectWebChrome } from '../lib/webStyles';
 
 function Gate() {
@@ -21,13 +21,14 @@ function Gate() {
 
   if (loading) return <Loading />;
   // /nouveau-mot-de-passe reste ouvert sans session : il explique qu'un lien a expiré
-  if (!session && path !== '/login' && path !== '/nouveau-mot-de-passe') return <Redirect href="/login" />;
+  // /questionnaire est public : on le partage à des gens qui n'ont pas de compte
+  if (!session && path !== '/login' && path !== '/nouveau-mot-de-passe' && path !== '/questionnaire') return <Redirect href="/login" />;
   if (session && path === '/login') return <Redirect href="/" />;
 
   return (
     <View style={{ flex: 1 }}>
       <Slot />
-      {session ? <NavBar /> : null}
+      {session && path !== '/questionnaire' ? <NavBar /> : null}
     </View>
   );
 }
@@ -39,7 +40,7 @@ export default function RootLayout() {
     const l = document.createElement('link');
     l.id = 'kk-fonts'; l.rel = 'stylesheet'; l.href = FONT_LINK;
     document.head.appendChild(l);
-    document.title = 'Kill KM';
+    document.title = 'Go Ippo';
     injectWebChrome();
   }, []);
 
@@ -47,7 +48,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-          <StatusBar style="dark" />
+          <StatusBar style={IS_DARK ? 'light' : 'dark'} />
           <Gate />
         </View>
       </AuthProvider>

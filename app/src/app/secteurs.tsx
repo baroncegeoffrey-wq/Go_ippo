@@ -211,7 +211,7 @@ export default function Secteurs() {
         <View style={{ paddingTop: 24 }}>
           <Title>Quartiers</Title>
           <Serif color={C.accent} style={{ marginTop: 8, marginBottom: 22 }}>
-            {city ? `${city} : qui règne ici ?` : 'Le plus de km sur 30 jours devient la légende.'}
+            {city ? `${city} : qui règne ici ?` : 'Le plus de km sur 30 jours devient la légende.'}{'\n'}<Text style={{ color: C.dim, fontSize: 17 }}>Chaque run compte pour le quartier où il démarre. Pour le fun, rien d'obligatoire.</Text>
           </Serif>
         </View>
 
@@ -264,7 +264,7 @@ const s = StyleSheet.create({
   tileKm: { fontFamily: F.display, fontWeight: '900', fontSize: FS.sm, ...wide(120) },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
   legendBar: { flex: 1, height: 6, flexDirection: 'row' },
-  god: { fontFamily: F.display, fontWeight: '900', fontSize: FS.hero, lineHeight: 46, letterSpacing: -1.8, color: C.bg, marginTop: 2, ...wide(125) },
+  god: { fontFamily: F.display, fontWeight: '900', fontSize: FS.hero, lineHeight: 46, letterSpacing: -1.8, color: C.cream, marginTop: 2, ...wide(125) },
   gap: { fontFamily: F.body, fontWeight: '800', fontSize: FS.sm, color: C.cream, marginTop: 10 },
   godMeta: { fontFamily: F.body, fontSize: FS.sm, color: C.dimOnDark, marginTop: 6 },
   rq: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: C.darkLine, borderRadius: R.pill, paddingHorizontal: 14, minHeight: 42, marginBottom: 6 },
@@ -272,8 +272,8 @@ const s = StyleSheet.create({
   rankMe: { backgroundColor: C.darkLine, marginHorizontal: -8, paddingHorizontal: 8 },
   rankRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48, borderTopWidth: 1, borderTopColor: C.darkLine },
   rankN: { width: 40, textAlign: 'left', fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent, ...wide(125) },
-  rankName: { flex: 1, fontFamily: F.body, fontWeight: '600', fontSize: FS.md, color: C.bg },
-  rankKm: { fontFamily: F.body, fontSize: FS.sm, color: C.bg },
+  rankName: { flex: 1, fontFamily: F.body, fontWeight: '600', fontSize: FS.md, color: C.cream },
+  rankKm: { fontFamily: F.body, fontSize: FS.sm, color: C.cream },
   pos: { borderWidth: 1.5, borderColor: C.text, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 8 },
   posRank: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.text, ...wide(120) },
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 8, paddingHorizontal: 6 },
@@ -288,8 +288,8 @@ const s = StyleSheet.create({
   searchInput: { flex: 1, minHeight: 44, fontFamily: F.body, fontSize: FS.md, color: C.text, outlineStyle: 'none' } as object,
   searchLabel: { fontFamily: F.body, fontSize: FS.btn, color: C.dim },
   searchValue: { flex: 1, fontFamily: F.display, fontWeight: '800', fontSize: FS.md, color: C.text, ...wide(115) },
-  clear: { width: 40, height: 40, borderRadius: R.round, alignItems: 'center', justifyContent: 'center', backgroundColor: C.text },
-  clearText: { color: C.bg, fontSize: FS.lg, lineHeight: 24, fontWeight: '700' },
+  clear: { width: 40, height: 40, borderRadius: R.round, alignItems: 'center', justifyContent: 'center', backgroundColor: C.dark },
+  clearText: { color: C.cream, fontSize: FS.lg, lineHeight: 24, fontWeight: '700' },
   suggest: { marginBottom: 8, backgroundColor: C.panel, borderRadius: R.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden', maxWidth: 640, width: '100%', alignSelf: 'center' },
   suggestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: C.line },
   suggestCity: { fontFamily: F.display, fontWeight: '800', fontSize: FS.md, color: C.text, ...wide(115) },

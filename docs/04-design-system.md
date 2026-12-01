@@ -1,4 +1,4 @@
-# 4. Design system · Kill KM
+# 4. Design system · Go Ippo
 
 > Étape 5 de la démarche. Direction « Piste » (validée le 29/11), unifiée le 30/11 après l'audit. Le code source fait foi : [`app/src/lib/theme.ts`](../app/src/lib/theme.ts) (couleurs, textes, arrondis) et [`app/src/components/ui.tsx`](../app/src/components/ui.tsx) (composants). Maquettes : voir [`03-ecrans.md`](03-ecrans.md#prototype).
 
@@ -17,10 +17,15 @@ Le running hype (Circle, Ciele, une casquette, un mec à moustache) croisé avec
 | `dim` | `#6A6A62` | Texte secondaire |
 | `line` | `#CFCDC4` | Séparateurs |
 | `accent` | `#C7432C` | **Le seul rouge** : tartan, mise en avant, liens |
-| `khaki` | `#5E6B43` | Calme, succès, battle royale |
+| `khaki` | `#5E6B43` | Calme, succès, badges des sorties |
 | `cream` | `#F4EFE6` | Texte sur rouge, kaki ou encre |
 | `danger` | `#9E3220` | Ce qui ne se défait pas (retirer, dissoudre) |
 | `ok` | `#9DB38A` | « Fait », synchro prête (sur fond encre) |
+| `ink` | `#1C1C1A` | Texte sur fond crème, le même dans les deux modes |
+
+### Mode sombre (01/12)
+
+La piste la nuit : `bg #141413`, `panel #1F1F1D`, `text #EEEDE8`, `dim #A6A499`, `line #34342F`, `dark #2E2E2A`, `accent #D24A32`. Règle : `text` s'inverse ; `dark` reste un panneau foncé où l'on écrit en `cream` (ce qui est « à moi » : mon couloir, ma bulle de chat, mon choix). Sur le web, le choix se fait dans Réglages > Affichage (comme l'appareil, clair, sombre) ; sur Android, l'appli suit le réglage du téléphone. Les couleurs sont fixées au démarrage (`IS_DARK` dans [`theme.ts`](../app/src/lib/theme.ts)) : changer recharge la page.
 
 Équipes et sectes : 8 couleurs fixes (Lilas, Citron, Électrique, Sauge, Rose, Ciel, Soleil, Encre), traduites en teintes « Piste » à l'affichage ([`lib/universes.ts`](../app/src/lib/universes.ts)). Les mêmes valeurs sont imposées par une contrainte en base.
 

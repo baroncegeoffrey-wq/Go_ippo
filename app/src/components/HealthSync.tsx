@@ -66,7 +66,7 @@ export function HealthCard({ onSynced }: { onSynced?: () => void }) {
       {status === 'a_autoriser' ? (
         <>
           <Serif size={28} color={C.cream}>Tu cours, on s'occupe du reste.</Serif>
-          <P style={dim}>Lance ta course avec ton appli habituelle (Strava, Garmin Connect, Samsung Health…). Elle l'envoie à Health Connect, Kill KM la récupère.</P>
+          <P style={dim}>Lance ta course avec ton appli habituelle (Strava, Garmin Connect, Samsung Health…). Elle l'envoie à Health Connect, Go Ippo la récupère.</P>
           <Button label="Connecter Health Connect" color={C.accent} onPress={async () => { await requestHealthAccess(); await refresh(); }} />
         </>
       ) : null}

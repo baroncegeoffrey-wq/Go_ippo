@@ -286,7 +286,7 @@ Corrigé : run démo daté dans le passé, liste "Mes runs" pas rafraîchie, nom
 - `13_sectes_chat_classement.sql` ajouté au repo (le test du chat de secte n'existait que dans la conversation).
 - Prod (`main`) : pas encore mise à jour, décision de Geoffrey.
 
-## 30/11 soir : pivot « run club » (nouveau repo `kill-km-club`)
+## 30/11 soir : pivot « run club » (nouveau repo `Go_ippo`)
 
 Décision de Geoffrey : même concept de km cumulés, mais grand public. On garde le nom Kill KM, la DA (piste, tartan rouge) et les règles ; on change le vocabulaire et on remplace la battle royale par des **sorties en vrai**.
 
@@ -295,4 +295,45 @@ Décision de Geoffrey : même concept de km cumulés, mais grand public. On gard
 - Écrans : vocabulaire (club, capitaine, membre, défi entre clubs, quartiers, légende) ; onglet Sorties ouvert par défaut dans le club ; prochaine sortie sur l'accueil ; page d'entrée qui explique le principe en 3 étapes, avec un petit groupe de coureurs animé.
 - Docs numérotées dans l'ordre de la démarche (01 à 07), nouveau `07-mise-en-ligne.md` (migrations, préprod, prod).
 - Branches : `dev` (préprod) et `main` (prod) ; la version sectes reste sur `kill-km` / `piste`.
-- À faire par Geoffrey : créer le repo GitHub `kill-km-club`, puis le site Netlify ; variable `BASE_URL` et secrets `TEST_EMAIL` / `TEST_PASSWORD` pour les tests end-to-end.
+- Repo GitHub `Go_ippo` créé par Geoffrey, code poussé (`main` et `dev`). Reste à faire : le site Netlify ; variable `BASE_URL` et secrets `TEST_EMAIL` / `TEST_PASSWORD` pour les tests end-to-end.
+
+## 30/11, 21h30 : Kill KM devient Go Ippo, page d'entrée en vidéo
+
+- Nom affiché partout : **Go Ippo** (« vas-y, fais le premier pas »). Restent : `slug`, paquet Android `com.killkm.app` et schéma `killkm` (les changer casserait l'APK et Health Connect), noms des tables.
+- Page d'entrée refaite : vidéo du premier pas figée sur la chaussure, un seul bouton « Je me lance », « Comment ça marche » en 3 étapes (一歩 expliqué, vidéo drone, vidéo duo), formulaire seulement après le clic.
+
+## 30/11, 22h : parcours d'un nouveau venu (retour de Geoffrey)
+
+- Accueil : « Ton premier pas » en 3 étapes dans l'ordre d'un débutant (trouve ta bande, connecte ton téléphone, fais ton premier run), un vrai bouton par étape ; on peut rester solo (course ouverte).
+- Une phrase sous le titre de chaque page dit à quoi elle sert (Accueil, Courses, Club, Quartiers). Phrase d'accueil qui encourage selon les km de la semaine.
+- Club sans club : rejoindre, puis créer, puis le classement ; lien vers les courses ouvertes pour courir seul.
+
+## 30/11, 23h : cohérence et avis des concurrents
+
+- Accueil : ordre téléphone > bande > premier run. Barre d'onglets plus haute ; Netlify Drawer coupé sur les prévisualisations (sa barre couvrait les onglets, d'où les clics ratés).
+- La compétition expliquée : bloc « Un peu de jeu, beaucoup de plaisir » sur la page d'entrée, « pour le fun » sur Courses et Défis.
+- Avis négatifs des concurrents lus ([`avis-concurrents.md`](avis-concurrents.md)) : allure visible par soi seul sur les profils, conseils de sécurité et badge « Personne ne reste derrière » sur les sorties, profil « Capitaine / Membre de » (il restait « Gourou / Disciple »).
+- Plus tard : ne plus renvoyer l'allure des autres depuis la base (`get_profile`), barre de progression plus lisible sur une course.
+
+## 30/11, minuit : tout ce qui restait des retours (migration `go_ippo_social`)
+
+- « Mes messages » sur l'accueil (tous ses chats, non-lus) ; « Bravo » sur les runs du club (onglet Membres) ; « L'effort de la semaine » sur une course ; série de semaines sur l'accueil ; total de km du club depuis sa création dans le classement.
+- Tirage des équipes équilibré (km des 8 dernières semaines, serpentin). Testé : 1 % d'écart entre deux équipes de 5. Vaut aussi pour la version kill-km (même fonction).
+- Noms des coureurs : plus de soulignement rouge, liste des coureurs d'une course refaite.
+- Test [`15_go_ippo_social.sql`](../../supabase/tests/15_go_ippo_social.sql) : 13/13.
+- Trouvé en relisant : la base expose le point de départ des runs aux coureurs d'une même course (noté en limite).
+
+## 01/12, 1h : vie privée, questionnaire, souhaits des coureurs
+
+- Vie privée : le point de départ et la durée des runs ne sortent plus de la base ; profil d'un autre sans allure (test 16, 8/8).
+- Questionnaire public `/questionnaire` (11 questions, sans compte) et page admin `/admin-questionnaire` (barres + réponses libres + contacts). Test 17, 7/7.
+- Ce que les coureurs réclament ailleurs : ajouté à [`avis-concurrents.md`](avis-concurrents.md).
+- Pour partager le questionnaire : le site doit être public (aujourd'hui « Private » sur Netlify) et la prod à jour (merge dans `main`).
+
+## 01/12, 2h : mode sombre, e2e en CI, contrôle final
+
+- Mode sombre (Réglages > Affichage sur le web, réglage du téléphone sur Android). Vérifié sur l'accueil, une course, Quartiers, la page d'entrée et le questionnaire.
+- Tests : unitaires 24/24, intégration OK, **end-to-end qui tourne enfin en CI** (le site est construit sur la machine de test) : 3/3 sans compte, 3 « connectés » en attente des secrets. SQL relancés : 12 (16/16), 13 (7/7), 15 (13/13), 16 (8/8), 17 (7/7).
+- Sortie de démo ajoutée dans « Les Moines du Fractionné » ([`seed/sortie_demo.sql`](../../supabase/seed/sortie_demo.sql)).
+- En attente de Geoffrey : la migration `sorties_plus_objectif` (sorties « débutants » / « entre femmes », « couru ensemble », objectif du mois) demande une confirmation dans Supabase ; le code de l'écran est prêt mais pas poussé tant qu'elle n'est pas appliquée.
+- Trouvé au contrôle : **les 4 comptes jury n'ont pas de mot de passe** (impossible de se connecter) ; le site est privé sur Netlify ; la prod est restée sur la version du 30/11.

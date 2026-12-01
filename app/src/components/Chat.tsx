@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../lib/auth';
-import { errMsg, supabase } from '../lib/supabase';
+import { errMsg, rpc, supabase } from '../lib/supabase';
 import { C, F, FS, R } from '../lib/theme';
 import { BTN_TEXT, ErrorText, Icon } from './ui';
 
@@ -20,6 +20,8 @@ export function Chat({ channelId, pseudos }: { channelId: string; pseudos: Recor
   const load = useCallback(async () => {
     const { data } = await supabase.from('messages').select('*').eq('channel_id', channelId).order('created_at').limit(200);
     setMsgs((data as Msg[]) ?? []);
+    // « Mes messages » : ce chat est lu jusqu'ici
+    rpc('mark_channel_read', { p_channel: channelId }).catch(() => {});
   }, [channelId]);
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export function Chat({ channelId, pseudos }: { channelId: string; pseudos: Recor
               {!mine ? <Text style={s.author}>{pseudos[m.user_id ?? ''] ?? 'Joueur'}</Text> : null}
               {m.type === 'photo' && m.media_url ? (
                 urls[m.media_url] ? <Image source={{ uri: urls[m.media_url] }} style={{ width: 220, height: 220, borderRadius: R.sq }} resizeMode="cover" /> : <Text style={{ color: C.dim }}>PHOTO…</Text>
-              ) : <Text style={{ color: mine ? C.white : C.text, fontSize: FS.sm }}>{m.content}</Text>}
+              ) : <Text style={{ color: mine ? C.cream : C.text, fontSize: FS.sm }}>{m.content}</Text>}
             </View>
           );
         })}
@@ -104,7 +106,7 @@ export function Chat({ channelId, pseudos }: { channelId: string; pseudos: Recor
 const s = StyleSheet.create({
   box: { backgroundColor: C.panel, borderRadius: R.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
   msg: { maxWidth: '80%', padding: 10, borderRadius: R.card },
-  mine: { alignSelf: 'flex-end', backgroundColor: C.text },
+  mine: { alignSelf: 'flex-end', backgroundColor: C.dark },
   other: { alignSelf: 'flex-start', backgroundColor: C.panel2 },
   author: { color: C.dim, fontSize: FS.xs, fontFamily: F.mono, marginBottom: 2 },
   run: { alignSelf: 'center', backgroundColor: C.accent, paddingVertical: 6, paddingHorizontal: 12 },

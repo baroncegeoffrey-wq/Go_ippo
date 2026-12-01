@@ -5,8 +5,10 @@ import { Bars } from '../components/Charts';
 import { HealthCard } from '../components/HealthSync';
 import { StartSteps } from '../components/StartSteps';
 import { NextOuting } from '../components/Outings';
-import { Scoreboard, type TeamScore } from '../components/Scoreboard';
-import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, Row, Screen, Serif } from '../components/ui';
+import { Inbox, Streak } from '../components/Social';
+import { RaceProgress, Scoreboard, type TeamScore } from '../components/Scoreboard';
+import { supabase } from '../lib/supabase';
+import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, P, Row, Screen, Serif } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { getMyChallenges, getTeamScores, useLoad, useRunsRealtime, type Team } from '../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
@@ -24,14 +26,13 @@ function weekNumber() {
 }
 
 /** Phrase sous les couloirs : qui mène, de combien */
-function raceLine(teams: TeamScore[], myTeam: Team | null): string {
-  const sorted = [...teams].sort((a, b) => a.rank - b.rank);
-  if (sorted.length < 2 || sorted[0].total_m === 0) return 'Personne n\'a encore couru. Le premier km donne le ton.';
-  const gap = km(sorted[0].total_m - sorted[1].total_m);
-  const mine = sorted.findIndex((t) => t.team_id === myTeam?.id);
-  if (mine === 0) return `Ton équipe mène de ${gap} km. Ne lâche rien.`;
-  if (mine > 0) return `Il manque ${km(sorted[mine - 1].total_m - sorted[mine].total_m)} km à ton équipe pour remonter d'un couloir.`;
-  return `Couloir 1 devant de ${gap} km.`;
+/** Phrase d'accueil selon la semaine : encourager sans juger l'allure */
+function weekLine(m: number, pseudo: string) {
+  const k = m / 1000;
+  if (k === 0) return `${pseudo ? `${pseudo}, t` : 'T'}a semaine commence ici. Même 1 km compte.`;
+  if (k < 5) return 'Bien parti. Chaque petit km compte pour la bande.';
+  if (k < 15) return 'Belle semaine. Ton club peut compter sur toi.';
+  return 'Grosse semaine. Tu tires la bande vers le haut.';
 }
 
 export default function Home() {
@@ -43,8 +44,11 @@ export default function Home() {
       getMyChallenges(),
       me ? rpc<Profile>('get_profile', { p_user: me }) : Promise.resolve(null),
     ]);
-    const scores = await getTeamScores(mine.filter((m) => m.challenge.status === 'en_cours').map((m) => m.challenge.id));
-    return { mine, scores, my };
+    const liveIds = mine.filter((m) => m.challenge.status === 'en_cours').map((m) => m.challenge.id);
+    const scores = await getTeamScores(liveIds);
+    // coéquipiers nommés (test du 30/11 : « on ne sait pas avec qui on court »)
+    const mates = liveIds.length ? ((await supabase.from('member_scores').select('challenge_id, team_id, user_id, pseudo, total_m').in('challenge_id', liveIds)).data ?? []) : [];
+    return { mine, scores, my, mates: mates as { challenge_id: string; team_id: string; user_id: string; pseudo: string; total_m: number }[] };
   }, [me]);
   useRunsRealtime(reload);
 
@@ -63,7 +67,7 @@ export default function Home() {
   return (
     <Screen>
       <View style={s.header}>
-        <Text style={s.logo}>KILL KM</Text>
+        <Text style={s.logo}>GO IPPO</Text>
         <Pressable accessibilityLabel="Mon profil" onPress={() => me && router.push(`/profil/${me}`)} style={s.avatar}>
           <Text style={s.avatarText}>{pseudo.charAt(0).toUpperCase() || '?'}</Text>
         </Pressable>
@@ -80,7 +84,9 @@ export default function Home() {
           <Text style={[s.big, { fontSize: bigSize, lineHeight: bigSize * 0.88, letterSpacing: -bigSize * 0.06 }]}>{km(weekM)}</Text>
           <Text style={s.bigUnit}>KM</Text>
         </View>
-        <Serif size={34} color={C.accent} style={{ marginTop: 8 }}>Chaque km compte, même les petits.</Serif>
+        <Serif size={30} color={C.accent} style={{ marginTop: 8 }}>{weekLine(weekM, pseudo)}</Serif>
+        <P dim style={{ marginTop: 6 }}>Tes km du lundi au dimanche. Ils comptent pour ton club et pour tes courses.</P>
+        <Streak />
         <View style={{ marginTop: 16 }}>
           <Bars values={week.map((m) => m / 1000)} labels={['L', 'M', 'M', 'J', 'V', 'S', 'D']} highlight={today} height={64} track />
         </View>
@@ -102,23 +108,32 @@ export default function Home() {
                 <Mono style={{ fontSize: FS.btn, fontWeight: '500' }}>fin dans {timeLeft(c.ends_at)}</Mono>
               </View>
               <Mono style={{ marginBottom: 12, color: C.text }}>{courseName(c)}{team ? `, ${team.name}` : ''}</Mono>
+              <RaceProgress startsAt={c.starts_at} endsAt={c.ends_at} teams={teams} myTeamId={team?.id} />
               <View style={bleed}><Scoreboard teams={teams} myTeamId={team?.id} /></View>
-              <Serif style={{ marginTop: 14 }}>{raceLine(teams, team)}</Serif>
+              {team ? (
+                <P dim style={{ marginTop: 12 }}>
+                  Avec toi : {data!.mates.filter((m) => m.challenge_id === c.id && m.team_id === team.id && m.user_id !== me)
+                    .sort((a, b) => b.total_m - a.total_m).map((m) => `${m.pseudo} (${km(m.total_m)} km)`).join(', ') || 'personne pour l\'instant'}.
+                  {' '}Cours quand tu veux : chaque km s'ajoute à ton équipe.
+                </P>
+              ) : null}
             </Pressable>
           );
         })}
         {!loading && live.length === 0 ? (
           <View style={{ marginTop: 28 }}>
             <Text style={s.h2}>En cours</Text>
-            <Empty>Rien en cours pour l'instant. Trouve un couloir.</Empty>
+            <Empty>Aucune course en cours. Une course, c'est des équipes équilibrées qui cumulent des km pendant 3 à 7 jours. Avec ou sans club.</Empty>
             <Button label="Trouver une course" onPress={() => router.navigate('/courses')} />
           </View>
         ) : null}
       </>} right={<>
         <View style={{ height: width < 980 ? 28 : 0 }} />
         <HealthCard onSynced={reload} />
+        <Inbox />
 
         {waiting.length > 0 ? <H2>En attente de départ</H2> : null}
+        {waiting.length > 0 ? <P dim style={{ marginBottom: 10 }}>Tu es inscrit : au départ, on fait des équipes équilibrées, forts et débutants mélangés.</P> : null}
         {waiting.map(({ challenge: c, players, places }) => (
           <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
             <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
@@ -134,7 +149,7 @@ export default function Home() {
 
         <Pressable accessibilityRole="button" onPress={() => router.push('/avis?from=accueil')} style={[s.missing, { marginTop: 28 }]}>
           <View style={[s.dot, { backgroundColor: C.accent }]} />
-          <Text style={s.missingText}>Tu testes Kill KM ?</Text>
+          <Text style={s.missingText}>Tu testes Go Ippo ?</Text>
           <Text style={s.missingLink}>Donner ton avis</Text>
         </Pressable>
       </>} />
@@ -146,7 +161,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 22 },
   logo: { fontFamily: F.logo, fontWeight: '900', fontSize: FS.lg, letterSpacing: -0.4, color: C.text, ...wide(125) },
   avatar: { width: 44, height: 44, borderRadius: R.round, backgroundColor: C.khaki, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: C.bg, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },
+  avatarText: { color: C.cream, fontFamily: F.body, fontWeight: '800', fontSize: FS.md, ...wide(125) },
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 6 },
   big: { fontFamily: F.display, fontWeight: '900', color: C.text, ...wide(125) },
   bigUnit: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, color: C.text, ...wide(125) },

@@ -67,7 +67,7 @@ export default function ProfilPage() {
 
   const d = p.dashboard;
   const today = (new Date().getDay() + 6) % 7;
-  const role = p.secte ? `${p.secte.role === 'gourou' ? 'Gourou' : 'Disciple'} de ${p.secte.name}` : 'Coureur sans club';
+  const role = p.secte ? `${p.secte.role === 'gourou' ? 'Capitaine' : 'Membre'} de ${p.secte.name}` : 'Coureur sans club';
   const per = period.data;
   const now = parisWall(new Date());
   // Semaine : jour par jour. Mois en cours : jour par jour. Année : janvier à décembre.
@@ -139,7 +139,10 @@ export default function ProfilPage() {
           </View>
 
           <KhakiPanel style={s.pace}>
-            <View style={{ flex: 1 }}><Text style={s.paceN}>{fmtPace(d.avg_pace_s)}</Text><Mono style={s.paceL}>allure moy. /km</Mono></View>
+            {/* l'allure n'est montrée qu'à soi : ici on ne se compare pas (avis négatifs Strava, 30/11) */}
+            {p.is_me
+              ? <View style={{ flex: 1 }}><Text style={s.paceN}>{fmtPace(d.avg_pace_s)}</Text><Mono style={s.paceL}>ton allure moy. /km (visible par toi seul)</Mono></View>
+              : <View style={{ flex: 1 }}><Text style={s.paceN}>{km((d.week_days ?? []).reduce((a, b) => a + b, 0))}</Text><Mono style={s.paceL}>km cette semaine</Mono></View>}
             <View style={{ flex: 1 }}><Text style={s.paceN}>{d.runs_count}</Text><Mono style={s.paceL}>runs</Mono></View>
             <View style={{ flex: 1 }}><Text style={s.paceN}>{km(d.longest_m ?? 0)}</Text><Mono style={s.paceL}>km plus long</Mono></View>
           </KhakiPanel>
@@ -152,7 +155,7 @@ export default function ProfilPage() {
             <View key={r.started_at} style={s.run}>
               <View style={{ flex: 1 }}>
                 <Serif size={22}>{dayLabel(r.started_at)}{r.district ? `, ${r.district}` : ''}</Serif>
-                <Mono style={{ fontWeight: '500', fontSize: FS.btn }}>{duration(r.duration_s)}, {pace(r.distance_m, r.duration_s).replace(' /km', ' au km')}</Mono>
+                <Mono style={{ fontWeight: '500', fontSize: FS.btn }}>{duration(r.duration_s)}{p.is_me ? `, ${pace(r.distance_m, r.duration_s).replace(' /km', ' au km')}` : ''}</Mono>
               </View>
               <Text style={s.runKm}>{km(r.distance_m)}</Text>
             </View>
@@ -200,7 +203,7 @@ const s = StyleSheet.create({
   total: { width: '50%', paddingVertical: 14 },
   rowTop: { borderTopWidth: 1, borderTopColor: C.line },
   palm: { flexDirection: 'row', gap: 10, marginTop: 16 },
-  palmCell: { flex: 1, backgroundColor: C.text, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16 },
+  palmCell: { flex: 1, backgroundColor: C.dark, borderRadius: R.card, paddingVertical: 14, paddingHorizontal: 16 },
   palmN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xxl, lineHeight: 42, letterSpacing: -1.5, color: C.white, ...wide(125) },
   palmL: { fontFamily: F.body, fontWeight: '700', fontSize: FS.btn, color: C.white, marginTop: 2 },
   sep: { paddingLeft: 14, borderLeftWidth: 1, borderLeftColor: C.line },

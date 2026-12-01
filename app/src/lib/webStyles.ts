@@ -1,8 +1,8 @@
 // Styles globaux du site (web uniquement), DA Piste : fond crème, petites animations sobres.
-import { ACCENT } from './theme';
+import { ACCENT, C, IS_DARK } from './theme';
 
 export const GLOBAL_CSS = `
-html, body { background: #EEEDE8; }
+html, body { background: ${C.bg}; color-scheme: ${IS_DARK ? 'dark' : 'light'}; }
 body { font-variant-numeric: tabular-nums; }
 ::selection { background: ${ACCENT}; color: #fff; }
 :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
@@ -22,7 +22,7 @@ body { font-variant-numeric: tabular-nums; }
   cursor: pointer;
 }
 [data-kk="btn"]:hover { filter: brightness(1.12); }
-[data-kk="btn-ghost"]:hover, [data-kk="chip"]:hover { background-color: rgba(28,28,26,.06); }
+[data-kk="btn-ghost"]:hover, [data-kk="chip"]:hover { background-color: ${IS_DARK ? 'rgba(238,237,232,.08)' : 'rgba(28,28,26,.06)'}; }
 [data-kk="btn"]:active, [data-kk="btn-ghost"]:active, [data-kk="chip"]:active { transform: scale(.97); }
 [data-kk="card"]:hover { box-shadow: 0 6px 18px rgba(28,28,26,.10); }
 [data-kk="tab"]:hover div + div { color: #fff !important; }

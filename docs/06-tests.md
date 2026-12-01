@@ -1,4 +1,4 @@
-# 6. Tests · Kill KM
+# 6. Tests · Go Ippo
 
 > Étape 8 de la démarche. Les 3 types demandés : unitaires, intégration, end-to-end. Plus les tests de sécurité écrits directement en SQL dans la base.
 > Les 3 types tournent tout seuls sur GitHub à chaque push : onglet **Actions**, workflow **Tests** ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)).
@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | **Unitaires** | Les fonctions de l'appli, seules, sans réseau : km, durées, allures, compte à rebours, titres courts des missions, règle des secteurs, lieu d'un run (réponse OpenStreetMap simulée) | Vitest | [`app/tests/unit/`](../app/tests/unit) | Ordinateur et GitHub | 24/24 |
 | **Intégration** | L'appli parle à la **vraie base** comme le téléphone, et les règles d'accès tiennent : un visiteur ne voit pas les sectes, ne lit ni runs ni messages, un coureur ne se donne pas le rôle admin, n'écrit pas de run en direct, voit le score d'une course sans en lire les runs, ne lit pas les chats d'une mission dont il n'est pas | Vitest + supabase-js | [`app/tests/integration/`](../app/tests/integration) | GitHub (la base n'est pas joignable depuis l'environnement de Claude) | 11 tests, voir Actions. Un refus doit être un vrai refus de la base (code de droits), pas une panne réseau : sinon le test échoue |
-| **End-to-end** | Un vrai navigateur, format téléphone, sur le site en ligne : page de connexion, redirection d'un visiteur, connexion, suivre une course en cours, Secteurs et recherche d'un coureur, page Secte sans secte | Playwright (Chromium, Pixel 7) | [`app/tests/e2e/`](../app/tests/e2e) | GitHub, sur la préprod (`piste`) ou la prod (`main`) | 5 tests, voir Actions |
+| **End-to-end** | Un vrai navigateur, format téléphone : page d'entrée (un seul bouton, 3 étapes, formulaire après le clic), questionnaire sans compte, redirection d'un visiteur ; connecté : suivre une course, Quartiers et recherche d'un coureur, Club sans club | Playwright (Chromium, Pixel 7) | [`app/tests/e2e/`](../app/tests/e2e) | GitHub, à chaque push : le site est construit et servi sur la machine de test (la préprod Netlify est privée). Variable `BASE_URL` pour viser une adresse en ligne | 6 tests : 3 passent le 01/12, 3 « connectés » attendent les secrets `TEST_EMAIL` / `TEST_PASSWORD` |
 | **Sécurité en base** | Les fonctions et la RLS, rôle par rôle, dans une transaction annulée à la fin | SQL | [`supabase/tests/`](../supabase/tests) | Supabase > SQL Editor | 69 + 14 + 16 + 7 tests OK |
 
 ## Lancer les tests
@@ -35,6 +35,10 @@ Tests SQL : copier le fichier dans Supabase > SQL Editor et lancer. Le résultat
 | [`11_social.sql`](../supabase/tests/11_social.sql) | Profils secrets, abonnements, divinités, lieu des runs | 14/14 le 30/11 |
 | [`12_audit_30_11.sql`](../supabase/tests/12_audit_30_11.sql) | Scores visibles par un spectateur sans lire les runs, missions visibles, chats fermés, appels refusés sans connexion | 16/16 le 30/11 (après une correction trouvée par ce test) |
 | [`13_sectes_chat_classement.sql`](../supabase/tests/13_sectes_chat_classement.sql) | Chat de secte réservé aux membres, classement des sectes | 7/7 le 30/11 |
+| [`18_sorties_plus.sql`](../supabase/tests/18_sorties_plus.sql) | Sortie « débutants », public inconnu refusé, objectif du mois proposé puis fixé par le capitaine, un membre ne le change pas, sans club rien | 13/13 le 01/12 |
+| [`17_questionnaire.sql`](../supabase/tests/17_questionnaire.sql) | Un visiteur répond mais ne lit rien, réponse vide ou géante refusée, écriture directe refusée, seul l'admin lit | 7/7 le 01/12 |
+| [`16_vie_privee_runs.sql`](../supabase/tests/16_vie_privee_runs.sql) | Point de départ et durée illisibles par l'API, km et scores intacts, pas d'allure sur le profil d'un autre | 8/8 le 01/12 |
+| [`15_go_ippo_social.sql`](../supabase/tests/15_go_ippo_social.sql) | Tirage équilibré (écart entre équipes), bravos (pas à soi, pas hors du club, retrait), « Mes messages » et non-lus, effort, série, total des clubs, écriture directe refusée | 13/13 le 30/11 |
 | [`14_sorties.sql`](../supabase/tests/14_sorties.sql) | Sorties du club : seul le capitaine propose, pas de date passée, réponse et changement d'avis, un autre club ne voit ni ne répond, pas d'écriture directe, sortie annulée fermée | 10/10 le 30/11 |
 
 ## Ce que les tests ont attrapé
