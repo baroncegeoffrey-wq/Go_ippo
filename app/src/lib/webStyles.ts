@@ -22,7 +22,7 @@ body { font-variant-numeric: tabular-nums; }
   cursor: pointer;
 }
 [data-kk="btn"]:hover { filter: brightness(1.12); }
-[data-kk="btn-ghost"]:hover, [data-kk="chip"]:hover { background-color: ${IS_DARK ? 'rgba(238,237,232,.08)' : 'rgba(28,28,26,.06)'}; }
+[data-kk="btn-ghost"]:hover, [data-kk="chip"]:not([aria-selected="true"]):hover { background-color: ${IS_DARK ? 'rgba(238,237,232,.08)' : 'rgba(28,28,26,.06)'}; }
 [data-kk="btn"]:active, [data-kk="btn-ghost"]:active, [data-kk="chip"]:active { transform: scale(.97); }
 [data-kk="card"]:hover { box-shadow: 0 6px 18px rgba(28,28,26,.10); }
 [data-kk="tab"]:hover div + div { color: #fff !important; }

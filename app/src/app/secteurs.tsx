@@ -69,8 +69,10 @@ export default function Secteurs() {
   // classement complet du secteur affiché (la ville entière ou un arrondissement), tous les coureurs
   const full = useLoad(async () => (city ? rpc<Runner[]>('zone_full_ranking', { p_city: city, p_district: zoneName }) : []), [city, zoneName]);
 
-  const top5 = cities.filter((c) => c !== city).slice(0, 5);
-  const maxCity = totals.get(top5[0]) ?? 0;
+  // Top 5 fixe (retour Max 01/12) : avant, la ville affichée sortait de la liste et les rangs bougeaient au clic
+  // (Gentilly n°1 cliqué => Paris devenait n°1). Maintenant le classement ne bouge pas, la ville affichée est surlignée.
+  const top5 = cities.slice(0, 5);
+  const maxCity = totals.get(cities[0]) ?? 0;
   const gods = new Map((data?.cities ?? []).map((c) => [c.city, c]));
 
   function pickCity(c: string | null) { setPicked(c); setSel(null); setQ(''); setRq(''); }
@@ -79,7 +81,7 @@ export default function Secteurs() {
   const list = full.data ?? [];
   const god = list[0];
   const meRow = list.find((r) => r.user_id === me);
-  const gap = !god ? null : !meRow ? 'Cours ici pour entrer au classement.'
+  const gap = !god ? null : !meRow ? `Lance un run qui démarre à ${zoneName ?? city} pour entrer dans ce classement.`
     : meRow.rank === 1 ? 'Tu règnes ici. Tiens la couronne.'
     : `Il te manque ${km(god.total_m - meRow.total_m + 1)} km pour détrôner ${god.pseudo}.`;
   const shown = rq.trim() ? list.filter((r) => norm(r.pseudo).includes(norm(rq))) : list.slice(1);
@@ -177,19 +179,22 @@ export default function Secteurs() {
   const hotCities = top5.length > 0 ? (
     <>
       <H2 style={{ marginTop: width < 980 ? 28 : 0 }}>Les autres villes</H2>
-      <Serif color={C.accent} style={{ marginBottom: 10 }}>Les plus en feu ces 30 jours. Touche une ville pour y aller.</Serif>
+      <Serif color={C.accent} style={{ marginBottom: 10 }}>Le top 5 des villes sur 30 jours. Touche une ville pour voir son classement.</Serif>
+      {myCity && city !== myCity ? (
+        <Row style={{ marginBottom: 10 }}><Chip label={`Revenir à ${myCity}`} onPress={() => pickCity(myCity)} /></Row>
+      ) : null}
       {top5.map((c, i) => {
         const total = totals.get(c) ?? 0;
         const [bg, ink] = heat(total, maxCity);
         const god = gods.get(c);
         const on = c === city;
         return (
-          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`Voir ${c}`} onPress={() => pickCity(c)} style={[s.cityRow, on && { backgroundColor: C.panel }]}>
+          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`Voir ${c}`} onPress={() => pickCity(c)} accessibilityState={{ selected: on }} style={[s.cityRow, on && { backgroundColor: C.panel, borderLeftWidth: 4, borderLeftColor: C.accent }]}>
             <View style={[s.cityHeat, { backgroundColor: bg }]}>
               <Text style={[s.cityHeatN, { color: ink }]}>{i + 1}</Text>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.cityName} numberOfLines={1}>{c}</Text>
+              <Text style={s.cityName} numberOfLines={1}>{c}{on ? '  ·  affichée' : ''}</Text>
               <Text style={s.cityMeta}>{String(Math.round(total / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} km au total</Text>
             </View>
             {god ? (

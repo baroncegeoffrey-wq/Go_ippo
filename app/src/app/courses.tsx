@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { StartPicker, useStart } from '../components/StartPicker';
-import { Badge, Button, Card, Chip, Columns, Empty, ErrorText, H2, Input, Loading, Mono, P, Row, RoundButton, Screen, Serif, Tabs, Title } from '../components/ui';
+import { Button, Card, Chip, Columns, Empty, ErrorText, H2, Input, Loading, Mono, P, Row, RoundButton, Screen, Serif, StatusBadge, Tabs, Title } from '../components/ui';
 import { type Challenge, getMyChallenges, getTeamScores, useLoad } from '../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
 import { rpc, supabase } from '../lib/supabase';
@@ -113,7 +113,8 @@ export default function Courses() {
           <Card>
             <Text style={s.cardTitle}>Nouvelle course ouverte</Text>
             <P dim style={{ marginVertical: 8 }}>Format : {size ?? 3} contre {size ?? 3}, {days ?? 7} jours. Change la taille avec les onglets, la durée juste en dessous.</P>
-            <Input label="Nom (facultatif)" value={name} onChangeText={setName} placeholder="Ex : Les fous du dimanche" />
+            <Input label="Nom de la course (facultatif)" value={name} onChangeText={setName} placeholder="Ex : Les fous du dimanche" />
+            <P dim style={{ marginBottom: 12 }}>Les noms des équipes (Les Fusées, Les Météores…) sont tirés au sort au départ, en même temps que les équipes : pas de nom moqueur possible.</P>
             <StartPicker value={start} onChange={setStart} />
             <Button label="Créer et prendre un dossard" color={C.accent} onPress={create} />
           </Card>
@@ -132,6 +133,7 @@ export default function Courses() {
                   <View style={s.tag}><Text style={s.tagText}>{players}/{places}</Text></View>
                 </Row>
                 <Bibs size={c.team_size} players={players} places={places} />
+                <Mono style={{ fontWeight: '500' }}>Équipes et noms d'équipe tirés au sort au départ.</Mono>
                 <P dim>{players < 6 ? `Encore ${6 - players} coureur${6 - players > 1 ? 's' : ''} minimum avant le départ, sinon elle sera annulée. Partage-la !` : 'Assez de monde : la course partira à l\'heure.'}</P>
                 <Button label="Voir la course" variant="ghost" onPress={() => router.push(`/course/${c.id}`)} />
               </View>
@@ -171,15 +173,15 @@ export default function Courses() {
         {/* Courses en cours, à suivre en spectateur (retour de Geoffrey 30/11) */}
         {(live.data?.list.length ?? 0) > 0 ? (
           <View style={{ marginBottom: 18 }}>
-            <H2 style={{ marginTop: 0 }}>En ce moment</H2>
-            <Serif color={C.dim} size={17} style={{ marginBottom: 10 }}>Les courses qui tournent. Touche pour suivre le score en direct.</Serif>
+            <H2 style={{ marginTop: 0 }}>Courses en cours</H2>
+            <Serif color={C.dim} size={17} style={{ marginBottom: 10 }}>Déjà parties, on ne peut plus s'y inscrire. Touche pour suivre le score en direct.</Serif>
             {live.data!.list.map((c) => {
               const teams = live.data!.scores.filter((t) => t.challenge_id === c.id).sort((a, b) => a.rank - b.rank);
               return (
                 <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)}>
                   <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                     <Text style={[s.cardTitle, { flex: 1 }]} numberOfLines={2}>{courseName(c)}</Text>
-                    <Badge label={MODE_LABEL[c.mode]} />
+                    <StatusBadge status="en_cours" />
                   </Row>
                   <View style={{ marginTop: 10, gap: 6 }}>
                     {teams.slice(0, 3).map((t, i) => (
@@ -190,7 +192,7 @@ export default function Courses() {
                       </Row>
                     ))}
                   </View>
-                  <Mono style={{ marginTop: 10, fontWeight: '500' }}>Fin dans {timeLeft(c.ends_at)}</Mono>
+                  <Mono style={{ marginTop: 10, fontWeight: '500' }}>{MODE_LABEL[c.mode]}, fin dans {timeLeft(c.ends_at)}</Mono>
                 </Card>
               );
             })}

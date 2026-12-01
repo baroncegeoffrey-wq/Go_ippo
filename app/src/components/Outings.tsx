@@ -83,10 +83,23 @@ function OutingCard({ o, captain, reload }: { o: Outing; captain: boolean; reloa
           {o.no_count ? `. ${o.no_count} pas cette fois.` : ''}
         </P>
         {/* répondre : en bas de la carte, à portée de pouce ; la réponse choisie est pleine */}
-        <View style={s.two}>
-          <Button label="Pas cette fois" variant={o.my_answer === 'non' ? 'solid' : 'ghost'} style={{ flex: 1 }} onPress={() => answer('non')} />
-          <Button label={o.my_answer === 'oui' ? 'Je viens ✓' : 'Je viens'} color={C.accent} variant={o.my_answer === 'oui' || !o.my_answer ? 'solid' : 'ghost'} style={{ flex: 1 }} onPress={() => answer('oui')} />
-        </View>
+        {/* retour Max 01/12 : une fois répondu, on ne voit plus que l'action utile (annuler ou changer d'avis) */}
+        {o.my_answer === 'oui' ? (
+          <View style={s.answered}>
+            <Badge label="Tu viens" color={C.khaki} />
+            <Button label="Annuler" variant="ghost" small onPress={() => answer('non')} />
+          </View>
+        ) : o.my_answer === 'non' ? (
+          <View style={s.answered}>
+            <Badge label="Pas cette fois" />
+            <Button label="J'ai changé d'avis, je viens" color={C.accent} small onPress={() => answer('oui')} />
+          </View>
+        ) : (
+          <View style={s.two}>
+            <Button label="Pas cette fois" variant="ghost" style={{ flex: 1 }} onPress={() => answer('non')} />
+            <Button label="Je viens" color={C.accent} style={{ flex: 1 }} onPress={() => answer('oui')} />
+          </View>
+        )}
         {err ? <ErrorText>{err}</ErrorText> : null}
         {captain ? <Button label="Annuler la sortie" confirm="Annuler ?" small variant="ghost" color={C.danger} style={{ alignSelf: 'flex-start' }}
           onPress={async () => { await rpc('cancel_outing', { p_outing_id: o.id }); reload(); }} /> : null}
@@ -166,6 +179,7 @@ const s = StyleSheet.create({
   hour: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.cream, ...wide(120) },
   title: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.text, ...wide(115) },
   two: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  answered: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6 },
   past: { borderBottomWidth: 1, borderBottomColor: C.line, paddingVertical: 10 },
   pastTitle: { fontFamily: F.body, fontWeight: '800', fontSize: FS.md, color: C.text },
   kicker: { fontFamily: F.body, fontWeight: '800', fontSize: FS.btn, color: C.dim, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },

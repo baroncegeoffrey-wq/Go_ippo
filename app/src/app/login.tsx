@@ -53,6 +53,9 @@ export default function Login() {
   const [info, setInfo] = useState<string | null>(null);
   const scroller = useRef<ScrollViewInstance>(null);
   const howY = useRef(0);
+  // touche Entrée dans un champ = même effet que le bouton (retour Max 01/12)
+  const fire = useRef<(() => void) | null>(null);
+  const enter = { onSubmitEditing: () => fire.current?.(), returnKeyType: 'go' as const };
   const open = (m: 'login' | 'signup') => { setInfo(null); setMode(m); setStage('form'); scroller.current?.scrollTo({ y: 0, animated: true }); };
   // la police étirée du site fait environ 0,9 fois sa taille par lettre : « PREMIER » doit tenir sur une ligne
   const big = wide ? Math.min(96, width / 15) : Math.min(60, (width - 40) / 8.5);
@@ -107,12 +110,12 @@ export default function Login() {
           <View style={s.rule} /><Mono>OU PAR EMAIL</Mono><View style={s.rule} />
         </Row>
       ) : null}
-      {mode === 'signup' ? <Input label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="Ton prénom ou un surnom" /> : null}
-      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="toi@mail.com" />
-      {mode !== 'forgot' ? <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••" /> : (
+      {mode === 'signup' ? <Input label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="Ton prénom ou un surnom" {...enter} /> : null}
+      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="toi@mail.com" {...enter} />
+      {mode !== 'forgot' ? <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••" {...enter} /> : (
         <Serif size={17} style={{ marginBottom: 12 }}>Tape l'email de ton compte : on t'envoie un lien pour choisir un nouveau mot de passe.</Serif>
       )}
-      <Button label={mode === 'login' ? 'Entrer' : mode === 'signup' ? 'Créer mon compte' : 'Recevoir le lien'} onPress={submit} />
+      <Button label={mode === 'login' ? 'Entrer' : mode === 'signup' ? 'Créer mon compte' : 'Recevoir le lien'} onPress={submit} fireRef={fire} />
       {info ? <Text style={s.info}>{info}</Text> : null}
       <View style={{ marginTop: 16, gap: 12 }}>
         {mode === 'signup' ? <TextLink label="J'ai déjà un compte" color={C.text} onPress={() => { setInfo(null); setMode('login'); }} /> : null}
@@ -158,14 +161,27 @@ export default function Login() {
           {WEB ? <div style={{ position: 'absolute', inset: 0, backgroundImage: THERMAL_BG }} /> : null}
           <Text style={s.howTitle}>Comment ça marche</Text>
           <View style={[s.steps, wide && { flexDirection: 'row', alignItems: 'flex-start' }]}>
-            <Step n="1" t="Tu rejoins un club" d="Près de chez toi, ou crée le tien. Débutant, parent, timide, nouveau dans le coin : tout le monde est bienvenu. Envie de commencer seul ? Les courses ouvertes te placent dans une équipe équilibrée." wide={wide} />
-            <Step n="2" t="Chacun court de son côté" d="Quand tu veux, à ton rythme. Tes km se comptent tout seuls depuis ton téléphone et s'ajoutent à ceux du club. Les km comptent, l'allure non." clip="/media/chacun-son-rythme.mp4" poster="/media/chacun-son-rythme.jpg" wide={wide} />
-            <Step n="3" t="Et un jour, on se retrouve" d="Vous faites connaissance dans le chat. Puis le capitaine propose une sortie pour courir ensemble en vrai : tu dis « Je viens » ou « Pas cette fois »." clip="/media/ensemble.mp4" poster="/media/ensemble.jpg" wide={wide} />
+            <Step n="1" t="Rejoins un club" d="Près de chez toi, ou crée le tien. Débutant, parent, timide, nouveau dans le coin : tout le monde est bienvenu. Envie de commencer seul ? Les courses ouvertes te placent dans une équipe équilibrée." wide={wide} />
+            <Step n="2" t="Cours à ton rythme" d="Quand tu veux, à ton rythme. Tes km se comptent tout seuls depuis ton téléphone et s'ajoutent à ceux du club. Les km comptent, l'allure non." clip="/media/chacun-son-rythme.mp4" poster="/media/chacun-son-rythme.jpg" wide={wide} />
+            <Step n="3" t="Retrouvez-vous" d="Vous faites connaissance dans le chat. Puis le capitaine propose une sortie pour courir ensemble en vrai : tu dis « Je viens » ou « Pas cette fois »." clip="/media/ensemble.mp4" poster="/media/ensemble.jpg" wide={wide} />
           </View>
           {/* pourquoi des classements dans une appli douce : on le dit franchement (retour de Geoffrey 30/11) */}
           <View style={s.fun}>
             <Text style={s.funTitle}>Un peu de jeu, beaucoup de plaisir</Text>
             <Serif size={19} color={C.ink}>On aime courir, pas se comparer. Mais un petit défi, ça booste : chaque semaine, les clubs peuvent se défier sur les km cumulés, et chaque quartier a sa légende. Pour le fun et pour se motiver. Ici, ce sont les km qui comptent, jamais l'allure.</Serif>
+          </View>
+          {/* ce qu'il y a dans l'appli avant même de s'inscrire (retour Max 01/12 : « les gens aiment savoir ») */}
+          <View style={[s.fun, { marginTop: 14 }]}>
+            <Text style={s.funTitle}>Dans l'appli</Text>
+            {[
+              ['Tes km', 'comptés tout seuls depuis ton appli de course habituelle, ajoutés à ceux de ton club.'],
+              ['Ton club', 'un chat pour faire connaissance et les sorties proposées par le capitaine.'],
+              ['Les défis', 'club contre club sur une semaine, pour le fun.'],
+              ['Les courses ouvertes', 'pas encore de club ? On te place dans une équipe équilibrée.'],
+              ['Ton quartier', 'le classement local : qui fait le plus de km près de chez toi.'],
+            ].map(([k, v]) => (
+              <Text key={k} style={s.inApp}><Text style={{ fontWeight: '900' }}>{k} : </Text>{v}</Text>
+            ))}
           </View>
           <View style={{ alignItems: 'center', marginTop: 36 }}>{cta(false)}</View>
         </View>
@@ -188,7 +204,7 @@ function Step({ n, t, d, clip, poster, wide }: { n: string; t: string; d: string
       <Row style={{ gap: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
         <Text style={s.stepN}>{n}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={s.stepT}>{t}</Text>
+          <Text style={s.stepT} numberOfLines={1}>{t}</Text>
           <Serif size={18} color={C.cream}>{d}</Serif>
         </View>
       </Row>
@@ -212,6 +228,7 @@ const s = StyleSheet.create({
   kanjiBig: { fontSize: 120, lineHeight: 140, color: C.accent, fontWeight: '900' },
   kanjiSub: { fontFamily: F.display, fontWeight: '900', fontSize: FS.lg, color: C.ink, letterSpacing: 6, ...wideFont(125) },
   fun: { backgroundColor: C.cream, borderRadius: R.card, padding: 20, marginTop: 32, maxWidth: 760, width: '100%', alignSelf: 'center', gap: 8 },
+  inApp: { fontFamily: F.body, fontSize: FS.sm, lineHeight: 22, color: C.ink },
   funTitle: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.accent, textTransform: 'uppercase', ...wideFont(115) },
   stepN: { fontFamily: F.display, fontWeight: '900', fontSize: FS.xl, color: C.cream, width: 30, ...wideFont(125) },
   stepT: { fontFamily: F.display, fontWeight: '900', fontSize: FS.md, color: C.cream, textTransform: 'uppercase', marginBottom: 4, ...wideFont(115) },
