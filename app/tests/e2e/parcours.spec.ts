@@ -13,6 +13,8 @@ test('la page d\'entrée : un seul bouton, le principe en 3 étapes, puis le for
   await expect(page.getByPlaceholder('toi@mail.com')).toHaveCount(0);
   await page.getByText('Je me lance').first().click();
   await expect(page.getByPlaceholder('toi@mail.com')).toBeVisible();
+  // onglets « J'ai un compte / Je crée mon compte » (01/12) : le lien « mot de passe oublié » est côté connexion
+  await page.getByRole('tab', { name: 'J\'ai un compte' }).click();
   await expect(page.getByText('Mot de passe oublié ?')).toBeVisible();
 });
 
