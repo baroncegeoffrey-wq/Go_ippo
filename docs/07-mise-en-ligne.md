@@ -29,15 +29,30 @@ Le chemin d'une modification :
 2. La pull request `dev` → `main` fabrique la préprod. On la teste : passage navigateur, tests automatiques (onglet Actions).
 3. Si tout est bon, on **merge** dans `main` : la prod est mise à jour. **Coûte 15 crédits Netlify sur 300 par mois** : on le fait une fois par lot, jamais pour un petit correctif.
 
-Une seule base Supabase sert la préprod et la prod (projet gratuit). C'est une limite connue : un test en préprod écrit dans la vraie base. Les tests SQL s'en protègent en annulant tout à la fin (ils finissent par une erreur volontaire qui défait leurs changements).
+Depuis le 01/12, **deux bases Supabase** :
 
-## État au 30/11
+| Base | Projet | Sert à |
+|---|---|---|
+| Prod | `iipuoyedjdotnlfulbmk` (« Kill Km », partagée avec `kill-km`) | Le site en ligne (`main`) |
+| Préprod | `uscchgrbobwcuqealzkk` (« Go Ippo preprod », eu-west-3) | Les prévisualisations Netlify (pull request `dev` → `main`) |
+
+Netlify choisit la base selon le contexte : variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY` réglées à part pour `deploy-preview` (préprod), `production`, `branch-deploy` et `dev` restent sur la prod. Un test en préprod n'écrit donc plus dans la vraie base.
+
+Comment la préprod a été montée (01/12) :
+
+1. Les 28 migrations rejouées dans l'ordre, regroupées en 10 passes. Les numéros de version dans l'historique Supabase de la préprod ne sont pas ceux des noms de fichiers (normal, l'outil date chaque passe). Schéma vérifié identique à la prod : 26 tables, 94 fonctions, 30 règles RLS, 2 tâches planifiées, mêmes empreintes.
+2. Les données de démo copiées depuis la prod : 95 comptes (les 4 comptes jury gardent leur mot de passe, les autres ne peuvent pas se connecter), 5 clubs et 81 membres, 9 courses (dont « La course du jury »), 16 équipes, 57 inscriptions, 26 salons, 20 messages, 550 runs (4 538 km, comme en prod), la sortie du samedi et ses réponses, les abonnements, les demandes d'adhésion, les défis, les 2 « Envie de courir ? ».
+3. Pas copiés : les retours testeurs et entretiens, les photos, les messages de test.
+
+Règle : **toute nouvelle migration se joue d'abord en préprod**, on teste sur la prévisualisation, puis on la joue en prod au moment du merge.
+
+## État au 01/12
 
 | Élément | État |
 |---|---|
 | Repo `Go_ippo` | Créé le 30/11, code poussé sur `main` et `dev` : https://github.com/baroncegeoffrey-wq/Go_ippo |
 | Prod | Publique depuis le 01/12. Premier lot fusionné le 01/12 à 1h43 (PR #1). Prévisualisations réservées à l'équipe Netlify |
-| Site Netlify `go-ippo` | Créé le 30/11 (réglages dans [`netlify.toml`](../netlify.toml), variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY`). Prod : https://go-ippo.netlify.app. Préprod : https://deploy-preview-2--go-ippo.netlify.app |
+| Site Netlify `go-ippo` | Créé le 30/11 (réglages dans [`netlify.toml`](../netlify.toml), variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_KEY`). Prod : https://go-ippo.netlify.app. Préprod : https://deploy-preview-3--go-ippo.netlify.app (base préprod) |
 | Bon à savoir | Netlify ne reconstruit la préprod que si le dossier `app/` a changé : un commit qui ne touche que les docs ne lance pas de build (gratuit, et normal) |
 | Migrations | 28 fichiers alignés sur la base (01/12) |
 | Version `kill-km` (sectes) | Intacte sur la branche `piste`, toujours en ligne |

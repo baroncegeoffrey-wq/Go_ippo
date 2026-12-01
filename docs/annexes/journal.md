@@ -41,6 +41,7 @@ Corrigé : run démo daté dans le passé, liste "Mes runs" pas rafraîchie, nom
 | 26/11 | Health Connect comme source des km. Strava / Garmin API écartés |
 | 27/11 | Rôles admin / gourou / disciple, sectes, 3 modes : course ouverte, battle royale divine, mission divine du lundi. Durée 3 à 7 j, date de départ choisie. Tout est codé pour le rendu |
 | 27/11 | Choix par défaut à valider : 1 secte max par joueur, secte sans adversaire reportée au lundi suivant |
+| 01/12 | Deux bases Supabase : la préprod (`uscchgrbobwcuqealzkk`) sert les prévisualisations Netlify, la prod reste sur `iipuoyedjdotnlfulbmk`. Toute migration passe d'abord par la préprod (voir `docs/07-mise-en-ligne.md`) |
 | 26/11 | Geoffrey seul pour l'instant. Ordre : Back, puis Santé, puis Front. Nico et le dev front en renfort plus tard |
 
 ## Plus tard (hors rendu)
@@ -410,3 +411,9 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - 01/12 16h46 : lot du jour mergé en prod (PR #2, 15 crédits Netlify), https://go-ippo.netlify.app à jour.
 - Tests : les secrets GitHub fonctionnent (jury.coureur se connecte). Le test « run écrit en direct » envoyait un run de 42 km en 60 s : le contrôle de vraisemblance le refusait avant la RLS (P0001). Il envoie maintenant un run crédible pour tester vraiment le refus d'accès (42501).
 - 01/12 18h : tous les tests au vert sur GitHub avec les secrets : unitaires 32/32, intégration 12/12 (vraie base, connecté en jury.coureur), end-to-end 6/6 (dont les 3 connectés). Tests e2e mis à jour avec les pages refaites.
+
+## 01/12 soir : base de préprod
+
+- Projet Supabase « Go Ippo preprod » créé, 28 migrations rejouées, schéma identique à la prod.
+- Données de démo copiées (comptes jury avec leurs mots de passe, clubs, courses dont « La course du jury », 550 runs). Vérifié : Jury_Coureur voit sa course et le chat de son équipe.
+- Netlify : les deploy previews pointent sur la préprod, la prod ne change pas.
