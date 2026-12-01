@@ -43,7 +43,8 @@ Une barre de 5 onglets en bas de l'écran (à portée de pouce) : **Accueil · C
 | Version | Lien | Ce qu'elle a apporté |
 |---|---|---|
 | 3 directions artistiques (27/11) | [Kill KM · 3 directions DA](https://claude.ai/artifact/Sq1hKZ5MrBGPpgtsqMQufv) | Choix de l'ambiance : running hype plutôt que tech pure ou manga |
-| Refonte « Piste » (28/11) | [Kill KM : refonte design](https://claude.ai/artifact/UAC2TTmKie9B4jki1Kisht) | Maquettes des écrans clés : connexion tartan, accueil, couloirs de piste, secteurs, secte. **C'est la version développée** |
+| Refonte « Piste » (28/11) | [Kill KM : refonte design](https://claude.ai/artifact/UAC2TTmKie9B4jki1Kisht) | Maquettes des écrans clés : connexion tartan, accueil, couloirs de piste, secteurs, secte. Base de la DA gardée pour Go Ippo |
+| Go Ippo (30/11 et 01/12) | La préprod elle-même, et des captures dans [`captures/`](captures) : [entrée en vidéo](captures/entree-video.png), [questionnaire](captures/questionnaire.png), [mode sombre](captures/mode-sombre.png) | Passage au run club : page d'entrée plein écran, sorties, guide « Ton premier pas », mode sombre. **C'est la version développée** |
 
 Les règles visuelles qui en sont sorties sont dans [`04-design-system.md`](04-design-system.md).
 

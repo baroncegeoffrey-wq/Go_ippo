@@ -9,16 +9,17 @@ Projet final du AI Builder Program (Alegria) de Geoffrey, démo day du mercredi 
 | | Lien |
 |---|---|
 | **Préprod** (branche `dev`) | https://deploy-preview-1--go-ippo.netlify.app (pull request [#1](https://github.com/baroncegeoffrey-wq/Go_ippo/pull/1) `dev` → `main`) |
-| **Prod** (branche `main`) | https://go-ippo.netlify.app |
+| **Prod** (branche `main`) | https://go-ippo.netlify.app (première version Go Ippo du 30/11 ; mise à jour au prochain merge) |
 | Appli Android (APK) | Onglet Actions > « Android APK » > dernier run > Artifacts ([mode d'emploi](docs/annexes/test-android.md)) |
 | Repo | https://github.com/baroncegeoffrey-wq/Go_ippo |
+| **Questionnaire** (sans compte, à partager) | `/questionnaire` sur le site (préprod pour l'instant ; partageable une fois le site public et la prod à jour). Résultats : Réglages > « Réponses au questionnaire » (admin) |
 | Première version (sectes) | Repo `kill-km`, branche `piste` : https://deploy-preview-2--kill-km.netlify.app |
 
 ### Comptes de test (un par type d'utilisateur)
 
 | Type | Email | À regarder |
 |---|---|---|
-| Admin (rôle global) | `jury.admin@killkm.dev` | Réglages > bloc admin, page « Lire les avis », boutons Démarrer / Terminer sur une course |
+| Admin (rôle global) | `jury.admin@killkm.dev` | Réglages > bloc admin : « Lire les avis », « Réponses au questionnaire », boutons Démarrer / Terminer sur une course |
 | Capitaine (rôle sur un club) | `jury.gourou@killkm.dev` | Club > Sorties : proposer une sortie, l'annuler ; Membres : demandes d'entrée ; Défis |
 | Membre (rôle sur un club) | `jury.disciple@killkm.dev` | Club > Sorties : « Je viens » / « Pas cette fois » ; Chat ; aucun bouton de gestion. Accueil : prochaine sortie |
 | Coureur sans club | `jury.coureur@killkm.dev` | Club : chercher un club, demander à entrer ; Courses ; Quartiers |
