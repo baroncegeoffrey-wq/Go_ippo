@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar, rowStyles as rs } from '../components/ClubStats';
 import { StartPicker, useStart } from '../components/StartPicker';
+import { RunInvites } from '../components/RunInvites';
 import { Button, Card, Chip, Columns, Empty, ErrorText, H2, Input, Loading, Mono, P, Row, RoundButton, Screen, Serif, StatusBadge, Tabs, Title } from '../components/ui';
 import { type Challenge, getMyChallenges, getTeamScores, useLoad } from '../lib/data';
 import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
@@ -124,6 +125,7 @@ export default function Courses() {
       </Row>
 
       <Columns ratio={1.2} left={<>
+        <RunInvites />
         {creating ? (
           <Card>
             <Text style={s.cardTitle}>Nouvelle course ouverte</Text>

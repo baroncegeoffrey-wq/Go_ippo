@@ -1,6 +1,6 @@
 # 2. Modèle de données · Go Ippo
 
-> Étape 2 de la démarche. État réel de la base au 01/12/2026 à 9h47 (24 tables, 25 migrations dans [`supabase/migrations/`](../supabase/migrations)). Les noms de tables viennent de la 1re version (`sectes` = clubs, `gourou` = capitaine, `disciple` = membre) : on ne les renomme pas, la base est partagée avec la version `kill-km`. Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
+> Étape 2 de la démarche. État réel de la base au 01/12/2026 à 16h (26 tables, 28 migrations dans [`supabase/migrations/`](../supabase/migrations)). Les noms de tables viennent de la 1re version (`sectes` = clubs, `gourou` = capitaine, `disciple` = membre) : on ne les renomme pas, la base est partagée avec la version `kill-km`. Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
 
 ## Les tables
 
@@ -30,6 +30,8 @@
 | `chat_words` | La liste des mots filtrés dans le chat : `masque` (remplacé par des étoiles) ou `bloque` (message refusé). Gérée par l'admin | aucune |
 | `interviews` | Les réponses au questionnaire public (personas) : réponses en JSON, contact facultatif, d'où vient le lien | aucune (anonyme) |
 | `outing_rsvps` | La réponse de chaque membre (ou coureur de passage, si la sortie est ouverte) à une sortie : `oui` ou `non`, modifiable tant que la sortie n'a pas eu lieu | `outings`, `profiles` |
+| `run_invites` | « Envie de courir ? » : un coureur dit où (lieu public) et quand il court, dans les 48 h ; visible par les coureurs de sa ville | `profiles` |
+| `run_invite_joins` | Qui vient à une envie de courir (un pouce = je viens) ; l'auteur y est d'office | `run_invites`, `profiles` |
 
 ## Le schéma
 
@@ -65,6 +67,9 @@ erDiagram
   sectes ||--o{ outings : "propose"
   outings ||--o{ outing_rsvps : "reçoit les réponses"
   profiles ||--o{ outing_rsvps : "répond"
+  profiles ||--o{ run_invites : "poste"
+  run_invites ||--o{ run_invite_joins : "reçoit les pouces"
+  profiles ||--o{ run_invite_joins : "vient"
   sectes ||--o{ club_goals : "objectif du mois"
   profiles ||--o{ follows : "suit"
   profiles ||--o{ feedback : "envoie"
@@ -170,6 +175,23 @@ erDiagram
   mission_entry_players {
     uuid entry_id PK, FK
     uuid user_id PK, FK
+  }
+  run_invites {
+    uuid id PK
+    uuid user_id FK
+    text city
+    text meeting_place
+    timestamptz starts_at
+    int distance_m
+    text pace "tranquille | modere | soutenu"
+    text note
+    boolean canceled
+    timestamptz created_at
+  }
+  run_invite_joins {
+    uuid invite_id PK, FK
+    uuid user_id PK, FK
+    timestamptz created_at
   }
   outing_rsvps {
     uuid outing_id PK, FK
@@ -282,6 +304,7 @@ Le schéma donne **toutes les colonnes de toutes les tables**, relevées dans la
 | Course → équipes | 1 → N | 2 équipes ou plus ; `participations.team_id` reste vide tant que le tirage n'a pas eu lieu |
 | Joueur → runs | 1 → N | Un run n'est **pas** rattaché à une course : il compte pour toutes les courses en cours du joueur, selon sa date |
 | Club ↔ sorties ↔ membres | 1 → N, puis N ↔ N | Un club propose plusieurs sorties ; chaque membre répond à chaque sortie via `outing_rsvps` (clé : sortie + membre, une seule réponse). Une sortie ouverte accepte aussi les coureurs de passage |
+| Coureur ↔ envies de courir | 1 → N, puis N ↔ N | Un coureur poste ses envies (3 à venir maximum) ; les coureurs de la même ville viennent d'un pouce via `run_invite_joins` (clé : envie + coureur) |
 | Joueur ↔ runs ↔ bravos | N ↔ N | `run_cheers` : un bravo par personne et par run, seulement entre membres d'un même club |
 | Club → objectif | 1 → N | Un objectif par mois (`club_goals`, clé : club + mois) |
 | Salon | 1 parmi 3 | Général d'une course (`challenge_id`), d'équipe (`challenge_id` + `team_id`), ou de secte (`secte_id`). Une contrainte en base impose l'une des trois formes |

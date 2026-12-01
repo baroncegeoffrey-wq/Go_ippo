@@ -28,10 +28,11 @@ Les mots de passe sont donnés avec le rendu, pas dans le repo. Comptes créés 
 
 ## RLS : table par table
 
-RLS est **activée sur les 24 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
+RLS est **activée sur les 26 tables**. Règle générale : **lecture** par des politiques RLS, **écriture** par des fonctions de la base qui vérifient les droits. Il n'existe que 4 politiques d'écriture directe, toutes limitées à ses propres lignes.
 
 | Table | Lecture | Écriture directe |
 |---|---|---|
+| `run_invites`, `run_invite_joins` | Aucune lecture directe : seulement `run_invites_near()` (ta ville, 48 h) | Aucune : `create_run_invite`, `toggle_run_invite`, `cancel_run_invite` |
 | `profiles` | Tout le monde connecté (pseudo, photo) ; les perfs d'un profil secret passent par `get_profile()`, qui les masque | Sa propre ligne seulement, et pas la colonne `role` |
 | `sectes`, `secte_members` | Tout le monde connecté (vitrine des sectes) | `sectes` : un gourou de la secte ou l'admin. Le reste par fonctions |
 | `secte_join_requests` | Le demandeur, les gourous de la secte, l'admin | Par fonctions (`request_join_secte`, `answer_join_request`) |
@@ -58,6 +59,9 @@ Les 83 fonctions sensibles tournent avec les droits de la base (`security define
 
 | Fonction | Ce qu'elle vérifie |
 |---|---|
+| `create_run_invite` | Connecté, ville connue, départ dans les 48 h, 3 envies à venir maximum, pas de numéro ni d'email dans le lieu ou le mot |
+| `toggle_run_invite` | Envie pas passée ni annulée, pas la tienne, et dans ta ville (sinon refus) |
+| `cancel_run_invite` | Seul l'auteur annule |
 | `sync_runs` | Seul chemin pour créer un run : connecté et en son nom, pas de doublon (même séance), deux séances qui se chevauchent = on garde la plus longue, 100 km max, pas dans le futur, saisie manuelle dans Health Connect refusée. Une contrainte en base refuse aussi plus de 24 km/h de moyenne et les distances ou durées nulles |
 | `answer_join_request` | L'appelant est gourou de cette secte (ou admin) ; le demandeur n'a pas déjà rejoint une autre secte |
 | `remove_secte_member`, `set_gourou` | L'appelant est gourou de la même secte ; un gourou ne se retire pas ; il reste toujours au moins un gourou ; 3 gourous maximum (contrainte en base) |
@@ -77,6 +81,8 @@ Les 83 fonctions sensibles tournent avec les droits de la base (`security define
 | `launch_challenge` (tirage) | Lancée par la minuterie ou l'admin. Depuis le 30/11, tirage équilibré (voir [`01-brief.md`](01-brief.md)) |
 
 ## Tests de sécurité
+
+- `supabase/tests/20_envie_de_courir.sql` (01/12) : 12/12 OK (48 h, numéro refusé, autre ville invisible, table fermée, refus sans compte).
 
 Lancés sur la base de prod dans une transaction **annulée à la fin** (rien n'est modifié). Détail et commandes : [`06-tests.md`](06-tests.md).
 
