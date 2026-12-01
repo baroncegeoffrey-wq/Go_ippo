@@ -392,8 +392,8 @@ function LiveDefi({ secteId }: { secteId: string }) {
         return (
           <Pressable key={c.id} accessibilityRole="button" onPress={() => router.push(`/course/${c.id}`)} style={st.defi}>
             <View style={st.defiBand}>
-              <Text style={st.defiDay} numberOfLines={1}>CONTRE {(them?.team_name ?? '…').toUpperCase()}</Text>
-              <Text style={st.defiDay}>FIN DANS {timeLeft(c.ends_at).toUpperCase()}</Text>
+              <Text style={[st.defiDay, { flex: 1 }]} numberOfLines={1}>CONTRE {(them?.team_name ?? '…').toUpperCase()}</Text>
+              <Text style={[st.defiDay, { flexShrink: 0 }]} numberOfLines={1}>FIN DANS {timeLeft(c.ends_at).toUpperCase()}</Text>
             </View>
             <View style={{ padding: 16, gap: 4 }}>
               {[us, them].filter(Boolean).map((t) => (

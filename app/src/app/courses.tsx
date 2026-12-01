@@ -33,7 +33,6 @@ function RaceCard({ name, startsAt, size, days, players, places, city, foot, act
     <View style={s.card}>
       <View style={s.band}>
         <Text style={s.bandDay} numberOfLines={1}>DÉPART {d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase()}</Text>
-        {left > 0 && left <= 2 ? <Text style={s.hot}>{left === 1 ? 'DERNIÈRE PLACE' : '2 PLACES'}</Text> : null}
         <Text style={s.bandHour}>{d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })}</Text>
       </View>
       <View style={{ padding: 16, gap: 6 }}>
@@ -42,7 +41,11 @@ function RaceCard({ name, startsAt, size, days, players, places, city, foot, act
           <Text style={s.meta}>{city ? `${city}, ` : ''}{size} v {size}, {days} jours</Text>
         </View>
         <View style={s.gauge}><View style={[s.gaugeFill, { width: `${pct}%` }]} /></View>
-        <Text style={s.meta}>{players} coureur{players > 1 ? 's' : ''} sur {places}. {foot}</Text>
+        {/* « dernière place » sorti du bandeau : sur téléphone il coupait la date (audit 01/12) */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {left > 0 && left <= 2 ? <Text style={s.hot}>{left === 1 ? 'DERNIÈRE PLACE' : '2 PLACES'}</Text> : null}
+          <Text style={[s.meta, { flexShrink: 1 }]}>{players} coureur{players > 1 ? 's' : ''} sur {places}. {foot}</Text>
+        </View>
         <View style={{ marginTop: 6 }}>{action}</View>
       </View>
     </View>

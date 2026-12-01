@@ -20,7 +20,8 @@ export default function SectePublique() {
     const [s, m, c, mine] = await Promise.all([
       supabase.from('sectes').select('id, name, description, color').eq('id', id).single(),
       supabase.from('secte_members').select('user_id, role, profiles(pseudo)').eq('secte_id', id),
-      supabase.from('challenges').select('*').eq('secte_id', id).order('starts_at', { ascending: false }).limit(3),
+      // les défis entre clubs portent le club sur l'équipe (teams.secte_id), pas sur la course (audit 01/12)
+      supabase.from('teams').select('challenges(*)').eq('secte_id', id),
       rpc<string | null>('my_secte_id'),
     ]);
     const me = (await supabase.auth.getUser()).data.user?.id;
@@ -34,7 +35,9 @@ export default function SectePublique() {
     const members = ((m.data ?? []) as unknown as Row_[])
       .map((r) => ({ user_id: r.user_id, role: r.role, pseudo: r.profiles?.pseudo ?? '?' }))
       .sort((a, b) => (a.role === 'gourou' ? -1 : b.role === 'gourou' ? 1 : a.pseudo.localeCompare(b.pseudo)));
-    return { s: s.data as { id: string; name: string; description: string | null; color: string }, members, courses: (c.data ?? []) as Challenge[], mySecte: mine, myRequest: (req?.data?.status ?? null) as string | null, otherPending };
+    return { s: s.data as { id: string; name: string; description: string | null; color: string }, members, courses: ((c.data ?? []) as unknown as { challenges: Challenge | null }[])
+      .map((t) => t.challenges).filter((x): x is Challenge => !!x && x.status !== 'annule')
+      .sort((a, b) => b.starts_at.localeCompare(a.starts_at)).slice(0, 3), mySecte: mine, myRequest: (req?.data?.status ?? null) as string | null, otherPending };
   }, [id]);
 
   const [dq, setDq] = useState('');
@@ -80,11 +83,13 @@ export default function SectePublique() {
         </>
       ) : null}
 
-      <H2>Membres <Text style={{ color: C.dim }}>{disciples.length}</Text></H2>
-      {disciples.length > 5 ? <SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /> : null}
-      <ScrollList key={dq} items={disciples.filter((m) => !dq.trim() || normName(m.pseudo).includes(normName(dq)))} keyOf={(m) => m.user_id} rows={10} rowH={50} render={(m) => (
+      {/* même nombre que la bannière (audit 01/12) : les capitaines sont listés au-dessus, on les compte quand même */}
+      <H2>Membres <Text style={{ color: C.dim }}>{members.length}</Text></H2>
+      {members.length > 5 ? <SearchField value={dq} onChangeText={setDq} placeholder="Chercher un membre…" /> : null}
+      <ScrollList key={dq} items={[...members.filter((x) => x.role === 'gourou'), ...disciples].filter((m) => !dq.trim() || normName(m.pseudo).includes(normName(dq)))} keyOf={(m) => m.user_id} rows={10} rowH={50} render={(m) => (
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, minHeight: 50, borderBottomWidth: 1, borderBottomColor: C.line, paddingTop: 12 }}>
           <RunnerLink id={m.user_id} pseudo={m.pseudo} style={{ fontFamily: F.body, fontWeight: '700', fontSize: FS.md, color: C.text }} />
+          {m.role === 'gourou' ? <Text style={{ fontFamily: F.body, fontWeight: '800', fontSize: FS.xs, letterSpacing: 0.4, color: C.khaki }}>CAPITAINE</Text> : null}
         </View>
       )} />
 
