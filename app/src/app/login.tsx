@@ -53,10 +53,22 @@ export default function Login() {
   const [info, setInfo] = useState<string | null>(null);
   const scroller = useRef<ScrollViewInstance>(null);
   const howY = useRef(0);
+  const formY = useRef(0);
+  // aller à un endroit de la page : sur le web, c'est la fenêtre qui défile (la ScrollView ne suffit pas)
+  const goTo = (y: number) => {
+    scroller.current?.scrollTo({ y, animated: true });
+    if (WEB && typeof window !== 'undefined') window.scrollTo({ top: y, behavior: 'smooth' });
+  };
   // touche Entrée dans un champ = même effet que le bouton (retour Max 01/12)
   const fire = useRef<(() => void) | null>(null);
   const enter = { onSubmitEditing: () => fire.current?.(), returnKeyType: 'go' as const };
-  const open = (m: 'login' | 'signup') => { setInfo(null); setMode(m); setStage('form'); scroller.current?.scrollTo({ y: 0, animated: true }); };
+  const open = (m: 'login' | 'signup') => { setInfo(null); setMode(m); setStage('form'); };
+  // « Je me lance » ou « J'ai déjà un compte », même tout en bas de la page : on remonte jusqu'au formulaire
+  useEffect(() => {
+    if (stage !== 'form') return;
+    const t = setTimeout(() => goTo(Math.max(0, formY.current - 16)), 60);
+    return () => clearTimeout(t);
+  }, [stage, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   // la police étirée du site fait environ 0,9 fois sa taille par lettre : « PREMIER » doit tenir sur une ligne
   const big = wide ? Math.min(96, width / 15) : Math.min(60, (width - 40) / 8.5);
 
@@ -96,7 +108,7 @@ export default function Login() {
       <Button label="Je me lance" tone="onDark" onPress={() => open('signup')} />
       <Row style={{ justifyContent: how ? 'space-between' : 'center' }}>
         <TextLink label="J'ai déjà un compte" color={C.cream} onPress={() => open('login')} />
-        {how ? <TextLink label="Comment ça marche ?" color={C.cream} onPress={() => scroller.current?.scrollTo({ y: howY.current, animated: true })} /> : null}
+        {how ? <TextLink label="Comment ça marche ?" color={C.cream} onPress={() => goTo(howY.current)} /> : null}
       </Row>
     </View>
   );
@@ -143,7 +155,7 @@ export default function Login() {
           {/* grand écran : voile aussi à gauche, le texte est à gauche et la chaussure au centre */}
           {WEB && wide ? <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(20,18,16,0.7) 0%, rgba(20,18,16,0) 55%)' }} /> : null}
           <View style={{ position: 'absolute', top: 20 + insets.top, left: wide ? 48 : 20 }}><Text style={[s.logo, { marginBottom: 0 }]}>GO IPPO</Text></View>
-          <View style={{ padding: wide ? 48 : 20, paddingBottom: (wide ? 56 : 28) + insets.bottom, gap: 24, maxWidth: wide ? 760 : undefined }}>
+          <View onLayout={(e) => { formY.current = e.nativeEvent.layout.y; }} style={{ padding: wide ? 48 : 20, paddingBottom: (wide ? 56 : 28) + insets.bottom, gap: 24, maxWidth: wide ? 760 : undefined }}>
             {/* formulaire ouvert : on enlève le titre, il chargeait l'écran */}
             {stage === 'hero' ? (
               <View>
