@@ -99,6 +99,29 @@ Scénario : un inconnu installe l'appli, se connecte et découvre l'accueil, pui
 |---|---|---|
 | *(à remplir le jour J)* | | |
 
+### 6. Max, test complet de l'appli (01/12)
+
+Max a parcouru toute l'appli et noté ce qui coinçait écran par écran. 15 retours, tous traités dans la nuit du 01/12 (détail et procédure de vérification : [`annexes/retours-max-01-12.md`](annexes/retours-max-01-12.md)).
+
+| Ce qui coinçait | Ce qu'on a changé |
+|---|---|
+| Mode sombre : texte blanc sur blanc dans les puces | Couleurs des puces revues |
+| « Entrée » ne validait pas la connexion | Corrigé |
+| Boutons « Je viens » / « Pas cette fois » qui ne changeaient pas | « Annuler » et « J'ai changé d'avis » |
+| Le « Bravo » n'apparaissait nulle part | Cloche en haut à droite (messages, sorties, demandes, défis, bravos) |
+| Liste brute des membres, « inutile » | Chiffres du club en haut (km, membres, défis, rang), puis listes courtes qui défilent |
+| « Envoyé » incompréhensible dans les défis | « Vous les défiez » / « Ils vous défient » |
+| Un coureur pouvait demander à entrer dans plusieurs clubs | Une seule demande à la fois, avec « Annuler » |
+| Ton à trouver | Décision : « bienveillant, mais compétitif » (couronne, « détrôner », chambrage gentil) |
+| Idées : représenter sa ville, mode vacances | « La ville que tu représentes », mode « En déplacement » |
+
+### 7. Audits automatiques et croisés (01 et 02/12)
+
+| Audit | Résultat |
+|---|---|
+| Audit visuel page par page (Playwright, 4 comptes jury + visiteur, téléphone et ordinateur, 313 captures) | 7 problèmes trouvés et corrigés (voir [`06-tests.md`](06-tests.md)) |
+| Audit croisé par Gemini sur le code, les docs et les captures | 5 corrections, 3 faux positifs écartés après vérification, idées produit mises dans « Plus tard » ([`annexes/audit-gemini.md`](annexes/audit-gemini.md)) |
+
 ### Avis négatifs des applis concurrentes (30/11, soir)
 
 Ce que les gens reprochent à Strava, Nike Run Club, INTVL et aux clubs Strava, et ce que Go Ippo en fait (allure visible par soi seul, compétition expliquée « pour le fun », sorties rassurantes) : [`annexes/avis-concurrents.md`](annexes/avis-concurrents.md).
