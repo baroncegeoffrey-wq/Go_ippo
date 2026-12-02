@@ -1,6 +1,6 @@
 # 2. Modèle de données · Go Ippo
 
-> **Schémas visuels (Whimsical)** : [le cœur du modèle](https://whimsical.com/go-ippo-modele-simplifie-presentation-4BK3eKBnv3TAZQzLr2jGsM) (10 tables, pour présenter) et [le modèle complet](https://whimsical.com/go-ippo-modele-de-donnees-5vAo67z9uinF8eGCxe1rSP) (26 tables groupées par thème), générés depuis la base le 02/12.
+> **Schémas visuels (Whimsical, espace Alegria > Shared)** : [Go Ippo · Modèle de données](https://whimsical.com/KTyf7q9845uD6pfa95bJM2), 2 pages : le cœur du modèle (10 tables, pour présenter) et le modèle complet (26 tables groupées par thème), générés depuis la base le 02/12.
 
 > Étape 2 de la démarche. État réel de la base au 01/12/2026 à 16h (26 tables, 28 migrations dans [`supabase/migrations/`](../supabase/migrations)). Les noms de tables viennent de la 1re version (`sectes` = clubs, `gourou` = capitaine, `disciple` = membre) : on ne les renomme pas, la base est partagée avec la version `kill-km`. Base : Supabase (Postgres). La version de départ, faite à la main et validée avant de coder, est dans [`annexes/02-modele-donnees.md`](annexes/02-modele-donnees.md).
 
