@@ -14,7 +14,7 @@ import { Badge, Button, Card, Columns, Empty, ErrorText, H2, Loading, Mono, P, R
 import { useAuth } from '../lib/auth';
 import { shortDate, useMyCity } from '../lib/city';
 import { getMyChallenges, getTeamScores, useLoad, useRunsRealtime, type Team } from '../lib/data';
-import { courseName, dateTime, km, MODE_LABEL, timeLeft } from '../lib/format';
+import { courseName, dateTime, km, MODE_LABEL, parisWall, timeLeft } from '../lib/format';
 import { rpc } from '../lib/supabase';
 import { C, F, FS, R, wide } from '../lib/theme';
 import type { Profile } from './profil/[id]';
@@ -60,7 +60,8 @@ export default function Home() {
   const waiting = data?.mine.filter((m) => m.challenge.status === 'inscriptions') ?? [];
   const week = data?.my?.dashboard?.week_days ?? [0, 0, 0, 0, 0, 0, 0];
   const weekM = week.reduce((a, b) => a + b, 0);
-  const today = (new Date().getDay() + 6) % 7;
+  // jour de la semaine à Paris, comme la base (audit Gemini 02/12)
+  const today = (parisWall().getUTCDay() + 6) % 7;
   const pseudo = profile?.pseudo ?? '';
   // sur téléphone, les couloirs vont d'un bord à l'autre de l'écran
   const bleed = width < 980 ? { marginHorizontal: -20 } : null;

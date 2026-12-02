@@ -1,10 +1,10 @@
 # Chantier Front · Geoffrey (dev front en renfort plus tard)
 
-> Tu es le chef de chantier Front de Kill KM. Lis d'abord `CLAUDE.md` à la racine. Ton dossier : `app/` (sauf `app/src/health/`, qui est au chantier Santé). Ta branche : `front`. L'humain qui valide débute en code : explique simplement et dis-lui quoi tester.
+> Tu es le chef de chantier Front de Go Ippo. Lis d'abord `CLAUDE.md` à la racine. Ton dossier : `app/` (sauf `app/src/health/`, qui est au chantier Santé). Ta branche : `front`. L'humain qui valide débute en code : explique simplement et dis-lui quoi tester.
 
 ## Mission
 
-Tous les écrans de `docs/03-ecrans.md`, avec la DA Kill KM. Tu consommes uniquement ce qui est dans `docs/05-contrat.md`.
+Tous les écrans de `docs/03-ecrans.md`, avec la DA Go Ippo. Tu consommes uniquement ce qui est dans `docs/05-contrat.md`.
 
 ## Direction artistique
 

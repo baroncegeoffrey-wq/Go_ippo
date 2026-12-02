@@ -1,4 +1,4 @@
-# Déploiement de la version web de Kill KM (Expo web)
+# Déploiement de la version web de Go Ippo (Expo web)
 [build]
   base = "app"
   command = "npx expo export -p web"

@@ -1,4 +1,4 @@
-# 04 · Architecture : Kill KM
+# 04 · Architecture : Go Ippo (ex-Kill KM)
 
 > Statut : v0.1 (26/11/2026). À relire avec Nico.
 
@@ -8,7 +8,7 @@
 flowchart LR
     W[Montre Garmin] --> GC[Appli Garmin Connect / Strava]
     GC --> HC[Health Connect<br/>sur le téléphone]
-    HC -->|lecture avec autorisation| APP[App Kill KM]
+    HC -->|lecture avec autorisation| APP[App Go Ippo]
     APP -->|envoi des runs| SB[(Supabase<br/>table runs)]
     SB --> V[Vue team_scores]
     V -->|temps réel| APP2[Écrans de tous les joueurs]
@@ -18,8 +18,8 @@ flowchart LR
 |---|---|---|
 | 1 | La montre envoie le run à Garmin Connect (ou Strava) | Automatique |
 | 2 | Garmin Connect / Strava écrit la séance dans Health Connect | Automatique, une fois la synchro activée |
-| 3 | Kill KM lit les séances de type **course à pied** depuis la dernière synchro | `react-native-health-connect` |
-| 4 | Kill KM envoie chaque run à Supabase (distance, durée, date, appli d'origine, id unique) | `supabase-js`, upsert sur `external_id` |
+| 3 | Go Ippo lit les séances de type **course à pied** depuis la dernière synchro | `react-native-health-connect` |
+| 4 | Go Ippo envoie chaque run à Supabase (distance, durée, date, appli d'origine, id unique) | `supabase-js`, upsert sur `external_id` |
 | 5 | Supabase recalcule les scores d'équipe | Vue SQL `team_scores` |
 | 6 | Tous les téléphones reçoivent le nouveau score sans recharger | Supabase Realtime |
 

@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { BackButton, BigNumber, Button, Card, Chip, ErrorText, H2, Input, Mono, P, Row, Screen, Serif, Tabs, Title } from '../components/ui';
@@ -16,6 +16,10 @@ type Result = { inserted: number; skipped: number };
 
 export default function AddRun() {
   const [mode, setMode] = useState<'gpx' | 'capture'>('gpx');
+  const { isAdmin, loading, profile } = useAuth();
+  // Audit Gemini 02/12 : l'ajout à la main (GPX, capture déclarative) n'est plus dans l'interface depuis le 30/11,
+  // mais l'adresse /run restait ouverte. Réservée à l'admin (secours démo) ; les coureurs passent par Health Connect.
+  if (!loading && profile && !isAdmin) return <Redirect href="/" />;
   return (
     <Screen>
       <BackButton />

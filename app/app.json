@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Go Ippo",
-    "slug": "kill-km",
+    "slug": "go-ippo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -17,7 +17,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.killkm.app",
+      "package": "com.goippo.app",
       "permissions": [
         "android.permission.health.READ_EXERCISE",
         "android.permission.health.READ_DISTANCE",
@@ -114,6 +114,6 @@
         }
       ]
     ],
-    "scheme": "killkm"
+    "scheme": "goippo"
   }
 }

@@ -1,4 +1,4 @@
-# 03 · Écrans et parcours : Kill KM
+# 03 · Écrans et parcours : Go Ippo (ex-Kill KM)
 
 > Statut : v0.1 (26/11/2026). ★ = proposé en plus de la liste de départ. **[Rendu]** = indispensable pour le rendu Alegria.
 
@@ -11,7 +11,7 @@ Barre en bas avec 4 onglets : **Accueil · Équipe · Général · Compte**
 | # | Écran | Ce qu'on y voit / fait | Rendu |
 |---|---|---|---|
 | E1 | ★ Connexion / inscription | Email + mot de passe (ou Google). Pseudo + avatar | **[Rendu]** |
-| E2 | ★ Connecte ta montre | 3 étapes illustrées : Garmin Connect ou Strava → Health Connect → Kill KM. Bouton "Autoriser l'accès", puis "C'est bon, j'ai un run qui remonte" | **[Rendu]** |
+| E2 | ★ Connecte ta montre | 3 étapes illustrées : Garmin Connect ou Strava → Health Connect → Go Ippo. Bouton "Autoriser l'accès", puis "C'est bon, j'ai un run qui remonte" | **[Rendu]** |
 | E3 | Accueil, pas de défi en cours | Défis publics ouverts, bouton "Créer un défi privé", champ "J'ai un code d'invitation" | **[Rendu]** |
 | E4 | ★ Salle d'attente | Défi rejoint, liste des inscrits, compteur "4/6 minimum", compte à rebours jusqu'au lundi 00:00, bouton "Inviter" (partage du lien) | **[Rendu]** |
 | E5 | ★ Créer un défi privé | Nom du défi, taille des équipes (3, 4 ou 5), semaine de départ. Génère le lien d'invitation | **[Rendu]** |

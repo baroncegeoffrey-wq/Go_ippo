@@ -1,4 +1,4 @@
-# Journal · Kill KM
+# Journal · Go Ippo (ex-Kill KM)
 
 > Mis à jour par chaque chantier à la fin de chaque tâche. Lu par le chef de projet chaque matin.
 
@@ -426,3 +426,6 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Données : « Course test Claude » renommée « La course de décembre » (préprod et prod).
 - Second passage de l'audit : 0 erreur de console, 0 requête refusée, 0 débordement.
 - Briefs de chantier remis à jour. Reste pour Geoffrey (chantier Santé) : test terrain Health Connect, run du jour qui remonte, vidéo de secours.
+- Merge dans `main` (PR #3) le 01/12 à 22h33 : prod à jour avec l'audit, toujours sur la base de prod. Tests au vert sur le commit fusionné.
+- 02/12 midi : renommage visible en Go Ippo, puis identité Android `com.goippo.app` (décision de Geoffrey : il réinstalle et redonne les accès Health Connect).
+- 02/12, 13h : audit croisé avec Gemini (`docs/annexes/audit-gemini.md`). Corrigé : reste de l'objectif du mois, jour de la semaine en heure de Paris, « onze questions », code mort de `secte.tsx`, `/run` réservé à l'admin. Plus tard : restreindre `capture` dans `sync_runs` (fonction partagée avec kill-km), lecture `content://` sur Android, test doublons Garmin + Strava, iOS, lien d'invitation, monétisation, options de sécurité sur « Envie de courir ? », changer les mots de passe jury.

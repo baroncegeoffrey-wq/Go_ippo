@@ -67,7 +67,8 @@ export default function ProfilPage() {
   if (error || !p) return <Screen><BackButton /><ErrorText>{error}</ErrorText></Screen>;
 
   const d = p.dashboard;
-  const today = (new Date().getDay() + 6) % 7;
+  // jour de la semaine à Paris, comme la base (audit Gemini 02/12)
+  const today = (parisWall().getUTCDay() + 6) % 7;
   const role = p.secte ? `${p.secte.role === 'gourou' ? 'Capitaine' : 'Membre'} de ${p.secte.name}` : 'Coureur sans club';
   const per = period.data;
   const now = parisWall(new Date());

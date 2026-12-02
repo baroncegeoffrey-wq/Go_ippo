@@ -1,4 +1,4 @@
-# Les 3 types de tests de Kill KM, à chaque push sur dev (préprod) ou main (prod), et à la demande.
+# Les 3 types de tests de Go Ippo, à chaque push sur dev (préprod) ou main (prod), et à la demande.
 #  1. Unitaires : fonctions de l'appli, sans réseau (Vitest)
 #  2. Intégration : l'appli parle à la vraie base Supabase et on vérifie les règles d'accès (Vitest)
 #  3. End-to-end : un vrai navigateur fait le parcours sur le site, construit sur la machine de test (Playwright)

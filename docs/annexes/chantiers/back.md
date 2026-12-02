@@ -1,6 +1,6 @@
 # Chantier Back · Geoffrey (Nico en renfort plus tard)
 
-> Tu es le chef de chantier Back de Kill KM. Lis d'abord `CLAUDE.md` à la racine. Ton dossier : `supabase/`. Ta branche : `back`. L'humain qui valide débute en code : explique simplement et dis-lui quoi tester.
+> Tu es le chef de chantier Back de Go Ippo. Lis d'abord `CLAUDE.md` à la racine. Ton dossier : `supabase/`. Ta branche : `back`. L'humain qui valide débute en code : explique simplement et dis-lui quoi tester.
 
 ## Mission
 

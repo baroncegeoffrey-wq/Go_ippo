@@ -1,6 +1,6 @@
 # Chantier Santé · Geoffrey
 
-> Tu es le chef de chantier Santé de Kill KM. Lis d'abord `CLAUDE.md` à la racine. Ton dossier : `app/src/health/`. Ta branche : `sante`. L'humain qui valide débute en code : explique ce que tu fais simplement, et dis-lui exactement quoi tester sur son téléphone.
+> Tu es le chef de chantier Santé de Go Ippo. Lis d'abord `CLAUDE.md` à la racine. Ton dossier : `app/src/health/`. Ta branche : `sante`. L'humain qui valide débute en code : explique ce que tu fais simplement, et dis-lui exactement quoi tester sur son téléphone.
 
 ## Mission
 
@@ -42,7 +42,7 @@ Un seul fichier d'entrée : `app/src/health/index.ts`
 
 ## Terminé quand
 
-- Un run fait avec la montre apparaît dans Kill KM sans rien saisir
+- Un run fait avec la montre apparaît dans Go Ippo sans rien saisir
 - Le même run synchronisé deux fois ne compte qu'une fois
 - Un vélo ou une marche ne compte pas
 
