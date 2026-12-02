@@ -1,4 +1,4 @@
-# 02 · Modèle de données et relations : Kill KM
+# 02 · Modèle de données et relations : Go Ippo (ex-Kill KM)
 
 > v0.4 (27/11/2026). Ajout des sectes, des rôles et des 3 modes de course (voir `06-roles-et-modes.md`). Base : Supabase (Postgres).
 

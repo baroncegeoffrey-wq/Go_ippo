@@ -1,4 +1,4 @@
-# 05 · Contrat back / front : Kill KM
+# 05 · Contrat back / front : Go Ippo (ex-Kill KM)
 
 > Source de vérité entre les chantiers. Modifiable uniquement par le chef de projet. v0.2 (27/11/2026), aligné sur la base Supabase **Kill Km** (déployée).
 

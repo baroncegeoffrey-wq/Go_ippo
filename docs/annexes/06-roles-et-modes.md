@@ -1,4 +1,4 @@
-# 06 · Rôles, sectes et modes de course : Kill KM
+# 06 · Rôles, sectes et modes de course : Go Ippo (ex-Kill KM)
 
 > v0.1 (27/11/2026). Les points **[À valider]** sont des choix par défaut, à confirmer.
 

@@ -1,4 +1,4 @@
-# Journal · Kill KM
+# Journal · Go Ippo (ex-Kill KM)
 
 > Mis à jour par chaque chantier à la fin de chaque tâche. Lu par le chef de projet chaque matin.
 

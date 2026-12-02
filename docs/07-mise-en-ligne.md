@@ -56,3 +56,14 @@ Règle : **toute nouvelle migration se joue d'abord en préprod**, on teste sur 
 | Bon à savoir | Netlify ne reconstruit la préprod que si le dossier `app/` a changé : un commit qui ne touche que les docs ne lance pas de build (gratuit, et normal) |
 | Migrations | 29 fichiers, jouées sur la préprod puis sur la prod (01/12) |
 | Version `kill-km` (sectes) | Intacte sur la branche `piste`, toujours en ligne |
+
+## Ce qui garde l'ancien nom Kill KM (exprès)
+
+Tout ce qu'on voit s'appelle Go Ippo : l'appli, le site, l'APK (`go-ippo-apk` > `go-ippo.apk`), les docs. Restent sous le capot, parce que les changer casserait quelque chose le jour du démo day :
+
+| Élément | Pourquoi on n'y touche pas |
+|---|---|
+| Paquet Android `com.killkm.app`, schéma `killkm`, slug `kill-km` (`app/app.json`) | C'est l'identité de l'appli pour Android : la changer en fait une nouvelle appli, à réinstaller, avec les autorisations Health Connect à redonner. Invisible pour l'utilisateur. À faire après le démo day si on publie sur le Play Store |
+| Projet Supabase « Kill Km », tâche planifiée `kill-km-tick` | Base partagée avec la version `kill-km` |
+| Comptes `@killkm.dev` | Ce sont les comptes jury, déjà distribués |
+| Repo local `kill-km-club`, commentaires des migrations | Historique : une migration déjà jouée ne se réécrit pas |

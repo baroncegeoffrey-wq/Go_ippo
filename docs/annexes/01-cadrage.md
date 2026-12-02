@@ -1,4 +1,4 @@
-# 01 · Cadrage : Kill KM
+# 01 · Cadrage : Go Ippo (ex-Kill KM)
 
 > Statut : v0.4 (27/11/2026). Rôles, sectes et modes de course détaillés dans `06-roles-et-modes.md`. (23/11/2026). Les points marqués **[À valider]** sont des hypothèses.
 
