@@ -59,11 +59,10 @@ Règle : **toute nouvelle migration se joue d'abord en préprod**, on teste sur 
 
 ## Ce qui garde l'ancien nom Kill KM (exprès)
 
-Tout ce qu'on voit s'appelle Go Ippo : l'appli, le site, l'APK (`go-ippo-apk` > `go-ippo.apk`), les docs. Restent sous le capot, parce que les changer casserait quelque chose le jour du démo day :
+Tout ce qu'on voit s'appelle Go Ippo : l'appli, le site, l'APK (`go-ippo-apk` > `go-ippo.apk`), les docs. Depuis le 02/12, l'identité Android aussi : paquet `com.goippo.app`, schéma `goippo`, slug `go-ippo`. Conséquence : Android y voit une nouvelle appli. Il faut désinstaller l'ancienne « Go Ippo » (paquet `com.killkm.app`), installer la nouvelle et redonner les autorisations Health Connect. Restent sous le capot :
 
 | Élément | Pourquoi on n'y touche pas |
 |---|---|
-| Paquet Android `com.killkm.app`, schéma `killkm`, slug `kill-km` (`app/app.json`) | C'est l'identité de l'appli pour Android : la changer en fait une nouvelle appli, à réinstaller, avec les autorisations Health Connect à redonner. Invisible pour l'utilisateur. À faire après le démo day si on publie sur le Play Store |
 | Projet Supabase « Kill Km », tâche planifiée `kill-km-tick` | Base partagée avec la version `kill-km` |
 | Comptes `@killkm.dev` | Ce sont les comptes jury, déjà distribués |
 | Repo local `kill-km-club`, commentaires des migrations | Historique : une migration déjà jouée ne se réécrit pas |

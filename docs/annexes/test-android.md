@@ -8,6 +8,8 @@ Comment ça marche, en une image : Strava écrit ta course dans **Health Connect
 
 Un APK, c'est le fichier d'installation d'une app Android (l'équivalent d'un `.exe` sur un PC).
 
+> **Depuis le 02/12** : l'appli a une nouvelle identité Android (`com.goippo.app`). Si une ancienne « Go Ippo » est installée, désinstalle-la d'abord, puis redonne les autorisations Health Connect à la nouvelle (étape 4).
+
 1. Sur le PC, le fichier est dans `~/Documents/01-Projets/kill-km/apk/app-release.apk` (dossier ignoré par git).
 2. Envoie-le sur ton téléphone : le plus simple est de te l'envoyer par mail ou de le déposer sur Google Drive, puis de l'ouvrir depuis le téléphone.
    - Autre voie : sur GitHub, onglet **Actions** > run « APK Android » le plus récent > en bas, **Artifacts** > `go-ippo-apk` (c'est un .zip, à dézipper sur le téléphone : dedans, `go-ippo.apk`).

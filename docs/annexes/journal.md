@@ -427,3 +427,4 @@ Fait de nuit par Claude, sur une branche à part (`retours-max`, partie de `dev`
 - Second passage de l'audit : 0 erreur de console, 0 requête refusée, 0 débordement.
 - Briefs de chantier remis à jour. Reste pour Geoffrey (chantier Santé) : test terrain Health Connect, run du jour qui remonte, vidéo de secours.
 - Merge dans `main` (PR #3) le 01/12 à 22h33 : prod à jour avec l'audit, toujours sur la base de prod. Tests au vert sur le commit fusionné.
+- 02/12 midi : renommage visible en Go Ippo, puis identité Android `com.goippo.app` (décision de Geoffrey : il réinstalle et redonne les accès Health Connect).
