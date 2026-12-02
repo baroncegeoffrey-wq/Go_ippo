@@ -45,7 +45,6 @@ type ClubRow = SecteRow & { st: RankLine | null };
 type SecteRow = { id: string; name: string; description: string | null; color: string; members_count: number; gourou_pseudo: string; my_request: string | null };
 
 /** Battle royale : 2 équipes de 3 au minimum */
-const BR_MIN = 6;
 const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const openSecte = (id: string) => router.push(`/secte/${id}`);
 
@@ -475,22 +474,6 @@ function RunnerPicker({ members, selected, onToggle, max = 5 }: { members: Membe
   );
 }
 
-/** Cartouche d'explication (mission, battle royale) : titre sur 2 lignes, « + » en haut à droite qui ouvre le formulaire */
-function Cartouche({ bg, title, text, add }: {
-  bg: string; title: string; text: string;
-  add?: { label: string; open: boolean; disabled?: boolean; onPress: () => void };
-}) {
-  return (
-    <View style={[st.explain, { backgroundColor: bg }]}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-        <Text style={st.explainTitle}>{title}</Text>
-        {add ? <IconButton light icon={add.open ? 'close' : 'plus'} label={add.label} disabled={add.disabled} onPress={add.onPress} /> : null}
-      </Row>
-      <Serif color={C.cream} size={22}>{text}</Serif>
-    </View>
-  );
-}
-
 function useSelection() {
   const [sel, setSel] = useState<string[]>([]);
   return { sel, toggle: (id: string) => setSel((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])), clear: () => setSel([]) };
@@ -562,38 +545,6 @@ function MissionForm({ s, onClose, reload }: { s: MySecte; onClose: () => void; 
           onPress={async () => { await rpc('register_mission', { p_player_ids: sel }); clear(); onClose(); reload(); }} />
       </Row>
       {sel.length < 3 ? <P dim style={{ marginTop: 8 }}>Choisis au moins 3 coureurs pour envoyer le défi.</P> : null}
-    </Card>
-  );
-}
-
-function BattleRoyaleForm({ onClose, reload }: { onClose: () => void; reload: () => void }) {
-  const [name, setName] = useState('');
-  const [size, setSize] = useState(3);
-  const [nb, setNb] = useState(2);
-  const [days, setDays] = useState(7);
-  const { start, setStart, iso } = useStart();
-  return (
-    <Card>
-      <Row style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-        <Text style={st.cardTitle}>Course interne</Text>
-        <IconButton icon="close" label="Fermer" onPress={onClose} />
-      </Row>
-      <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex : Le grand jugement" />
-      <Text style={st.label}>Équipes de</Text>
-      <Row style={{ marginBottom: 12 }}>{[3, 4, 5].map((n) => <Chip key={n} label={`${n} coureurs`} active={size === n} onPress={() => setSize(n)} />)}</Row>
-      <Text style={st.label}>Nombre d'équipes</Text>
-      <Row style={{ marginBottom: 12 }}>{[2, 3, 4].map((n) => <Chip key={n} label={`${n} équipes`} active={nb === n} onPress={() => setNb(n)} />)}</Row>
-      <Text style={st.label}>Durée</Text>
-      <Row style={{ marginBottom: 12 }}>{[3, 4, 5, 6, 7].map((n) => <Chip key={n} label={`${n} jours`} active={days === n} onPress={() => setDays(n)} />)}</Row>
-      <StartPicker value={start} onChange={setStart} />
-      <P dim style={{ marginBottom: 10 }}>{size * nb} places. Les membres s'inscrivent depuis la page de la course.</P>
-      <Button label="Lancer les inscriptions" color={C.khaki} onPress={async () => {
-        const id = await rpc<string>('create_challenge', {
-          p_mode: 'battle_royale', p_name: name.trim() || 'Course interne', p_team_size: size,
-          p_duration_days: days, p_starts_at: iso(), p_nb_teams: nb,
-        });
-        onClose(); reload(); router.push(`/course/${id}`);
-      }} />
     </Card>
   );
 }

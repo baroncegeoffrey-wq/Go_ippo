@@ -305,7 +305,7 @@ export function ClubGoal({ captain }: { captain: boolean }) {
       <View style={s.goal}>
       <Text style={s.title}>{km(data.done_m, 0)} / {km(data.target_m, 0)} km ensemble</Text>
       <View style={s.gBar}><View style={[s.gFill, { width: `${pct}%` }]} /></View>
-      <P dim>{done ? 'Objectif atteint, bravo à toute la bande !' : `Encore ${km(data.target_m - data.done_m, 0)} km, il reste ${data.days_left} jour${data.days_left > 1 ? 's' : ''}. Chaque km de chacun compte.`}
+      <P dim>{done ? 'Objectif atteint, bravo à toute la bande !' : `Encore ${Math.max(0, Math.round(data.target_m / 1000) - Math.round(data.done_m / 1000))} km, il reste ${data.days_left} jour${data.days_left > 1 ? 's' : ''}. Chaque km de chacun compte.`}
         {!data.is_set ? ' (Objectif proposé : 20 km par membre.)' : ''}</P>
       {captain && !edit ? <Button label="Changer l'objectif" small variant="ghost" style={{ alignSelf: 'flex-start', marginTop: 8 }} onPress={() => { setVal(String(Math.round(data.target_m / 1000))); setEdit(true); }} /> : null}
       {captain && edit ? (

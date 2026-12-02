@@ -55,7 +55,7 @@ export default function Questionnaire() {
           <View style={{ paddingTop: 40 + insets.top, gap: 18 }}>
             <Text style={s.logo}>GO IPPO</Text>
             <Text style={s.big}>Toi et la course à pied</Text>
-            <Serif size={22}>2 minutes, 11 questions, anonyme. On construit une appli pour se mettre à courir sans être seul et sans pression : tes réponses décident de ce qu'on fait ensuite.</Serif>
+            <Serif size={22}>2 minutes, onze questions, anonyme. On construit une appli pour se mettre à courir sans être seul et sans pression : tes réponses décident de ce qu'on fait ensuite.</Serif>
             <Serif size={18} color={C.dim}>Que tu coures tous les jours ou jamais, ton avis compte autant.</Serif>
           </View>
         ) : null}
